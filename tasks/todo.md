@@ -224,11 +224,13 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 3.1: CRUD Material (pola acuan)
 **Kriteria terima:**
-- [ ] Index dengan pencarian, Create, Edit, Nonaktifkan/Aktifkan; kode unik
-- [ ] Akses: super_admin + admin_operasional
-**Verifikasi:** tambah, ubah, nonaktifkan material uji.
+- [x] Index dengan pencarian, Create, Edit, Nonaktifkan/Aktifkan (tanpa hapus); kode unik (trim + huruf besar)
+- [x] Material baru hanya kategori olahan/base, kelompok otomatis sub; Edit hanya nama
+- [x] Material raw/tanah tidak bisa dinonaktifkan
+- [x] Akses: super_admin + admin_operasional
+**Verifikasi:** `curl`: daftar + cari + urutan enum, akses (kasir ditolak), validasi (kosong, kode ganda, kategori raw dipaksa, >20 karakter), RAW tidak bisa dinonaktifkan, tambah SP12 "Split 1-2" oleh admin.uji, ubah nama (kode/kategori paksa diabaikan), nonaktif → aktif. SP12 dibiarkan aktif (data uji disetujui Baim).
 **Dependensi:** Checkpoint 2
-**File:** `Controllers/MaterialController.cs`, `Views/Material/*`
+**File:** `Controllers/MaterialController.cs`, `ViewModels/MaterialFormViewModel.cs`, `Views/Material/Index.cshtml`, `Views/Material/Form.cshtml`, `Helpers/Label.cs`, `_Layout` (dropdown Data Master)
 **Ukuran:** M
 
 ### Tugas 3.2 / 3.3 / 3.4: CRUD Customer, Supplier, Transporter

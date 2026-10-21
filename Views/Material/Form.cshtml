@@ -1,0 +1,61 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using ProyekAkhir.Controllers
+@model MaterialFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Material" : "Tambah Material";
+    var pilihanKategori = MaterialController.KategoriBaru
+        .Select(k => new SelectListItem(Label.Kategori(k), k.ToString()));
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @if (Model.IsUbah)
+            {
+                @* Kode dan kategori tidak bisa diubah setelah material dibuat *@
+                <div class="mb-3">
+                    <label class="form-label">Kode</label>
+                    <input value="@Model.Kode" class="form-control" disabled />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Kategori</label>
+                    <input value="@Label.Kategori(Model.Kategori!.Value)" class="form-control" disabled />
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label asp-for="Kode" class="form-label"></label>
+                    <input asp-for="Kode" class="form-control text-uppercase" />
+                    <span asp-validation-for="Kode" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Kategori" class="form-label"></label>
+                    <select asp-for="Kategori" asp-items="pilihanKategori" class="form-select">
+                        <option value="">-- Pilih kategori --</option>
+                    </select>
+                    <div class="form-text">Material baru masuk ke Sub Stok.</div>
+                    <span asp-validation-for="Kategori" class="text-danger"></span>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="Nama" class="form-label"></label>
+                <input asp-for="Nama" class="form-control" />
+                <span asp-validation-for="Nama" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -68,7 +68,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] **Checkpoint 2** – T001–T007 (T008–T013 menunggu halaman di Fase 4–8)
 
 ### Fase 3 – Data master & target
-- [ ] 3.1 CRUD Material (pola acuan) (M)
+- [x] 3.1 CRUD Material (pola acuan) (M)
 - [ ] 3.2 CRUD Customer (M)
 - [ ] 3.3 CRUD Supplier (M)
 - [ ] 3.4 CRUD Transporter (M)
@@ -140,3 +140,6 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 3. **BR-28** (realisasi hanya Raw tambang) ditandai "keputusan default". Sudah dikonfirmasi?
 4. **Project test lebih awal?** Spesifikasi menaruh whitebox di Fase 9. Membuat project test di Fase 4 (setelah 4.1)
    membantu menemukan bug lebih cepat. Boleh dimajukan?
+
+5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
+6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).

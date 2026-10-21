@@ -1,0 +1,71 @@
+@using ProyekAkhir.Models.Enums
+@model List<ProyekAkhir.Models.Entities.Material>
+@{
+    ViewData["Title"] = "Material";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Material</h1>
+    <a asp-action="Create" class="btn btn-primary">Tambah Material</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="search" name="cari" value="@ViewBag.Cari" class="form-control" placeholder="Cari kode atau nama" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Cari</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Kode</th>
+                <th>Nama</th>
+                <th>Kelompok</th>
+                <th>Kategori</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted">Data tidak ditemukan.</td></tr>
+            }
+            @foreach (var material in Model)
+            {
+                var dikunci = material.Kategori is KategoriMaterial.Raw or KategoriMaterial.Tanah;
+                <tr>
+                    <td>@material.Kode</td>
+                    <td>@material.Nama</td>
+                    <td>@Label.Kelompok(material.Kelompok)</td>
+                    <td>@Label.Kategori(material.Kategori)</td>
+                    <td>
+                        @if (material.IsActive)
+                        {
+                            <span class="badge text-bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Nonaktif</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@material.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        @if (!dikunci)
+                        {
+                            <form asp-action="UbahStatus" asp-route-id="@material.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(material.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(material.IsActive ? "Nonaktifkan" : "Aktifkan")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
