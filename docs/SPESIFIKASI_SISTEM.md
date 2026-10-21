@@ -600,12 +600,12 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 0 – Persiapan
 
-- [ ] `git init`, `dotnet new gitignore`, commit awal ("kondisi awal").
-- [ ] Pastikan container `db-proyekakhir` berjalan (`docker ps`).
-- [ ] Pasang `Microsoft.EntityFrameworkCore.Design` dengan versi mayor 10 yang sama dengan EF Core dari Npgsql.
-- [ ] Pastikan `dotnet ef --version` berfungsi. Jika belum ada, pasang dengan `dotnet tool install --global dotnet-ef` versi 10.x.
-- [ ] Pindahkan connection string ke `dotnet user-secrets`. `appsettings.json` hanya berisi placeholder.
-- [ ] Tambahkan `Format.cs` (helper angka dan tanggal id-ID) dan konstanta `Roles`.
+- [x] `git init`, `dotnet new gitignore`, commit awal ("kondisi awal").
+- [x] Pastikan container `db-proyekakhir` berjalan (`docker ps`).
+- [x] Pasang `Microsoft.EntityFrameworkCore.Design` dengan versi mayor 10 yang sama dengan EF Core dari Npgsql.
+- [x] Pastikan `dotnet ef --version` berfungsi. Jika belum ada, pasang dengan `dotnet tool install --global dotnet-ef` versi 10.x.
+- [x] Pindahkan connection string ke `dotnet user-secrets`. `appsettings.json` hanya berisi placeholder.
+- [x] Tambahkan `Format.cs` (helper angka dan tanggal id-ID) dan konstanta `Roles`.
 
 **Selesai jika:** build sukses dan commit tersimpan.
 
@@ -706,4 +706,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 | Tanggal | Fase | Ringkasan | Catatan / masalah |
 |---|---|---|---|
-| | | | |
+| 2026-10-21 | 0 – Persiapan | Docker OK, EF Design + dotnet-ef 10.0.4, connection string ke user-secrets, git init, `Helpers/Format.cs` + `Helpers/Roles.cs` | `appsettings.json` hanya placeholder; koneksi dari aplikasi dibuktikan di Fase 1 |

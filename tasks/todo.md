@@ -20,8 +20,8 @@ Rujukan BR-xx, Txxx, WB-xx mengacu ke `docs/SPESIFIKASI_SISTEM.md`.
 ### Tugas 0.2: Git init + commit awal
 **Deskripsi:** Mulai version control supaya setiap tahap bisa dikembalikan.
 **Kriteria terima:**
-- [ ] `git init`, `dotnet new gitignore`
-- [ ] Commit "kondisi awal" tersimpan; `bin/` dan `obj/` tidak ikut
+- [x] `git init`, `dotnet new gitignore`
+- [x] Commit "kondisi awal" tersimpan; `bin/` dan `obj/` tidak ikut
 **Verifikasi:** `git log --oneline`, `git status` bersih.
 **Dependensi:** –
 **File:** `.gitignore`
@@ -52,11 +52,11 @@ Rujukan BR-xx, Txxx, WB-xx mengacu ke `docs/SPESIFIKASI_SISTEM.md`.
 ### Tugas 0.5: `Format.cs` + konstanta `Roles`
 **Deskripsi:** Helper tampilan angka/tanggal id-ID dan konstanta nama role.
 **Kriteria terima:**
-- [ ] `Roles.SuperAdmin`, `Roles.AdminOperasional`, `Roles.Kasir` bernilai snake_case
-- [ ] Helper format angka/tanggal sesuai bagian 2.2 dan konversi waktu ke `Asia/Jakarta`
+- [x] `Roles.SuperAdmin`, `Roles.AdminOperasional`, `Roles.Kasir` bernilai snake_case
+- [x] Helper format angka/tanggal sesuai bagian 2.2 dan konversi waktu ke `Asia/Jakarta`
 **Verifikasi:** `dotnet build`.
 **Dependensi:** –
-**File:** `Helpers/Format.cs`, `Helpers/Roles.cs` (lokasi dikonfirmasi saat mengerjakan)
+**File:** `Helpers/Format.cs`, `Helpers/Roles.cs`
 **Ukuran:** S
 
 ### Checkpoint 0
@@ -118,14 +118,16 @@ index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
 **File:** `Data/ApplicationDbContext.cs`
 **Ukuran:** S
 
-### Tugas 1.6: Audit waktu di `SaveChangesAsync`
-**Deskripsi:** Isi `created_at` saat tambah dan `updated_at` saat ubah (UTC). `created_by` diisi service mulai Fase 2.
+### Tugas 1.6: Audit di `SaveChangesAsync`
+**Deskripsi:** Isi `created_at`/`created_by` saat tambah dan `updated_at`/`updated_by` saat ubah.
+Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.2).
 **Kriteria terima:**
 - [ ] Nilai waktu `DateTimeKind.Utc`
-**Verifikasi:** `dotnet build` (dibuktikan saat seed 1.8).
+- [ ] Tanpa user login (seed), `*_by` tidak membuat error
+**Verifikasi:** `dotnet build` (waktu dibuktikan saat seed 1.8, `*_by` di Fase 2+).
 **Dependensi:** 1.5
-**File:** `Data/ApplicationDbContext.cs`
-**Ukuran:** XS
+**File:** `Data/ApplicationDbContext.cs`, `Program.cs` (`AddHttpContextAccessor`)
+**Ukuran:** S
 
 ### Tugas 1.7: Seed material + Super Admin
 **Deskripsi:** 10 material lewat `HasData`; Super Admin dibuat saat startup dari `Seed:SuperAdminEmail`/`Seed:SuperAdminPassword`

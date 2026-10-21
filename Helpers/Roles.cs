@@ -1,0 +1,10 @@
+namespace ProyekAkhir.Helpers;
+
+// Nama role persis seperti nilai kolom users.role di database.
+// Dipakai di [Authorize(Roles = ...)] agar tidak salah ketik.
+public static class Roles
+{
+    public const string SuperAdmin = "super_admin";
+    public const string AdminOperasional = "admin_operasional";
+    public const string Kasir = "kasir";
+}

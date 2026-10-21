@@ -33,8 +33,9 @@ Checklist fase di spesifikasi bagian 8 tetap dicentang setelah satu fase selesai
 - **`mutasi_stok` satu-satunya sumber saldo** (BR-30). Karena itu halaman Stok dibangun *sebelum* modul transaksi,
   supaya setiap modul baru langsung bisa dicek pengaruhnya ke saldo.
 - **Pola CRUD dibuat sekali di Material**, lalu disalin ke Customer/Supplier/Transporter.
-- **`created_by`/`updated_by`** diisi dari user yang login, jadi baru bisa diisi benar mulai Fase 2.
-  Di Fase 1 audit `SaveChangesAsync` hanya mengisi `created_at`/`updated_at` (UTC).
+- **Audit otomatis di `SaveChangesAsync`** (spesifikasi 2.2): `created_at`/`updated_at` (UTC) dan
+  `created_by`/`updated_by` dari claim `NameIdentifier` lewat `IHttpContextAccessor`. Sebelum ada login (Fase 1),
+  tidak ada user sehingga kolom `*_by` belum bisa diisi; baru terbukti di Fase 2+.
 
 ## Daftar tugas (indeks)
 
@@ -42,10 +43,10 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ### Fase 0 – Persiapan
 - [x] 0.1 Nyalakan Docker & cek database (XS)
-- [ ] 0.2 Git init + commit awal (XS)
+- [x] 0.2 Git init + commit awal (XS)
 - [x] 0.3 Pasang EF Design + dotnet-ef (XS)
 - [x] 0.4 Pindahkan connection string ke user-secrets (S)
-- [ ] 0.5 `Format.cs` + konstanta `Roles` (S)
+- [x] 0.5 `Format.cs` + konstanta `Roles` (S)
 - [ ] **Checkpoint 0**
 
 ### Fase 1 – Model, DbContext, migration
@@ -54,7 +55,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [ ] 1.3 Entity produksi & stok (M)
 - [ ] 1.4 Entity timbangan & keuangan (M)
 - [ ] 1.5 Konfigurasi `ApplicationDbContext` (S)
-- [ ] 1.6 Audit waktu di `SaveChangesAsync` (XS)
+- [ ] 1.6 Audit di `SaveChangesAsync` (S)
 - [ ] 1.7 Seed material + Super Admin (S)
 - [ ] 1.8 Migration `InitialSchemaTahap2` + verifikasi psql (S)
 - [ ] **Checkpoint 1** – koneksi database terbukti
