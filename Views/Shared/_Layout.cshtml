@@ -34,7 +34,10 @@
 
                             @if (role == Roles.SuperAdmin)
                             {
-                                @* Fase 2: Pengguna. Fase 3: Data Master, Target. Fase 6–7: Approval. *@
+                                @* Fase 3: Data Master, Target. Fase 6–7: Approval. *@
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Pengguna" asp-action="Index">Pengguna</a>
+                                </li>
                             }
 
                             @if (role == Roles.AdminOperasional)

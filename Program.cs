@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ProyekAkhir.Data;
+using ProyekAkhir.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/Akun/AksesDitolak";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        // Akun nonaktif / role berubah langsung keluar
+        options.Events.OnValidatePrincipal = ValidasiSesi.PeriksaAsync;
     });
 
 // Dipakai ApplicationDbContext untuk mengisi created_by / updated_by

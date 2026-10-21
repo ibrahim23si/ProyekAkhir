@@ -1,3 +1,6 @@
+using ProyekAkhir.Data;
+using ProyekAkhir.Models.Enums;
+
 namespace ProyekAkhir.Helpers;
 
 // Nama role persis seperti nilai kolom users.role di database.
@@ -16,4 +19,6 @@ public static class Roles
         Kasir => "Kasir",
         _ => "-",
     };
+
+    public static string NamaTampilan(Role role) => NamaTampilan(EnumSnakeCaseConverter<Role>.KeTeks(role));
 }

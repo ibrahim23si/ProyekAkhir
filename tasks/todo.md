@@ -179,7 +179,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 ### Tugas 2.2: Login / Logout / AksesDitolak
 **Kriteria terima:**
 - [x] Login dengan email + password
-- [ ] Akun nonaktif ditolak ("Akun Anda tidak aktif. Hubungi Super Admin.") — kode sudah ada, diuji di 2.4 setelah fitur Nonaktifkan
+- [x] Akun nonaktif ditolak ("Akun Anda tidak aktif. Hubungi Super Admin.") — terbukti di 2.4
 - [x] Email/password salah → "Email atau password tidak sesuai." (Lampiran A, T002); kosong/format salah → pesan validasi (T003, T004)
 - [x] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
 - [x] Claim NameIdentifier, Name, Email, Role tersimpan; ReturnUrl lokal saja
@@ -195,7 +195,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 - [x] Tombol Logout (form POST + antiforgery); logout menghapus cookie
 - [x] `AkunController.KeHalamanAwal()` diarahkan ke Dashboard; route bawaan `/` = Dashboard
 - [x] Nama pengguna + badge role tampil; menu kosong saat belum login
-- [ ] Menu sesuai tabel bagian 3 — kerangka per role sudah ada; item ditambahkan saat halamannya dibuat (Pengguna di 2.4, dst.)
+- [x] Menu sesuai role — Pengguna hanya untuk Super Admin (terbukti dengan 3 akun di 2.4); item lain ditambahkan saat halamannya dibuat
 - [x] TempData["Sukses"] / TempData["Error"] ditampilkan di `_Layout`
 - [x] Setelah login diarahkan ke Dashboard
 **Verifikasi:** `curl`: login → `/` (Dashboard Super Admin), nama + badge, Logout → /Akun/Login, /Dashboard sesudah logout → 302 ke Login. Menu per role dicek lagi di 2.4.
@@ -205,18 +205,18 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 2.4: Pengelolaan pengguna
 **Kriteria terima:**
-- [ ] Uji login akun nonaktif ditolak (sisa dari 2.2)
-- [ ] Akun yang dinonaktifkan saat sedang login ikut keluar (validasi cookie terhadap `is_active`, mis. `OnValidatePrincipal`)
-- [ ] Index, Create, Edit (password opsional), Nonaktifkan; email unik
-- [ ] Hanya `super_admin`; role lain → AksesDitolak
-**Verifikasi:** buat 1 admin_operasional + 1 kasir, login dengan masing-masing.
+- [x] Uji login akun nonaktif ditolak (sisa dari 2.2)
+- [x] Akun yang dinonaktifkan saat sedang login ikut keluar (validasi cookie terhadap `is_active`, mis. `OnValidatePrincipal`)
+- [x] Index, Create, Edit (password opsional), Nonaktifkan; email unik
+- [x] Hanya `super_admin`; role lain → AksesDitolak
+**Verifikasi:** `curl` dengan 3 akun (Super Admin + admin.uji + kasir.uji): tambah/ubah/validasi, T005–T007, akses ditolak, nonaktif saat login → keluar, login nonaktif ditolak, aktifkan kembali, ubah role saat login → keluar, password kosong = tetap, password baru menggantikan lama. Bug form kosong (500) ditemukan dan diperbaiki.
 **Dependensi:** 2.3
-**File:** `Controllers/PenggunaController.cs`, `ViewModels/PenggunaFormViewModel.cs`, `Views/Pengguna/*`
+**File:** `Controllers/PenggunaController.cs`, `ViewModels/PenggunaFormViewModel.cs`, `Views/Pengguna/Index.cshtml`, `Views/Pengguna/Form.cshtml`, `Helpers/ValidasiSesi.cs`, `Helpers/Roles.cs`, `Program.cs`, `_Layout`
 **Ukuran:** M
 
 ### Checkpoint 2
-- [ ] Perilaku T001–T007 tercapai · build · commit · centang spesifikasi + log
-- [ ] Mekanisme T011/T012 (role salah → /Akun/AksesDitolak) terbukti dengan halaman Pengguna; T008–T013 lengkap diuji saat halamannya dibuat (Fase 4–8)
+- [x] Perilaku T001–T007 tercapai · build · commit · centang spesifikasi + log
+- [x] Mekanisme T011/T012 (role salah → /Akun/AksesDitolak) terbukti dengan halaman Pengguna; T008–T013 lengkap diuji saat halamannya dibuat (Fase 4–8)
 
 ---
 

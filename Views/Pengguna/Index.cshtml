@@ -1,0 +1,55 @@
+@model List<ProyekAkhir.Models.Entities.User>
+@{
+    ViewData["Title"] = "Pengguna";
+    var idSaya = (long?)ViewBag.IdSaya;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Pengguna</h1>
+    <a asp-action="Create" class="btn btn-primary">Tambah Pengguna</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Name @if (user.Id == idSaya) { <span class="text-muted">(Anda)</span> }</td>
+                    <td>@user.Email</td>
+                    <td>@Roles.NamaTampilan(user.Role)</td>
+                    <td>
+                        @if (user.IsActive)
+                        {
+                            <span class="badge text-bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Nonaktif</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        @if (user.Id != idSaya)
+                        {
+                            <form asp-action="UbahStatus" asp-route-id="@user.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(user.IsActive ? "Nonaktifkan" : "Aktifkan")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -627,13 +627,13 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 2 – Autentikasi dan pengguna
 
-- [ ] Cookie authentication dan `UseAuthentication()` sebelum `UseAuthorization()` di `Program.cs`.
-- [ ] `AkunController`: Login, Logout, AksesDitolak. Akun nonaktif tidak bisa login.
-- [ ] `_Layout` dengan menu per role dan nama pengguna. Halaman awal setelah login adalah Dashboard (sementara boleh kosong).
-- [ ] `PenggunaController` (super_admin).
-- [ ] Global filter: semua halaman wajib login kecuali Login.
+- [x] Cookie authentication dan `UseAuthentication()` sebelum `UseAuthorization()` di `Program.cs`.
+- [x] `AkunController`: Login, Logout, AksesDitolak. Akun nonaktif tidak bisa login.
+- [x] `_Layout` dengan menu per role dan nama pengguna. Halaman awal setelah login adalah Dashboard (sementara boleh kosong).
+- [x] `PenggunaController` (super_admin).
+- [x] Global filter: semua halaman wajib login kecuali Login.
 
-**Selesai jika:** perilaku T001–T013 tercapai.
+**Selesai jika:** perilaku T001–T013 tercapai. *(Catatan 2026-10-21: T001–T007 dan mekanisme T011/T012 terbukti di Fase 2. T008–T013 menguji halaman Approval, Produksi Raw, Jual Material, dan Laporan, sehingga diuji lengkap saat halamannya dibuat di Fase 4–8.)*
 
 ### Fase 3 – Data master dan target
 
@@ -708,3 +708,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 |---|---|---|---|
 | 2026-10-21 | 0 – Persiapan | Docker OK, EF Design + dotnet-ef 10.0.4, connection string ke user-secrets, git init, `Helpers/Format.cs` + `Helpers/Roles.cs` | `appsettings.json` hanya placeholder; koneksi dari aplikasi dibuktikan di Fase 1 |
 | 2026-10-21 | 1 – Model, DbContext, migration | 11 enum + converter snake_case, 18 entity, ApplicationDbContext (UQ, Restrict/Cascade, default Lampiran B), audit otomatis, seeder material + Super Admin, migration `InitialSchemaTahap2` diterapkan | Material di-seed saat startup, bukan `HasData` (sequence identity). Default kolom memakai `ValueGeneratedNever` agar `IsActive = false` tersimpan (diuji dengan rollback) |
+| 2026-10-21 | 2 – Autentikasi dan pengguna | Cookie auth + filter login global, Login/Logout/AksesDitolak, `_Layout` per role + Dashboard sementara, Kelola Pengguna (tambah, ubah, nonaktif/aktifkan) | Sesi divalidasi tiap request: akun nonaktif atau role berubah langsung keluar. Super Admin tidak bisa menonaktifkan/mengubah role dirinya. Akun uji admin.uji dan kasir.uji dibuat atas izin Baim |
