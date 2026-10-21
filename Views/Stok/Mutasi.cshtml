@@ -1,0 +1,86 @@
+@using ProyekAkhir.Models.Enums
+@model ProyekAkhir.Services.RiwayatMutasi?
+@{
+    ViewData["Title"] = "Riwayat Mutasi";
+    var material = ViewBag.Material as ProyekAkhir.Models.Entities.Material;
+    var dari = (DateOnly)ViewBag.Dari;
+    var sampai = (DateOnly)ViewBag.Sampai;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Riwayat Mutasi</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Kembali ke Saldo</a>
+</div>
+
+<form asp-action="Mutasi" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label class="form-label" for="materialId">Material</label>
+        <select id="materialId" name="materialId" class="form-select" asp-items="ViewBag.PilihanMaterial">
+            <option value="">-- Pilih material --</option>
+        </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="dari">Dari</label>
+        <input id="dari" name="dari" type="date" class="form-control" value="@dari.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="sampai">Sampai</label>
+        <input id="sampai" name="sampai" type="date" class="form-control" value="@sampai.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Tampilkan</button>
+    </div>
+</form>
+
+@if (ViewBag.Error is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (Model is not null && material is not null)
+{
+    <h2 class="h5">@material.Kode – @material.Nama</h2>
+    <p class="text-muted">Periode @Format.Tanggal(dari) – @Format.Tanggal(sampai) (ton)</p>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Sumber</th>
+                    <th class="text-end">Masuk</th>
+                    <th class="text-end">Keluar</th>
+                    <th class="text-end">Saldo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="fw-semibold">
+                    <td colspan="4">Saldo sebelum @Format.Tanggal(dari)</td>
+                    <td class="text-end @(Model.SaldoAwal < 0 ? "text-danger" : "")">@Format.Angka(Model.SaldoAwal)</td>
+                </tr>
+                @if (Model.Baris.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Tidak ada mutasi pada periode ini.</td></tr>
+                }
+                @foreach (var b in Model.Baris)
+                {
+                    <tr>
+                        <td>@Format.Tanggal(b.Mutasi.Tanggal)</td>
+                        <td>@Label.Sumber(b.Mutasi.SumberTipe)</td>
+                        <td class="text-end">@(b.Mutasi.Arah == ArahMutasi.Masuk ? Format.Angka(b.Mutasi.Tonase) : "")</td>
+                        <td class="text-end">@(b.Mutasi.Arah == ArahMutasi.Keluar ? Format.Angka(b.Mutasi.Tonase) : "")</td>
+                        <td class="text-end @(b.SaldoBerjalan < 0 ? "text-danger" : "")">@Format.Angka(b.SaldoBerjalan)</td>
+                    </tr>
+                }
+                <tr class="fw-semibold">
+                    <td colspan="4">Saldo per @Format.Tanggal(sampai)</td>
+                    <td class="text-end @(Model.SaldoAkhir < 0 ? "text-danger" : "")">@Format.Angka(Model.SaldoAkhir)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
+else if (ViewBag.Error is null)
+{
+    <p class="text-muted">Pilih material dan periode, lalu tekan Tampilkan.</p>
+}

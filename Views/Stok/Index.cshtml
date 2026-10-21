@@ -1,0 +1,69 @@
+@using ProyekAkhir.Models.Enums
+@model List<ProyekAkhir.Services.SaldoMaterial>
+@{
+    ViewData["Title"] = "Saldo Stok";
+    var kelompok = new[] { KelompokMaterial.Main, KelompokMaterial.Sub };
+    var role = User.FindFirstValue(ClaimTypes.Role);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 m-0">Saldo Stok</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Mutasi" class="btn btn-outline-primary">Riwayat Mutasi</a>
+        @if (role == Roles.AdminOperasional)
+        {
+            <a asp-action="SaldoAwal" class="btn btn-outline-secondary">Saldo Awal</a>
+        }
+    </div>
+</div>
+
+<p class="text-muted">Saldo = jumlah masuk − jumlah keluar dari seluruh mutasi stok (ton).</p>
+
+@foreach (var k in kelompok)
+{
+    <h2 class="h5 mt-4">@Label.Kelompok(k)</h2>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Kategori</th>
+                    <th class="text-end">Masuk</th>
+                    <th class="text-end">Keluar</th>
+                    <th class="text-end">Saldo</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Where(s => s.Material.Kelompok == k))
+                {
+                    <tr>
+                        <td>@s.Material.Kode</td>
+                        <td>
+                            @s.Material.Nama
+                            @if (!s.Material.IsActive)
+                            {
+                                <span class="badge text-bg-secondary">Nonaktif</span>
+                            }
+                        </td>
+                        <td>@Label.Kategori(s.Material.Kategori)</td>
+                        <td class="text-end">@Format.Angka(s.Masuk)</td>
+                        <td class="text-end">@Format.Angka(s.Keluar)</td>
+                        <td class="text-end fw-semibold @(s.Negatif ? "text-danger" : "")">
+                            @Format.Angka(s.Saldo)
+                            @if (s.Negatif)
+                            {
+                                @* BR-32: tetap ditampilkan, hanya diberi peringatan *@
+                                <div><span class="badge text-bg-danger">Saldo negatif – periksa kembali data</span></div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Mutasi" asp-route-materialId="@s.Material.Id" class="btn btn-sm btn-outline-primary">Mutasi</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

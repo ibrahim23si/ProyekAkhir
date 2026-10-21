@@ -277,12 +277,13 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 4.3: Halaman Stok (saldo, mutasi, saldo awal)
 **Kriteria terima:**
-- [ ] Saldo dikelompokkan Main/Sub, badge "Saldo negatif – periksa kembali data"
-- [ ] Saldo awal hanya admin_operasional, `sumber_tipe = saldo_awal`
-- [ ] Riwayat mutasi per material dan periode
-**Verifikasi:** isi saldo awal Raw 100 → saldo Raw tampil 100.
+- [x] Keputusan Baim 2026-10-21: paling banyak satu saldo awal per material (tambah/ubah/hapus)
+- [x] Saldo dikelompokkan Main/Sub, badge "Saldo negatif – periksa kembali data"
+- [x] Saldo awal hanya admin_operasional, `sumber_tipe = saldo_awal`
+- [x] Riwayat mutasi per material dan periode
+**Verifikasi:** `curl`: akses per role (Stok + Mutasi semua role, Saldo Awal hanya admin), Main/Sub Stok, riwayat default bulan berjalan, validasi (kosong, 0, material tidak ada, tanggal terbalik), tambah RAW 100.50 + BAY 20 (tersimpan masuk/saldo_awal/sumber_id NULL), ganda ditolak, ubah 120.25, saldo awal periode benar, hapus via konfirmasi → mutasi_stok kembali 0. Badge negatif diuji di unit test; terlihat di UI mulai 4.6.
 **Dependensi:** 4.2
-**File:** `Controllers/StokController.cs`, `ViewModels/Stok*.cs`, `Views/Stok/*`
+**File:** `Controllers/StokController.cs`, `ViewModels/SaldoAwalFormViewModel.cs`, `Views/Stok/Index|Mutasi|SaldoAwal|SaldoAwalForm|HapusSaldoAwal.cshtml`, `Services/StokService.cs` (saldo awal), `Helpers/Label.cs` (Sumber), `_Layout` (menu Stok)
 **Ukuran:** M
 
 ### Tugas 4.4: Produksi Raw (BR-01–BR-04)

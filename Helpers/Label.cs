@@ -20,4 +20,15 @@ public static class Label
         KategoriMaterial.Base => "Base",
         _ => "-",
     };
+
+    public static string Sumber(SumberTipe sumber) => sumber switch
+    {
+        SumberTipe.SaldoAwal => "Saldo awal",
+        SumberTipe.ProduksiRaw => "Produksi Raw",
+        SumberTipe.ProduksiTanah => "Produksi Tanah",
+        SumberTipe.TerimaRaw => "Terima Raw",
+        SumberTipe.PembentukanBase => "Pembentukan Base",
+        SumberTipe.Timbangan => "Timbangan",
+        _ => "-",
+    };
 }

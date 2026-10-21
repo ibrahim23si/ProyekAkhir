@@ -1,0 +1,45 @@
+@model List<ProyekAkhir.Models.Entities.MutasiStok>
+@{
+    ViewData["Title"] = "Saldo Awal";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 m-0">Saldo Awal</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Kembali ke Saldo</a>
+        <a asp-action="SaldoAwalForm" class="btn btn-primary">Tambah Saldo Awal</a>
+    </div>
+</div>
+
+<p class="text-muted">Stok fisik setiap material saat sistem mulai dipakai. Satu material hanya memiliki satu saldo awal.</p>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Material</th>
+                <th>Tanggal</th>
+                <th class="text-end">Tonase (ton)</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="4" class="text-center text-muted">Belum ada saldo awal.</td></tr>
+            }
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Material!.Kode – @s.Material.Nama</td>
+                    <td>@Format.Tanggal(s.Tanggal)</td>
+                    <td class="text-end">@Format.Angka(s.Tonase)</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="SaldoAwalForm" asp-route-materialId="@s.MaterialId" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        <a asp-action="HapusSaldoAwal" asp-route-materialId="@s.MaterialId" class="btn btn-sm btn-outline-danger">Hapus</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,27 @@
+@model ProyekAkhir.Models.Entities.MutasiStok
+@{
+    ViewData["Title"] = "Hapus Saldo Awal";
+}
+
+<h1 class="h4 mb-3">Hapus Saldo Awal</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning">Yakin ingin menghapus saldo awal berikut? Saldo material akan berkurang sebesar tonase ini.</div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Material</dt>
+            <dd class="col-sm-8">@Model.Material!.Kode – @Model.Material.Nama</dd>
+            <dt class="col-sm-4">Tanggal</dt>
+            <dd class="col-sm-8">@Format.Tanggal(Model.Tanggal)</dd>
+            <dt class="col-sm-4">Tonase</dt>
+            <dd class="col-sm-8">@Format.Angka(Model.Tonase) ton</dd>
+        </dl>
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="HapusSaldoAwal" asp-route-materialId="@Model.MaterialId" method="post">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="SaldoAwal" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

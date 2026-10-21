@@ -107,4 +107,45 @@ public class StokService
 
         return new RiwayatMutasi(saldoAwal, baris);
     }
+
+    // ---------- Saldo awal (sumber_tipe = saldo_awal, sumber_id null) ----------
+    // Keputusan Baim 2026-10-21: paling banyak satu saldo awal per material.
+
+    public Task<List<MutasiStok>> DaftarSaldoAwalAsync() =>
+        _db.MutasiStok
+            .Include(m => m.Material)
+            .Where(m => m.SumberTipe == SumberTipe.SaldoAwal)
+            .ToListAsync();
+
+    public Task<MutasiStok?> SaldoAwalMaterialAsync(long materialId) =>
+        _db.MutasiStok
+            .Include(m => m.Material)
+            .FirstOrDefaultAsync(m => m.SumberTipe == SumberTipe.SaldoAwal && m.MaterialId == materialId);
+
+    // Menambah saldo awal baru, atau mengubah yang sudah ada untuk material tersebut
+    public async Task SimpanSaldoAwalAsync(long materialId, DateOnly tanggal, decimal tonase)
+    {
+        var saldoAwal = await SaldoAwalMaterialAsync(materialId);
+        if (saldoAwal is null)
+        {
+            TulisMutasi(new[] { MutasiBuilder.Satu(tanggal, materialId, ArahMutasi.Masuk, tonase, SumberTipe.SaldoAwal) }, sumberId: null);
+        }
+        else
+        {
+            saldoAwal.Tanggal = tanggal;
+            saldoAwal.Tonase = PembulatanTonase.Bulatkan(tonase);
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task HapusSaldoAwalAsync(long materialId)
+    {
+        var saldoAwal = await SaldoAwalMaterialAsync(materialId);
+        if (saldoAwal is not null)
+        {
+            _db.MutasiStok.Remove(saldoAwal);
+            await _db.SaveChangesAsync();
+        }
+    }
 }

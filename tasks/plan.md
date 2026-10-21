@@ -78,7 +78,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 ### Fase 4 – Inti stok
 - [x] 4.1 Kelas murni: `TerimaRawValidator`, `MutasiBuilder` + project test (S)
 - [x] 4.2 `StokService` (S)
-- [ ] 4.3 Halaman Stok: saldo, mutasi, saldo awal (M)
+- [x] 4.3 Halaman Stok: saldo, mutasi, saldo awal (M)
 - [ ] 4.4 Produksi Raw (M)
 - [ ] 4.5 Produksi Tanah (M)
 - [ ] 4.6 Terima Raw (M)

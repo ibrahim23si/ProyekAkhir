@@ -1,0 +1,52 @@
+@model SaldoAwalFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Saldo Awal" : "Tambah Saldo Awal";
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="SaldoAwalForm" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="IsUbah" />
+
+            <div class="mb-3">
+                <label asp-for="MaterialId" class="form-label"></label>
+                @if (Model.IsUbah)
+                {
+                    @* Material tidak bisa diganti saat ubah; dikirim lewat hidden *@
+                    <input type="hidden" asp-for="MaterialId" />
+                    <select class="form-select" asp-items="ViewBag.PilihanMaterial" disabled></select>
+                }
+                else
+                {
+                    <select asp-for="MaterialId" class="form-select" asp-items="ViewBag.PilihanMaterial">
+                        <option value="">-- Pilih material --</option>
+                    </select>
+                }
+                <span asp-validation-for="MaterialId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tanggal" class="form-label"></label>
+                <input asp-for="Tanggal" class="form-control" type="date" />
+                <span asp-validation-for="Tanggal" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tonase" class="form-label"></label>
+                <input asp-for="Tonase" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Tonase" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="SaldoAwal" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
