@@ -134,19 +134,21 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 **Ukuran:** S
 
 ### Tugas 1.7: Seed material + Super Admin
-**Deskripsi:** 10 material lewat `HasData`; Super Admin dibuat saat startup dari `Seed:SuperAdminEmail`/`Seed:SuperAdminPassword`
+**Deskripsi:** 10 material dan Super Admin lewat seeder saat startup (bukan `HasData`: id tetap di kolom identity membuat sequence PostgreSQL tidak naik sehingga insert berikutnya bentrok). Super Admin dibuat saat startup dari `Seed:SuperAdminEmail`/`Seed:SuperAdminPassword`
 (user-secrets), di-hash dengan `PasswordHasher<User>`. Tidak membuat ganda jika sudah ada.
 **Kriteria terima:**
-- [ ] Tidak ada email/password di kode
-- [ ] Seeder aman dijalankan berulang
-**Verifikasi:** `dotnet build`.
+- [x] Tidak ada email/password di kode
+- [x] Seeder aman dijalankan berulang
+**Verifikasi:** `dotnet build`; uji InMemory di scratchpad (13 cek lulus, termasuk dijalankan dua kali tanpa data ganda).
 **Dependensi:** 1.5
-**File:** `Data/ApplicationDbContext.cs`, `Data/SeedSuperAdmin.cs`, `Program.cs`
+**File:** `Data/SeedData.cs`, `Program.cs`
 **Ukuran:** S
 
 ### Tugas 1.8: Migration `InitialSchemaTahap2` + verifikasi
 **Deskripsi:** Bukti pertama aplikasi tersambung ke PostgreSQL.
 **Kriteria terima:**
+- [ ] Urutan: `database update` dulu, baru `dotnet run` (seeder butuh tabel sudah ada)
+- [ ] Uji `IsActive = false` benar-benar tersimpan `false` (lanjutan dari 1.5)
 - [ ] `dotnet ef migrations add InitialSchemaTahap2` dan `dotnet ef database update` sukses
 - [ ] `\dt` menampilkan semua tabel bagian 5 + `__EFMigrationsHistory`
 - [ ] `\d` beberapa tabel (mis. `timbangan`, `jual_material`) cocok nama/tipe kolomnya
@@ -177,6 +179,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 ### Tugas 2.2: Login / Logout / AksesDitolak
 **Kriteria terima:**
 - [ ] Login dengan email + password; akun nonaktif ditolak
+- [ ] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
 - [ ] Claim role tersimpan; Logout menghapus cookie
 - [ ] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
 **Verifikasi:** login Super Admin seed; coba password salah.
