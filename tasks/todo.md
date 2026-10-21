@@ -81,8 +81,8 @@ MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter`
 ### Tugas 1.2: Entity master
 **Deskripsi:** `User`, `Material`, `Customer`, `Supplier`, `Transporter`, `Target` dengan `[Table]` dan tipe sesuai bagian 5.
 **Kriteria terima:**
-- [ ] Nama properti → snake_case cocok dengan kolom bagian 5
-- [ ] Tipe sesuai tabel tipe bagian 2.2 (`long`, `decimal`, `DateOnly`, ...)
+- [x] Nama properti → snake_case cocok dengan kolom bagian 5
+- [x] Tipe sesuai tabel tipe bagian 2.2 (`long`, `decimal`, `DateOnly`, ...)
 **Verifikasi:** `dotnet build`.
 **Dependensi:** 1.1
 **File:** `Models/Entities/` (6 file)
@@ -113,6 +113,8 @@ index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
 **Kriteria terima:**
 - [ ] Semua UQ di bagian 5 terdaftar, termasuk komposit detail
 - [ ] Semua FK Restrict kecuali detail → header Cascade
+- [ ] `is_active` default `TRUE` di database (`HasDefaultValue(true)`), sesuai Lampiran B
+- [ ] Panjang varchar dan presisi decimal sudah ditulis sebagai atribut `[MaxLength]` / `[Precision]` di entity; cukup pastikan terbaca di migration
 **Verifikasi:** `dotnet build`.
 **Dependensi:** 1.1–1.4
 **File:** `Data/ApplicationDbContext.cs`
