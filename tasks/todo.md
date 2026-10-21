@@ -43,7 +43,7 @@ Rujukan BR-xx, Txxx, WB-xx mengacu ke `docs/SPESIFIKASI_SISTEM.md`.
 **Kriteria terima:**
 - [x] `dotnet user-secrets init` dan `ConnectionStrings:DefaultConnection` di-set lewat user-secrets
 - [x] `appsettings.json` hanya berisi placeholder (tanpa password)
-- [ ] Aplikasi tetap membaca connection string (dibuktikan nanti di 1.8)
+- [x] Aplikasi tetap membaca connection string (terbukti di 1.8)
 **Verifikasi:** `dotnet user-secrets list` (jangan tempel output berisi password ke tempat lain); `dotnet build`.
 **Dependensi:** 0.3 (opsional), sebaiknya sebelum commit 0.2
 **File:** `ProyekAkhir.csproj` (UserSecretsId), `appsettings.json`
@@ -147,12 +147,12 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 ### Tugas 1.8: Migration `InitialSchemaTahap2` + verifikasi
 **Deskripsi:** Bukti pertama aplikasi tersambung ke PostgreSQL.
 **Kriteria terima:**
-- [ ] Urutan: `database update` dulu, baru `dotnet run` (seeder butuh tabel sudah ada)
+- [x] Urutan: `database update` dulu, baru `dotnet run` (seeder butuh tabel sudah ada)
 - [ ] Uji `IsActive = false` benar-benar tersimpan `false` (lanjutan dari 1.5)
-- [ ] `dotnet ef migrations add InitialSchemaTahap2` dan `dotnet ef database update` sukses
-- [ ] `\dt` menampilkan semua tabel bagian 5 + `__EFMigrationsHistory`
-- [ ] `\d` beberapa tabel (mis. `timbangan`, `jual_material`) cocok nama/tipe kolomnya
-- [ ] `materials` berisi 10 baris; `users` berisi 1 Super Admin setelah `dotnet run`
+- [x] `dotnet ef migrations add InitialSchemaTahap2` dan `dotnet ef database update` sukses
+- [x] `\dt` menampilkan semua tabel bagian 5 + `__EFMigrationsHistory`
+- [x] `\d` beberapa tabel (mis. `timbangan`, `jual_material`) cocok nama/tipe kolomnya
+- [x] `materials` berisi 10 baris; `users` berisi 1 Super Admin setelah `dotnet run`
 **Verifikasi:** perintah psql di spesifikasi Fase 1.
 **Dependensi:** 0.1, 0.3, 0.4, 1.5–1.7
 **File:** `Migrations/*`
