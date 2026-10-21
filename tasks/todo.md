@@ -91,8 +91,8 @@ MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter`
 ### Tugas 1.3: Entity produksi & stok
 **Deskripsi:** `ProduksiRaw`, `ProduksiTanah`, `TerimaRaw`, `TerimaRawDetail`, `PembentukanBase`, `PembentukanBaseDetail`, `MutasiStok`.
 **Kriteria terima:**
-- [ ] Navigasi header ↔ detail ada
-- [ ] `MutasiStok.SumberId` tanpa FK
+- [x] Navigasi header ↔ detail ada
+- [x] `MutasiStok.SumberId` tanpa FK
 **Verifikasi:** `dotnet build`.
 **Dependensi:** 1.2
 **File:** `Models/Entities/` (7 file)
