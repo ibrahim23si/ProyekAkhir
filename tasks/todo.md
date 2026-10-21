@@ -178,18 +178,22 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 2.2: Login / Logout / AksesDitolak
 **Kriteria terima:**
-- [ ] Login dengan email + password; akun nonaktif ditolak
-- [ ] Email/password salah → "Email atau password tidak sesuai." (Lampiran A, T002); kosong/format salah → pesan validasi (T003, T004)
-- [ ] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
-- [ ] Claim role tersimpan; Logout menghapus cookie
-- [ ] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
-**Verifikasi:** login Super Admin seed; coba password salah.
+- [x] Login dengan email + password
+- [ ] Akun nonaktif ditolak ("Akun Anda tidak aktif. Hubungi Super Admin.") — kode sudah ada, diuji di 2.4 setelah fitur Nonaktifkan
+- [x] Email/password salah → "Email atau password tidak sesuai." (Lampiran A, T002); kosong/format salah → pesan validasi (T003, T004)
+- [x] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
+- [x] Claim NameIdentifier, Name, Email, Role tersimpan; ReturnUrl lokal saja
+- [ ] Logout menghapus cookie — diuji di 2.3 (tombol Logout di `_Layout`)
+- [x] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
+**Verifikasi:** `curl`: T002 (2 varian), T003, T004, T007 + ReturnUrl, ReturnUrl luar ditolak, POST tanpa antiforgery → 400.
 **Dependensi:** 2.1
 **File:** `Controllers/AkunController.cs`, `ViewModels/LoginViewModel.cs`, `Views/Akun/Login.cshtml`, `Views/Akun/AksesDitolak.cshtml`
 **Ukuran:** M
 
 ### Tugas 2.3: `_Layout` menu per role + Dashboard kosong
 **Kriteria terima:**
+- [ ] Tombol Logout (form POST + antiforgery); uji logout menghapus cookie (sisa dari 2.2)
+- [ ] `AkunController.KeHalamanAwal()` diarahkan ke Dashboard
 - [ ] Menu sesuai tabel bagian 3; nama pengguna tampil
 - [ ] Setelah login diarahkan ke Dashboard
 **Verifikasi:** login sebagai tiap role (setelah 2.4) dan bandingkan menu.
@@ -199,6 +203,8 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 2.4: Pengelolaan pengguna
 **Kriteria terima:**
+- [ ] Uji login akun nonaktif ditolak (sisa dari 2.2)
+- [ ] Akun yang dinonaktifkan saat sedang login ikut keluar (validasi cookie terhadap `is_active`, mis. `OnValidatePrincipal`)
 - [ ] Index, Create, Edit (password opsional), Nonaktifkan; email unik
 - [ ] Hanya `super_admin`; role lain → AksesDitolak
 **Verifikasi:** buat 1 admin_operasional + 1 kasir, login dengan masing-masing.
