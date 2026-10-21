@@ -1,0 +1,709 @@
+# SPESIFIKASI SISTEM – Panduan Kerja Agent
+
+Sistem Informasi Operasional Produksi dan Penjualan Batu Andesit – PT. Inti Teknosarana Bangun (RAD Tahap 2)
+
+Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To-Be), 3.2.4 (Penyesuaian Rancangan RAD Tahap 2), Lampiran A (use case scenario), Lampiran B (kamus data), dan subbab 3.4 (rancangan pengujian). Jika file ini bertentangan dengan laporan, **berhenti dan tanyakan ke Baim**. Jangan memilih sendiri.
+
+---
+
+## 0. Aturan kerja untuk agent (wajib dibaca setiap sesi)
+
+1. Kerjakan **satu fase dalam satu waktu**, sesuai urutan di bagian 8. Jangan melompat ke fase berikutnya sebelum fase saat ini lulus kriteria selesai dan Baim mengonfirmasi.
+2. Setiap selesai satu tugas, jalankan `dotnet build`. Error harus diperbaiki sebelum lanjut.
+3. **Jangan mengubah skema** (nama tabel, kolom, tipe, relasi) di luar bagian 5 tanpa persetujuan Baim, karena skema ini sudah tercantum di laporan (Lampiran B).
+4. Jangan menghapus database, volume Docker, container, atau migration yang sudah diterapkan. Jangan menjalankan `dotnet ef database drop` tanpa izin.
+5. Jangan mengisi hasil pengujian Black Box atau UAT. Hasil pengujian dijalankan dan dicatat sendiri oleh Baim.
+6. Semua teks antarmuka, pesan validasi, dan komentar penting menggunakan **Bahasa Indonesia**.
+7. Jangan menambah fitur di luar ruang lingkup bagian 2.3.
+8. Setelah setiap fase, centang checklist fase tersebut di file ini dan tulis ringkasan singkat di bagian 10 (Log Progres).
+9. Jelaskan perubahan dengan bahasa sederhana, karena Baim masih pemula di C#.
+
+---
+
+## 1. Ringkasan sistem
+
+- **Tujuan:** mencatat, menghubungkan, memvalidasi, menghitung, dan menyajikan data produksi, persediaan (Main Stok dan Sub Stok), Timbangan, material keluar, penjualan, kas, dan piutang dalam satu sistem web.
+- **Bukan** aplikasi Point of Sale. Tidak ada pemesanan mandiri pelanggan, keranjang, maupun checkout. Sistem juga tidak menolak pengeluaran material berdasarkan saldo stok.
+- **Pengguna (3 role):**
+  - `super_admin`: pimpinan. Melakukan monitoring, approval, pengelolaan pengguna, dan penetapan target produksi.
+  - `admin_operasional`: di lokasi tambang. Mencatat produksi, pengolahan, Timbangan, dan material keluar.
+  - `kasir`: di kantor. Mencatat Jual Material, kas, piutang, dan aju kas.
+- **Timbangan adalah proses, bukan role.**
+
+### 1.1 Konsep material
+
+- **Main Stok:** Raw dan Tanah.
+  - Raw berasal dari tambang perusahaan atau dari supplier. Keduanya dicatat sebagai Produksi Raw.
+  - Tanah adalah lapisan tanah di atas batuan dari pembukaan area tambang, dicatat sebagai Produksi Tanah.
+- **Sub Stok:**
+  - Material olahan hasil Stone Crusher: Base Ayakan, Batu Abu, Bronjong, Kelas S, Split, Raw Halus.
+  - Base A dan Base B: material olahan **yang selalu** dicampur dengan Tanah.
+- **Terima Raw:** Raw dari Main Stok yang masuk ke Stone Crusher. Ini **bukan** penerimaan dari supplier.
+- **Material keluar** selalu melalui tiket Timbangan. Jenisnya ada tiga:
+  - `jual`: Jual Material
+  - `keluar`: Keluar Material untuk kebutuhan nonpenjualan
+  - `utm`: Keluar Material UTM, pengiriman ke PT UTM
+
+---
+
+## 2. Teknologi dan konvensi
+
+### 2.1 Stack (sudah terpasang, jangan diganti)
+
+- .NET SDK 10.0.401, `net10.0`, ASP.NET Core MVC, C# dengan Nullable enable
+- Entity Framework Core 10 + `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3
+- PostgreSQL 17 di Docker, container `db-proyekakhir`, database `proyekakhir`, user `appuser`
+- Bootstrap 5 dan jQuery validation (sudah ada di `wwwroot/lib`)
+- Chart.js untuk grafik dashboard, dengan versi dipatok (misalnya 4.4.x)
+- macOS (Apple Silicon), VS Code
+
+### 2.2 Konvensi kode
+
+- **Struktur folder:**
+  - `Models/Entities/` berisi entity EF
+  - `Models/Enums/` berisi enum
+  - `ViewModels/` berisi model form dan halaman
+  - `Services/` berisi logika bisnis (stok, nomor transaksi, validasi)
+  - `Controllers/`
+  - `Views/<Controller>/`
+- **Nama tabel dan kolom di database snake_case**, persis seperti bagian 5. Gunakan `[Table("nama_tabel")]` pada setiap entity. Konversi nama properti ke snake_case dilakukan di `OnModelCreating` dengan satu fungsi `ToSnakeCase`.
+- **Enum disimpan sebagai `varchar(20)`** berisi teks snake_case huruf kecil, misalnya `admin_operasional` atau `belum_lunas`. Buat satu `ValueConverter` generik dan terapkan ke semua properti enum.
+- **Tipe C#:**
+
+  | Tipe di database | Tipe C# |
+  |---|---|
+  | `BIGINT` | `long` |
+  | `NUMERIC(12,2)` (tonase) | `decimal` dengan `HasPrecision(12,2)` |
+  | `NUMERIC(15,2)` (uang) | `decimal` dengan `HasPrecision(15,2)` |
+  | `NUMERIC(5,2)` dan `(10,2)` | `decimal` dengan presisi yang sama |
+  | `DATE` | `DateOnly` |
+  | `TIME` | `TimeOnly` |
+  | `TIMESTAMPTZ` | `DateTime` dengan Kind UTC |
+  | `BOOLEAN` | `bool` |
+
+- **Waktu:** simpan dalam UTC. Untuk tampilan, konversi ke zona waktu `Asia/Jakarta`. Tanggal transaksi yang diinput pengguna (`DateOnly`) tidak dikonversi.
+- **Angka dan tanggal:**
+  - Tampilan memakai format Indonesia (`1.234,56`, `dd/MM/yyyy`) melalui helper `Format.cs` dengan `CultureInfo("id-ID")`.
+  - **Jangan** mengubah culture model binding ke id-ID, karena input `type="number"` mengirim titik desimal.
+- **Audit (F-19, NF-04):** entity yang punya `created_at`, `updated_at`, `created_by`, atau `updated_by` diisi otomatis lewat override `SaveChangesAsync`. Id pengguna diambil dari `IHttpContextAccessor` (claim `NameIdentifier`).
+- **Konsistensi (NF-03):** setiap transaksi yang mengubah stok atau kas dibungkus `await using var trx = await db.Database.BeginTransactionAsync();`.
+- **Pesan:** gunakan `TempData["Sukses"]` atau `TempData["Error"]` dan tampilkan di `_Layout`.
+- **Hapus data** selalu memakai konfirmasi form POST di halaman. **Jangan memakai `alert()` atau `confirm()` JavaScript.**
+
+### 2.3 Ruang lingkup
+
+**Masuk ruang lingkup:**
+- Login dan role
+- Data master: material, customer, supplier, transporter
+- Target produksi
+- Produksi Raw, Produksi Tanah
+- Terima Raw dan hasil olahan
+- Pembentukan Base
+- Saldo awal stok, saldo stok dan mutasi
+- Timbangan dan material keluar
+- Jual Material dan approval
+- Piutang (status saja), laporan kas, aju kas dan approval
+- Dashboard, laporan dan ekspor
+- Pengelolaan pengguna
+
+**Tidak masuk ruang lingkup:** hutang, upah lembur, data karyawan, impor Excel, akuntansi lengkap, pemesanan pelanggan, registrasi mandiri, reset password lewat email.
+
+---
+
+## 3. Role dan hak akses (Tabel 3.12 laporan)
+
+| Fitur | super_admin | admin_operasional | kasir |
+|---|:-:|:-:|:-:|
+| Login, dashboard monitoring | ✓ | ✓ | ✓ |
+| Saldo Main Stok dan Sub Stok (lihat) | ✓ | ✓ | ✓ |
+| Saldo awal stok (kelola) | | ✓ | |
+| Data master (kelola) | ✓ | ✓ | |
+| Target produksi (kelola) | ✓ | | |
+| Pengguna (kelola) | ✓ | | |
+| Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base | | ✓ | |
+| Timbangan dan material keluar | | ✓ | |
+| Jual Material (proses dan ajukan) | | | ✓ |
+| Approval Jual Material, approval aju kas | ✓ | | |
+| Laporan kas, piutang, aju kas | | | ✓ |
+| Laporan (lihat dan ekspor, sesuai kelompok) | ✓ semua | ✓ operasional | ✓ penjualan dan keuangan |
+
+- Gunakan konstanta `Roles.SuperAdmin = "super_admin"` dan seterusnya, lalu `[Authorize(Roles = ...)]` di controller atau action.
+- Akses tanpa izin diarahkan ke halaman `/Akun/AksesDitolak` yang berisi pesan **"Anda tidak memiliki izin untuk mengakses halaman ini."** (T011, T012).
+- Menu di `_Layout` hanya menampilkan item sesuai role.
+
+---
+
+## 4. Aturan bisnis (wajib diterapkan di Services, bukan di View)
+
+### Produksi Raw (F-03)
+
+- **BR-01:**
+  - Tanggal, sumber, dan tonase wajib diisi.
+  - Tonase tidak boleh negatif. Nilai 0 diterima (T017, T018).
+- **BR-02:** jika sumber = `supplier`, maka `supplier_id` wajib diisi, jam boleh kosong, dan produktivitas tidak dihitung (null).
+- **BR-03:** jika sumber = `tambang`:
+  - `jam_mulai` dan `jam_selesai` wajib diisi.
+  - `jam_selesai` harus lebih besar dari `jam_mulai` (T016).
+  - `total_jam` = selisih dalam jam, dibulatkan 2 desimal.
+  - `produktivitas_per_jam` = tonase ÷ total_jam, dibulatkan 2 desimal.
+- **BR-04:** simpan, ubah, atau hapus Produksi Raw selalu menyesuaikan mutasi stok (BR-30).
+
+### Produksi Tanah (F-04)
+
+- **BR-05:** tanggal dan tonase wajib diisi, dan tonase tidak boleh negatif (T064–T068).
+
+### Terima Raw (F-05, F-06)
+
+- **BR-06:**
+  - `tonase_raw` lebih dari 0.
+  - Minimal satu baris detail.
+  - Setiap detail memakai material berkategori `olahan`, tanpa material ganda, dengan tonase lebih dari 0.
+- **BR-07:** jumlah tonase detail **harus sama persis** dengan `tonase_raw` (dibandingkan pada 2 desimal). Jika tidak sama, tampilkan pesan **"Total hasil olahan harus sama dengan jumlah Raw yang diproses."** dan data tidak disimpan (T028–T030, WB-01 s.d. WB-03).
+
+### Pembentukan Base (F-07)
+
+- **BR-08:** `material_base_id` wajib material berkategori `base` (Base A atau Base B).
+- **BR-09:**
+  - Detail bahan minimal memuat **satu material Tanah dan satu material olahan**.
+  - Tidak boleh ada material ganda.
+  - Tonase setiap bahan lebih dari 0.
+- **BR-10:** jumlah tonase bahan **harus sama** dengan `tonase_hasil`. Jika tidak, tampilkan pesan **"Jumlah produk akhir harus sama dengan jumlah seluruh bahan."** (T069–T073, WB-08, WB-09).
+
+### Timbangan dan material keluar (F-09, F-10, F-11)
+
+- **BR-11:**
+  - Wajib diisi: nomor tiket, tanggal, nopol, material, gross, tara, dan jenis keluar.
+  - `customer_id` wajib jika jenis = `jual`.
+- **BR-12:**
+  - Gross dan tara tidak boleh negatif.
+  - Tara tidak boleh lebih besar dari gross (T023).
+  - Netto = gross − tara, dihitung di server. Netto 0 diterima (T024).
+- **BR-13:**
+  - `nomor_tiket` dinormalisasi (trim dan huruf besar) dan harus unik di seluruh tabel `timbangan`.
+  - Tiket ganda ditolak dengan pesan **"Nomor tiket sudah digunakan."** (T025, T074–T077, WB-04, WB-05).
+  - Pemeriksaan dilakukan di service **dan** dijaga dengan unique index.
+- **BR-14:** Timbangan yang sudah memiliki data `jual_material` (status apa pun) **tidak dapat dihapus**, data fisiknya (material, gross, tara, jenis) tidak dapat diubah, dan jenisnya tidak dapat diganti dari `jual`.
+- **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar.
+
+### Jual Material dan approval (F-12, F-13, F-14)
+
+- **BR-16:** Kasir hanya bisa memproses tiket berjenis `jual` yang belum memiliki `jual_material`.
+  - Data fisik (tanggal, nopol, customer, material, gross, tara, netto) ditampilkan dari tiket dan **tidak dapat diinput ulang** (T045).
+- **BR-17:**
+  - `harga_satuan` lebih dari 0.
+  - `total_harga` = netto × harga_satuan, dibulatkan 2 desimal, dihitung di server.
+  - `metode_bayar` wajib diisi.
+  - Jika `tempo`, `tanggal_jatuh_tempo` wajib diisi.
+  - Jika bukan tempo, `tanggal_jatuh_tempo` dikosongkan.
+- **BR-18:**
+  - Transaksi baru berstatus `pending`.
+  - Nomor transaksi `JM-yyyyMMdd-NNNN` (urut per hari).
+- **BR-19:**
+  - Kasir dapat mengubah atau menghapus transaksi berstatus `pending` atau `rejected`.
+  - Transaksi `approved` tidak dapat diubah atau dihapus (T049–T051).
+  - Mengubah transaksi `rejected` lalu mengajukan ulang mengembalikan status ke `pending` dan mengosongkan `catatan_reject`.
+- **BR-20:** Approval hanya untuk status `pending` (T057). Saat disetujui:
+  - Status diubah ke `approved`, lalu `approved_by` dan `approved_at` diisi.
+  - Jika metode `cash`, `transfer`, atau `deposito`, buat `lap_kas` jenis `debit`:
+    - nominal = total_harga
+    - tanggal = tanggal approval (Asia/Jakarta)
+    - keterangan "Penjualan {nomor_transaksi}"
+    - `jual_material_id` diisi
+  - Jika metode `tempo`, buat `piutang`:
+    - nominal = total_harga
+    - `tanggal_jatuh_tempo` disalin
+    - status `belum_lunas`
+- **BR-21:**
+  - Penolakan **wajib** mengisi `catatan_reject` (T055, T056).
+  - Penolakan **tidak** mengubah Timbangan dan **tidak** mengubah mutasi stok (T083).
+
+### Piutang (status saja)
+
+- **BR-22:** piutang hanya dibuat otomatis oleh BR-20. Kasir hanya bisa menandai `lunas` dengan mengisi `tanggal_lunas`. Tidak ada pencatatan kas otomatis saat pelunasan.
+
+### Aju kas dan laporan kas (F-15)
+
+- **BR-23:**
+  - Nominal lebih dari 0 (T060).
+  - Nomor `AK-yyyyMMdd-NNNN`.
+  - Ubah atau hapus hanya untuk status `pending` (T061–T063).
+- **BR-24:**
+  - Saat aju kas disetujui, status diubah ke `approved` dan dibuat `lap_kas` jenis `kredit` sebesar nominal dengan `aju_kas_id` diisi.
+  - Penolakan wajib mengisi catatan.
+- **BR-25:** pengembalian dana hanya untuk aju kas yang `approved`. `nominal_refund` lebih dari 0 dan tidak lebih besar dari nominal. Data ini hanya dicatat, tanpa membuat `lap_kas` baru.
+- **BR-26:**
+  - Kasir dapat menambah, mengubah, dan menghapus transaksi `lap_kas` **manual** (kedua FK kosong).
+  - Baris yang berasal dari Jual Material atau aju kas hanya bisa dilihat.
+  - Saldo kas = Σ debit − Σ kredit, ditampilkan sebagai saldo berjalan per tanggal.
+
+### Target dan dashboard (F-16)
+
+- **BR-27:** target produksi berisi tonase dan rentang tanggal. Rentang target tidak boleh tumpang tindih dengan target lain.
+- **BR-28:** realisasi produksi = jumlah tonase Produksi Raw **sumber tambang** dalam rentang target. Raw dari supplier ditampilkan terpisah sebagai informasi. *(Keputusan default, konfirmasi ke Baim bila ragu.)*
+- **BR-29:** produktivitas periode = Σ tonase Raw tambang ÷ Σ total_jam Raw tambang pada periode filter.
+
+### Stok (inti sistem)
+
+- **BR-30: Tabel `mutasi_stok` adalah satu-satunya sumber saldo.**
+
+  | Sumber | Mutasi |
+  |---|---|
+  | `produksi_raw` | masuk, material Raw |
+  | `produksi_tanah` | masuk, material Tanah |
+  | `terima_raw` | keluar Raw sebesar tonase_raw, dan masuk setiap material olahan sesuai detail |
+  | `pembentukan_base` | keluar setiap bahan sesuai detail, dan masuk material Base sebesar tonase_hasil |
+  | `timbangan` | keluar material sebesar netto |
+  | `saldo_awal` | masuk, `sumber_id` null. Diinput Admin Operasional saat sistem mulai dipakai |
+
+- **BR-31:**
+  - Saat transaksi **diubah**, hapus semua mutasi dengan `sumber_tipe` + `sumber_id` transaksi itu, lalu buat ulang.
+  - Saat transaksi **dihapus**, mutasinya ikut dihapus.
+  - Semua langkah ini berada dalam satu database transaction.
+- **BR-32:**
+  - Saldo per material = Σ masuk − Σ keluar.
+  - Saldo negatif **tetap disimpan dan ditampilkan** dengan badge peringatan **"Saldo negatif – periksa kembali data"**.
+  - **Tidak pernah memblokir penyimpanan.**
+- **BR-33:** saldo pada dashboard harus sama dengan saldo hasil perhitungan dari mutasi (T084).
+
+---
+
+## 5. Model data (sama dengan Lampiran B – jangan diubah)
+
+Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique index ditulis dengan **UQ**.
+
+### Tabel `users`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `name` | VARCHAR(100) |
+| `email` | VARCHAR(150), UQ |
+| `password_hash` | VARCHAR(255) |
+| `role` | VARCHAR(20), nilai `super_admin` \| `admin_operasional` \| `kasir` |
+| `is_active` | BOOLEAN, default true |
+| `created_at` | TIMESTAMPTZ |
+| `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `materials`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `kode` | VARCHAR(20), UQ |
+| `nama` | VARCHAR(100) |
+| `kelompok` | VARCHAR(20), nilai `main` \| `sub` |
+| `kategori` | VARCHAR(20), nilai `raw` \| `tanah` \| `olahan` \| `base` |
+| `is_active` | BOOLEAN |
+
+### Tabel `customers` dan `suppliers`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `nama` | VARCHAR(150) |
+| `telepon` | VARCHAR(20)? |
+| `alamat` | TEXT? |
+| `is_active` | BOOLEAN |
+
+### Tabel `transporters`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `nama` | VARCHAR(150) |
+| `telepon` | VARCHAR(20)? |
+| `is_active` | BOOLEAN |
+
+### Tabel `targets`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tonase_target` | NUMERIC(12,2) |
+| `tanggal_mulai` | DATE |
+| `tanggal_selesai` | DATE |
+| `keterangan` | TEXT? |
+| `created_by` | FK users |
+| `updated_by` | FK users? |
+| `created_at` | TIMESTAMPTZ |
+| `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `produksi_raw`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `sumber` | VARCHAR(20), nilai `tambang` \| `supplier` |
+| `supplier_id` | FK? |
+| `tonase` | NUMERIC(12,2) |
+| `jam_mulai` | TIME? |
+| `jam_selesai` | TIME? |
+| `total_jam` | NUMERIC(5,2)? |
+| `produktivitas_per_jam` | NUMERIC(10,2)? |
+| `keterangan` | TEXT? |
+| `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
+
+### Tabel `produksi_tanah`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `tonase` | NUMERIC(12,2) |
+| `keterangan` | TEXT? |
+| `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
+
+### Tabel `terima_raw`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `tonase_raw` | NUMERIC(12,2) |
+| `keterangan` | TEXT? |
+| `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
+
+### Tabel `terima_raw_detail`
+
+UQ(`terima_raw_id`, `material_id`). Hapus berantai (cascade) dari `terima_raw`.
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `terima_raw_id` | FK |
+| `material_id` | FK |
+| `tonase` | NUMERIC(12,2) |
+
+### Tabel `pembentukan_base`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `material_base_id` | FK materials |
+| `tonase_hasil` | NUMERIC(12,2) |
+| `keterangan` | TEXT? |
+| `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
+
+### Tabel `pembentukan_base_detail`
+
+UQ(`pembentukan_base_id`, `material_id`). Hapus berantai (cascade).
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `pembentukan_base_id` | FK |
+| `material_id` | FK |
+| `tonase` | NUMERIC(12,2) |
+
+### Tabel `mutasi_stok`
+
+Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `material_id` | FK |
+| `arah` | VARCHAR(20), nilai `masuk` \| `keluar` |
+| `tonase` | NUMERIC(12,2) |
+| `sumber_tipe` | VARCHAR(20), nilai `saldo_awal` \| `produksi_raw` \| `produksi_tanah` \| `terima_raw` \| `pembentukan_base` \| `timbangan` |
+| `sumber_id` | BIGINT?, **tanpa FK** (relasi logis) |
+| `created_at` | TIMESTAMPTZ |
+
+### Tabel `timbangan`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `nomor_tiket` | VARCHAR(50), UQ |
+| `tanggal` | DATE |
+| `nopol` | VARCHAR(20) |
+| `transporter_id` | FK? |
+| `customer_id` | FK? |
+| `material_id` | FK |
+| `gross` | NUMERIC(12,2) |
+| `tara` | NUMERIC(12,2) |
+| `netto` | NUMERIC(12,2) |
+| `jenis_keluar` | VARCHAR(20), nilai `jual` \| `keluar` \| `utm` |
+| `keterangan` | TEXT? |
+| `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
+
+### Tabel `jual_material`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `nomor_transaksi` | VARCHAR(30), UQ |
+| `timbangan_id` | FK, UQ |
+| `harga_satuan` | NUMERIC(15,2) |
+| `total_harga` | NUMERIC(15,2) |
+| `metode_bayar` | VARCHAR(20), nilai `cash` \| `transfer` \| `deposito` \| `tempo` |
+| `tanggal_jatuh_tempo` | DATE? |
+| `status` | VARCHAR(20), nilai `pending` \| `approved` \| `rejected`, default `pending` |
+| `catatan_reject` | TEXT? |
+| `created_by` | FK |
+| `approved_by` | FK? |
+| `approved_at` | TIMESTAMPTZ? |
+| `created_at` | TIMESTAMPTZ |
+| `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `piutang`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `jual_material_id` | FK, UQ |
+| `nominal` | NUMERIC(15,2) |
+| `tanggal_jatuh_tempo` | DATE |
+| `status` | VARCHAR(20), nilai `belum_lunas` \| `lunas` |
+| `tanggal_lunas` | DATE? |
+| `updated_by` | FK? |
+| `created_at` | TIMESTAMPTZ |
+| `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `aju_kas`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `nomor_pengajuan` | VARCHAR(30), UQ |
+| `tanggal` | DATE |
+| `keterangan` | TEXT |
+| `nominal` | NUMERIC(15,2) |
+| `status` | VARCHAR(20), nilai `pending` \| `approved` \| `rejected` |
+| `catatan_reject` | TEXT? |
+| `tanggal_refund` | DATE? |
+| `nominal_refund` | NUMERIC(15,2)? |
+| `created_by` | FK |
+| `approved_by` | FK? |
+| `approved_at` | TIMESTAMPTZ? |
+| `created_at` | TIMESTAMPTZ |
+| `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `lap_kas`
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `tanggal` | DATE |
+| `jenis` | VARCHAR(20), nilai `debit` \| `kredit` |
+| `nominal` | NUMERIC(15,2) |
+| `keterangan` | TEXT |
+| `jual_material_id` | FK?, UQ |
+| `aju_kas_id` | FK?, UQ |
+| `created_by` | FK |
+| `created_at` | TIMESTAMPTZ |
+
+### Aturan FK
+
+- Semua FK memakai `DeleteBehavior.Restrict`, kecuali detail ke header yang memakai `Cascade`.
+- Data master yang sudah dipakai transaksi tidak dihapus, cukup dinonaktifkan (`is_active = false`).
+
+### Seed data (lewat `HasData` atau seeder saat startup)
+
+**Material:**
+
+| Kode | Nama | Kelompok | Kategori |
+|---|---|---|---|
+| RAW | Raw | main | raw |
+| TNH | Tanah | main | tanah |
+| BAY | Base Ayakan | sub | olahan |
+| ABU | Batu Abu | sub | olahan |
+| BRJ | Bronjong | sub | olahan |
+| KLS | Kelas S | sub | olahan |
+| SPL | Split | sub | olahan |
+| RHL | Raw Halus | sub | olahan |
+| BSA | Base A | sub | base |
+| BSB | Base B | sub | base |
+
+**Super Admin awal:**
+- Email dan password diambil dari konfigurasi `Seed:SuperAdminEmail` dan `Seed:SuperAdminPassword` (simpan dengan `dotnet user-secrets`, **jangan ditulis di kode**).
+- Password di-hash dengan `PasswordHasher<User>`.
+
+---
+
+## 6. Halaman per modul (ringkas, rinci di Lampiran A)
+
+| Controller | Halaman dan aksi |
+|---|---|
+| `AkunController` | Login (email, password), Logout, AksesDitolak |
+| `PenggunaController` | Index, Create, Edit (password opsional saat edit), Nonaktifkan |
+| `MaterialController`, `CustomerController`, `SupplierController`, `TransporterController` | Index (cari), Create, Edit, Nonaktifkan/Aktifkan |
+| `TargetController` | Index, Create, Edit, Delete |
+| `ProduksiRawController` | Index (filter tanggal dan sumber), Create, Edit, Delete. Field supplier dan jam tampil atau tersembunyi sesuai sumber, dengan validasi server tetap berlaku |
+| `ProduksiTanahController` | Index, Create, Edit, Delete |
+| `TerimaRawController` | Index, Create, Edit, Delete, Detail. Form memakai baris dinamis (tambah atau hapus baris material olahan) dengan total berjalan yang dihitung JS. **Validasi final tetap di server** |
+| `PembentukanBaseController` | sama seperti Terima Raw. Bahan bisa material olahan atau Tanah |
+| `TimbanganController` | Index (filter jenis keluar dan tanggal; tab Jual / Keluar / UTM), Create, Edit, Delete, Detail. Netto tampil otomatis via JS dan dihitung ulang di server |
+| `StokController` | Index (saldo semua material dikelompokkan Main/Sub, dengan badge negatif), Mutasi (riwayat per material dan periode), SaldoAwal (kelola, khusus admin_operasional) |
+| `JualMaterialController` | Index (status), TiketTersedia, Create(timbanganId), Edit, Delete, Detail |
+| `ApprovalController` | Penjualan (daftar pending, detail, setujui/tolak dengan catatan), AjuKas (sama) |
+| `KasController` | Index (saldo berjalan, filter periode), Create/Edit/Delete untuk baris manual |
+| `PiutangController` | Index (filter status, sorot yang jatuh tempo ≤ 7 hari), TandaiLunas |
+| `AjuKasController` | Index, Create, Edit, Delete, Refund |
+| `DashboardController` | Index dengan filter periode (default bulan berjalan) |
+| `LaporanController` | daftar laporan sesuai role, tampilan tabel read-only, dan tombol **Ekspor CSV** (UTF-8 dengan BOM agar terbaca Excel) |
+
+### Isi dashboard (F-16)
+
+**Kartu:**
+- Capaian target aktif (realisasi ÷ target, dalam %)
+- Produksi Raw tambang
+- Raw dari supplier
+- Produksi Tanah
+- Produktivitas (ton/jam)
+- Tonase keluar per jenis
+- Penjualan approved (ton dan rupiah)
+- Penerimaan kas
+- Piutang belum lunas (jumlah dan nominal)
+- Transaksi menunggu approval
+
+**Grafik (Chart.js):**
+- Produksi Raw harian
+- Saldo stok per material (bar, warna berbeda untuk negatif)
+- Penjualan harian
+- Material keluar per jenis
+
+### Laporan
+
+| Kelompok | Laporan |
+|---|---|
+| Operasional | Produksi Raw, Produksi Tanah, Terima Raw (dengan detail), Pembentukan Base (dengan detail), Timbangan / material keluar per jenis, Mutasi stok |
+| Penjualan dan keuangan | Jual Material, Kas, Piutang, Aju kas |
+
+---
+
+## 7. Pengujian
+
+- **Whitebox (WB-01 s.d. WB-09, Tabel 3.27):** buat project xUnit **di luar folder project utama**, yaitu `~/Developer/CSharp/ProyekAkhir.Tests`, yang mereferensikan `../ProyekAkhir/ProyekAkhir.csproj`. Jangan membuat folder test di dalam `ProyekAkhir/`, karena file `.cs`-nya akan ikut terkompilasi ke project utama.
+- Agar dapat diuji tanpa database, logika berikut dibuat sebagai **kelas murni**:
+
+  | Kelas | Fungsi | Unit uji |
+  |---|---|---|
+  | `TerimaRawValidator.Validasi(tonaseRaw, details)` | | WB-01 s.d. WB-03 |
+  | `TiketValidator.BolehDipakai(nomorTiket, IEnumerable<string> tiketTerpakai)` | | WB-04, WB-05 |
+  | `MutasiBuilder.UntukTerimaRaw(...)` | mengembalikan daftar mutasi atau error | WB-06, WB-07 |
+  | `MutasiBuilder.UntukPembentukanBase(...)` | | WB-08, WB-09 |
+
+  Service EF hanya memanggil kelas-kelas tersebut.
+- Satu method test untuk setiap jalur WB, dengan nama yang jelas, misalnya `WB01_TotalOlahanSamaDenganRaw_Valid`.
+- **Black Box (T001–T084)** dan **UAT** dijalankan manual oleh Baim. Agent hanya memastikan perilaku sesuai bagian 4.
+- Catatan: kasus T034–T041 (form Keluar Material terpisah) serta T046–T048 dan T053–T054 (jenis bayar invoice) **akan direvisi di laporan** mengikuti desain tahap 2: jenis keluar dipilih di form Timbangan, dan metode `tempo` menggantikan invoice. Ikuti bagian 4, bukan teks lama tersebut.
+
+---
+
+## 8. Rencana kerja bertahap
+
+Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
+
+### Fase 0 – Persiapan
+
+- [ ] `git init`, `dotnet new gitignore`, commit awal ("kondisi awal").
+- [ ] Pastikan container `db-proyekakhir` berjalan (`docker ps`).
+- [ ] Pasang `Microsoft.EntityFrameworkCore.Design` dengan versi mayor 10 yang sama dengan EF Core dari Npgsql.
+- [ ] Pastikan `dotnet ef --version` berfungsi. Jika belum ada, pasang dengan `dotnet tool install --global dotnet-ef` versi 10.x.
+- [ ] Pindahkan connection string ke `dotnet user-secrets`. `appsettings.json` hanya berisi placeholder.
+- [ ] Tambahkan `Format.cs` (helper angka dan tanggal id-ID) dan konstanta `Roles`.
+
+**Selesai jika:** build sukses dan commit tersimpan.
+
+### Fase 1 – Model, DbContext, migration
+
+- [ ] Buat enum di `Models/Enums` beserta converter snake_case.
+- [ ] Buat 19 entity sesuai bagian 5, lengkap dengan `[Table]`, navigasi, dan presisi decimal.
+- [ ] `ApplicationDbContext`:
+  - `DbSet` untuk semua entity
+  - konversi snake_case
+  - unique index
+  - `DeleteBehavior`
+  - audit di `SaveChangesAsync`
+- [ ] Seed material dan Super Admin.
+- [ ] `dotnet ef migrations add InitialSchemaTahap2` lalu `dotnet ef database update`.
+- [ ] Verifikasi lewat `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "\dt"`. Hasilnya harus 19 tabel + `__EFMigrationsHistory`.
+
+**Selesai jika:** nama tabel dan kolom di psql sama dengan bagian 5.
+
+### Fase 2 – Autentikasi dan pengguna
+
+- [ ] Cookie authentication dan `UseAuthentication()` sebelum `UseAuthorization()` di `Program.cs`.
+- [ ] `AkunController`: Login, Logout, AksesDitolak. Akun nonaktif tidak bisa login.
+- [ ] `_Layout` dengan menu per role dan nama pengguna. Halaman awal setelah login adalah Dashboard (sementara boleh kosong).
+- [ ] `PenggunaController` (super_admin).
+- [ ] Global filter: semua halaman wajib login kecuali Login.
+
+**Selesai jika:** perilaku T001–T013 tercapai.
+
+### Fase 3 – Data master dan target
+
+- [ ] CRUD Material, Customer, Supplier, Transporter dengan aktif/nonaktif.
+- [ ] CRUD Target produksi dengan validasi BR-27.
+
+### Fase 4 – Inti stok
+
+- [ ] `StokService`:
+  - `TulisMutasi`
+  - `HapusMutasi(sumberTipe, sumberId)`
+  - `HitungSaldo(materialId?)`
+  - `RiwayatMutasi(...)`
+- [ ] `MutasiBuilder` dan validator murni (bagian 7).
+- [ ] Modul Produksi Raw (BR-01 s.d. BR-04), Produksi Tanah (BR-05), Terima Raw (BR-06, BR-07), Pembentukan Base (BR-08 s.d. BR-10). Semua menulis mutasi (BR-30, BR-31).
+- [ ] Halaman Stok: saldo, mutasi, dan saldo awal (BR-32).
+
+**Selesai jika:** perilaku T014–T020, T028–T032, T064–T073, T078–T081 tercapai. Saldo di halaman Stok sesuai perhitungan manual dari beberapa transaksi contoh.
+
+### Fase 5 – Timbangan dan material keluar
+
+- [ ] Modul Timbangan (BR-11 s.d. BR-15) dengan tab jenis keluar.
+
+**Selesai jika:** perilaku T021–T027 dan T074–T077, T082 tercapai. Tiket berstatus jual muncul di daftar tiket tersedia Kasir.
+
+### Fase 6 – Jual Material, approval, piutang
+
+- [ ] Modul Jual Material (BR-16 s.d. BR-19) dan nomor transaksi otomatis.
+- [ ] Approval penjualan (BR-20, BR-21) dalam satu database transaction.
+- [ ] Piutang (BR-22).
+
+**Selesai jika:** perilaku T042–T045, T049–T057, T083 tercapai, serta versi tempo dari T046–T048 dan T053–T054.
+
+### Fase 7 – Kas dan aju kas
+
+- [ ] Aju kas, approval, refund (BR-23 s.d. BR-25).
+- [ ] Laporan kas dan saldo berjalan (BR-26).
+
+**Selesai jika:** perilaku T058–T063 tercapai.
+
+### Fase 8 – Dashboard dan laporan
+
+- [ ] Dashboard (BR-28, BR-29, bagian 6), dengan saldo yang sama dengan halaman Stok (BR-33, T084).
+- [ ] Laporan read-only dan ekspor CSV sesuai role (T013).
+
+### Fase 9 – Whitebox testing
+
+- [ ] Project `ProyekAkhir.Tests` (xUnit) dan test WB-01 s.d. WB-09.
+- [ ] `dotnet test` lulus.
+- [ ] Simpan output test ke `docs/hasil-whitebox.txt` sebagai bukti untuk Bab 4. Baim yang menyalin ke laporan.
+
+### Fase 10 – Perapihan
+
+- [ ] Uji manual alur lengkap per role.
+- [ ] Rapikan tampilan.
+- [ ] Buat data contoh untuk demo sidang (seed terpisah, bisa dihapus).
+
+---
+
+## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
+
+- Perubahan skema atau penambahan tabel.
+- Format ekspor selain CSV.
+- Aturan bisnis yang tidak tercakup di bagian 4.
+- Apa pun yang menyentuh data di database Docker selain melalui migration.
+
+---
+
+## 10. Log progres (diisi agent setelah setiap fase)
+
+| Tanggal | Fase | Ringkasan | Catatan / masalah |
+|---|---|---|---|
+| | | | |

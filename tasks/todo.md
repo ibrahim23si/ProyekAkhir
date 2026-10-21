@@ -1,0 +1,423 @@
+# Daftar Tugas
+
+Rincian dari `tasks/plan.md`. Kerjakan berurutan. Setiap tugas: `dotnet build` harus sukses sebelum lanjut.
+Rujukan BR-xx, Txxx, WB-xx mengacu ke `docs/SPESIFIKASI_SISTEM.md`.
+
+---
+
+## Fase 0 – Persiapan
+
+### Tugas 0.1: Nyalakan Docker & cek database
+**Deskripsi:** Pastikan container `db-proyekakhir` berjalan dan database bisa diakses. Tidak membuat ulang container.
+**Kriteria terima:**
+- [x] `docker ps` menampilkan `db-proyekakhir` berstatus `Up`
+- [x] `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "select 1"` berhasil
+**Verifikasi:** output kedua perintah di atas.
+**Dependensi:** –
+**File:** –
+**Ukuran:** XS
+
+### Tugas 0.2: Git init + commit awal
+**Deskripsi:** Mulai version control supaya setiap tahap bisa dikembalikan.
+**Kriteria terima:**
+- [ ] `git init`, `dotnet new gitignore`
+- [ ] Commit "kondisi awal" tersimpan; `bin/` dan `obj/` tidak ikut
+**Verifikasi:** `git log --oneline`, `git status` bersih.
+**Dependensi:** –
+**File:** `.gitignore`
+**Ukuran:** XS
+**Catatan:** `appsettings.json` masih berisi password lokal `1234`. Pilihan aman: kerjakan 0.4 dulu, baru commit.
+
+### Tugas 0.3: Pasang EF Design + dotnet-ef
+**Deskripsi:** Alat yang dibutuhkan untuk membuat migration.
+**Kriteria terima:**
+- [x] `Microsoft.EntityFrameworkCore.Design` versi 10.x ada di `ProyekAkhir.csproj`
+- [x] `dotnet ef --version` menampilkan versi 10.x
+**Verifikasi:** `dotnet build` sukses; `dotnet ef --version`.
+**Dependensi:** –
+**File:** `ProyekAkhir.csproj`
+**Ukuran:** XS
+
+### Tugas 0.4: Connection string ke user-secrets
+**Deskripsi:** Password tidak lagi tersimpan di file yang ikut git.
+**Kriteria terima:**
+- [x] `dotnet user-secrets init` dan `ConnectionStrings:DefaultConnection` di-set lewat user-secrets
+- [x] `appsettings.json` hanya berisi placeholder (tanpa password)
+- [ ] Aplikasi tetap membaca connection string (dibuktikan nanti di 1.8)
+**Verifikasi:** `dotnet user-secrets list` (jangan tempel output berisi password ke tempat lain); `dotnet build`.
+**Dependensi:** 0.3 (opsional), sebaiknya sebelum commit 0.2
+**File:** `ProyekAkhir.csproj` (UserSecretsId), `appsettings.json`
+**Ukuran:** S
+
+### Tugas 0.5: `Format.cs` + konstanta `Roles`
+**Deskripsi:** Helper tampilan angka/tanggal id-ID dan konstanta nama role.
+**Kriteria terima:**
+- [ ] `Roles.SuperAdmin`, `Roles.AdminOperasional`, `Roles.Kasir` bernilai snake_case
+- [ ] Helper format angka/tanggal sesuai bagian 2.2 dan konversi waktu ke `Asia/Jakarta`
+**Verifikasi:** `dotnet build`.
+**Dependensi:** –
+**File:** `Helpers/Format.cs`, `Helpers/Roles.cs` (lokasi dikonfirmasi saat mengerjakan)
+**Ukuran:** S
+
+### Checkpoint 0
+- [ ] Build sukses, commit tersimpan, tidak ada password di git
+- [ ] Centang Fase 0 di spesifikasi bagian 8 + isi Log Progres (bagian 10)
+
+---
+
+## Fase 1 – Model, DbContext, migration
+
+### Tugas 1.1: Enum + converter snake_case
+**Deskripsi:** Enum untuk Role, KelompokMaterial, KategoriMaterial, SumberRaw, ArahMutasi, SumberTipe, JenisKeluar,
+MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter` generik enum ↔ teks snake_case.
+**Kriteria terima:**
+- [ ] Semua nilai enum di bagian 5 tercakup
+- [ ] Converter mengubah `AdminOperasional` ↔ `"admin_operasional"`
+**Verifikasi:** `dotnet build`.
+**Dependensi:** –
+**File:** `Models/Enums/*.cs`, `Data/EnumSnakeCaseConverter.cs`
+**Ukuran:** S
+
+### Tugas 1.2: Entity master
+**Deskripsi:** `User`, `Material`, `Customer`, `Supplier`, `Transporter`, `Target` dengan `[Table]` dan tipe sesuai bagian 5.
+**Kriteria terima:**
+- [ ] Nama properti → snake_case cocok dengan kolom bagian 5
+- [ ] Tipe sesuai tabel tipe bagian 2.2 (`long`, `decimal`, `DateOnly`, ...)
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 1.1
+**File:** `Models/Entities/` (6 file)
+**Ukuran:** M
+
+### Tugas 1.3: Entity produksi & stok
+**Deskripsi:** `ProduksiRaw`, `ProduksiTanah`, `TerimaRaw`, `TerimaRawDetail`, `PembentukanBase`, `PembentukanBaseDetail`, `MutasiStok`.
+**Kriteria terima:**
+- [ ] Navigasi header ↔ detail ada
+- [ ] `MutasiStok.SumberId` tanpa FK
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 1.2
+**File:** `Models/Entities/` (7 file)
+**Ukuran:** M
+
+### Tugas 1.4: Entity timbangan & keuangan
+**Deskripsi:** `Timbangan`, `JualMaterial`, `Piutang`, `AjuKas`, `LapKas`.
+**Kriteria terima:**
+- [ ] Kolom dan nullable sesuai bagian 5
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 1.2
+**File:** `Models/Entities/` (5 file)
+**Ukuran:** M
+
+### Tugas 1.5: Konfigurasi `ApplicationDbContext`
+**Deskripsi:** `DbSet` semua entity, `ToSnakeCase` untuk kolom, presisi decimal, converter enum, unique index,
+index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
+**Kriteria terima:**
+- [ ] Semua UQ di bagian 5 terdaftar, termasuk komposit detail
+- [ ] Semua FK Restrict kecuali detail → header Cascade
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 1.1–1.4
+**File:** `Data/ApplicationDbContext.cs`
+**Ukuran:** S
+
+### Tugas 1.6: Audit waktu di `SaveChangesAsync`
+**Deskripsi:** Isi `created_at` saat tambah dan `updated_at` saat ubah (UTC). `created_by` diisi service mulai Fase 2.
+**Kriteria terima:**
+- [ ] Nilai waktu `DateTimeKind.Utc`
+**Verifikasi:** `dotnet build` (dibuktikan saat seed 1.8).
+**Dependensi:** 1.5
+**File:** `Data/ApplicationDbContext.cs`
+**Ukuran:** XS
+
+### Tugas 1.7: Seed material + Super Admin
+**Deskripsi:** 10 material lewat `HasData`; Super Admin dibuat saat startup dari `Seed:SuperAdminEmail`/`Seed:SuperAdminPassword`
+(user-secrets), di-hash dengan `PasswordHasher<User>`. Tidak membuat ganda jika sudah ada.
+**Kriteria terima:**
+- [ ] Tidak ada email/password di kode
+- [ ] Seeder aman dijalankan berulang
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 1.5
+**File:** `Data/ApplicationDbContext.cs`, `Data/SeedSuperAdmin.cs`, `Program.cs`
+**Ukuran:** S
+
+### Tugas 1.8: Migration `InitialSchemaTahap2` + verifikasi
+**Deskripsi:** Bukti pertama aplikasi tersambung ke PostgreSQL.
+**Kriteria terima:**
+- [ ] `dotnet ef migrations add InitialSchemaTahap2` dan `dotnet ef database update` sukses
+- [ ] `\dt` menampilkan semua tabel bagian 5 + `__EFMigrationsHistory`
+- [ ] `\d` beberapa tabel (mis. `timbangan`, `jual_material`) cocok nama/tipe kolomnya
+- [ ] `materials` berisi 10 baris; `users` berisi 1 Super Admin setelah `dotnet run`
+**Verifikasi:** perintah psql di spesifikasi Fase 1.
+**Dependensi:** 0.1, 0.3, 0.4, 1.5–1.7
+**File:** `Migrations/*`
+**Ukuran:** S
+
+### Checkpoint 1
+- [ ] Skema di psql = bagian 5 · build sukses · commit
+- [ ] Centang Fase 1 di spesifikasi + Log Progres
+- [ ] Tinjau bersama sebelum lanjut
+
+---
+
+## Fase 2 – Autentikasi & pengguna
+
+### Tugas 2.1: Cookie auth + filter global
+**Kriteria terima:**
+- [ ] `UseAuthentication()` sebelum `UseAuthorization()`
+- [ ] Semua halaman wajib login kecuali Login (filter `AuthorizeFilter` global)
+**Verifikasi:** `dotnet run`, buka `/` → diarahkan ke Login.
+**Dependensi:** Checkpoint 1
+**File:** `Program.cs`
+**Ukuran:** S
+
+### Tugas 2.2: Login / Logout / AksesDitolak
+**Kriteria terima:**
+- [ ] Login dengan email + password; akun nonaktif ditolak
+- [ ] Claim role tersimpan; Logout menghapus cookie
+- [ ] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
+**Verifikasi:** login Super Admin seed; coba password salah.
+**Dependensi:** 2.1
+**File:** `Controllers/AkunController.cs`, `ViewModels/LoginViewModel.cs`, `Views/Akun/Login.cshtml`, `Views/Akun/AksesDitolak.cshtml`
+**Ukuran:** M
+
+### Tugas 2.3: `_Layout` menu per role + Dashboard kosong
+**Kriteria terima:**
+- [ ] Menu sesuai tabel bagian 3; nama pengguna tampil
+- [ ] Setelah login diarahkan ke Dashboard
+**Verifikasi:** login sebagai tiap role (setelah 2.4) dan bandingkan menu.
+**Dependensi:** 2.2
+**File:** `Views/Shared/_Layout.cshtml`, `Controllers/DashboardController.cs`, `Views/Dashboard/Index.cshtml`
+**Ukuran:** S
+
+### Tugas 2.4: Pengelolaan pengguna
+**Kriteria terima:**
+- [ ] Index, Create, Edit (password opsional), Nonaktifkan; email unik
+- [ ] Hanya `super_admin`; role lain → AksesDitolak
+**Verifikasi:** buat 1 admin_operasional + 1 kasir, login dengan masing-masing.
+**Dependensi:** 2.3
+**File:** `Controllers/PenggunaController.cs`, `ViewModels/PenggunaFormViewModel.cs`, `Views/Pengguna/*`
+**Ukuran:** M
+
+### Checkpoint 2
+- [ ] Perilaku T001–T013 tercapai · build · commit · centang spesifikasi + log
+
+---
+
+## Fase 3 – Data master & target
+
+### Tugas 3.1: CRUD Material (pola acuan)
+**Kriteria terima:**
+- [ ] Index dengan pencarian, Create, Edit, Nonaktifkan/Aktifkan; kode unik
+- [ ] Akses: super_admin + admin_operasional
+**Verifikasi:** tambah, ubah, nonaktifkan material uji.
+**Dependensi:** Checkpoint 2
+**File:** `Controllers/MaterialController.cs`, `Views/Material/*`
+**Ukuran:** M
+
+### Tugas 3.2 / 3.3 / 3.4: CRUD Customer, Supplier, Transporter
+Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode unik).
+**Dependensi:** 3.1 · **Ukuran:** M masing-masing
+
+### Tugas 3.5: CRUD Target + BR-27
+**Kriteria terima:**
+- [ ] Rentang tanggal tumpang tindih ditolak dengan pesan jelas
+- [ ] `tanggal_selesai` ≥ `tanggal_mulai`; hanya super_admin
+**Verifikasi:** coba simpan dua target yang rentangnya beririsan.
+**Dependensi:** 3.1
+**File:** `Controllers/TargetController.cs`, `Services/TargetService.cs`, `Views/Target/*`
+**Ukuran:** M
+
+### Checkpoint 3
+- [ ] Build · commit · centang spesifikasi + log
+
+---
+
+## Fase 4 – Inti stok
+
+### Tugas 4.1: Kelas murni `TerimaRawValidator` + `MutasiBuilder`
+**Deskripsi:** Tanpa EF/DB, agar bisa diuji whitebox (bagian 7).
+**Kriteria terima:**
+- [ ] BR-06/BR-07 dan BR-08–BR-10 diterapkan, pesan error persis sesuai spesifikasi
+- [ ] Perbandingan tonase pada 2 desimal
+**Verifikasi:** `dotnet build`.
+**Dependensi:** Checkpoint 3
+**File:** `Services/TerimaRawValidator.cs`, `Services/MutasiBuilder.cs`
+**Ukuran:** S
+
+### Tugas 4.2: `StokService`
+**Kriteria terima:**
+- [ ] `TulisMutasi`, `HapusMutasi(sumberTipe, sumberId)`, `HitungSaldo(materialId?)`, `RiwayatMutasi(...)`
+- [ ] Saldo = Σ masuk − Σ keluar, tidak pernah memblokir (BR-32)
+**Verifikasi:** `dotnet build`.
+**Dependensi:** 4.1
+**File:** `Services/StokService.cs`, `Program.cs`
+**Ukuran:** S
+
+### Tugas 4.3: Halaman Stok (saldo, mutasi, saldo awal)
+**Kriteria terima:**
+- [ ] Saldo dikelompokkan Main/Sub, badge "Saldo negatif – periksa kembali data"
+- [ ] Saldo awal hanya admin_operasional, `sumber_tipe = saldo_awal`
+- [ ] Riwayat mutasi per material dan periode
+**Verifikasi:** isi saldo awal Raw 100 → saldo Raw tampil 100.
+**Dependensi:** 4.2
+**File:** `Controllers/StokController.cs`, `ViewModels/Stok*.cs`, `Views/Stok/*`
+**Ukuran:** M
+
+### Tugas 4.4: Produksi Raw (BR-01–BR-04)
+**Kriteria terima:**
+- [ ] Validasi tambang/supplier di server; total_jam & produktivitas dihitung server
+- [ ] Simpan/ubah/hapus menyesuaikan mutasi dalam satu DB transaction (BR-31)
+**Verifikasi:** T014–T020; cek saldo Raw di halaman Stok berubah sesuai.
+**Dependensi:** 4.3
+**File:** `Services/ProduksiRawService.cs`, `Controllers/ProduksiRawController.cs`, `Views/ProduksiRaw/*`
+**Ukuran:** M
+
+### Tugas 4.5: Produksi Tanah (BR-05)
+**Verifikasi:** T064–T068; saldo Tanah berubah.
+**Dependensi:** 4.4 (salin pola) · **Ukuran:** M
+
+### Tugas 4.6: Terima Raw (BR-06, BR-07)
+**Kriteria terima:**
+- [ ] Form baris dinamis + total berjalan (JS); validasi final di server lewat `TerimaRawValidator`
+- [ ] Mutasi: keluar Raw, masuk tiap olahan (via `MutasiBuilder`)
+**Verifikasi:** T028–T032.
+**Dependensi:** 4.4
+**File:** `Services/TerimaRawService.cs`, `Controllers/TerimaRawController.cs`, `Views/TerimaRaw/*`, `wwwroot/js/baris-dinamis.js`
+**Ukuran:** M
+
+### Tugas 4.7: Pembentukan Base (BR-08–BR-10)
+**Verifikasi:** T069–T073; saldo bahan turun, Base naik.
+**Dependensi:** 4.6 (pakai ulang JS baris dinamis) · **Ukuran:** M
+
+### Checkpoint 4
+- [ ] T014–T020, T028–T032, T064–T073, T078–T081 tercapai
+- [ ] Buat 4–5 transaksi contoh, hitung manual, cocokkan dengan halaman Stok
+- [ ] Build · commit · centang spesifikasi + log · tinjau bersama
+
+---
+
+## Fase 5 – Timbangan
+
+### Tugas 5.1: `TiketValidator` + `TimbanganService`
+**Kriteria terima:**
+- [ ] Nomor tiket di-trim + huruf besar, unik ("Nomor tiket sudah digunakan.") – BR-13
+- [ ] Netto dihitung server, tara ≤ gross – BR-12; customer wajib jika `jual` – BR-11
+- [ ] Mutasi keluar sebesar netto untuk ketiga jenis – BR-15
+- [ ] Kunci BR-14 (cek ada `jual_material`) sudah ditulis; diuji penuh setelah Fase 6
+**Verifikasi:** `dotnet build`.
+**Dependensi:** Checkpoint 4
+**File:** `Services/TiketValidator.cs`, `Services/TimbanganService.cs`
+**Ukuran:** S
+
+### Tugas 5.2: Halaman Timbangan
+**Kriteria terima:**
+- [ ] Tab Jual / Keluar / UTM + filter tanggal; netto tampil via JS
+**Verifikasi:** T021–T027, T074–T077, T082.
+**Dependensi:** 5.1
+**File:** `Controllers/TimbanganController.cs`, `ViewModels/TimbanganFormViewModel.cs`, `Views/Timbangan/*`
+**Ukuran:** M
+
+### Checkpoint 5
+- [ ] Build · commit · centang spesifikasi + log
+
+---
+
+## Fase 6 – Jual Material, approval, piutang
+
+### Tugas 6.1: Generator nomor transaksi
+**Kriteria terima:**
+- [ ] `JM-yyyyMMdd-NNNN` dan `AK-yyyyMMdd-NNNN`, urut per hari (tanggal Asia/Jakarta)
+**Dependensi:** Checkpoint 5 · **File:** `Services/NomorTransaksiService.cs` · **Ukuran:** S
+
+### Tugas 6.2: Tiket tersedia + buat Jual Material (BR-16–BR-18)
+**Kriteria terima:**
+- [ ] Hanya tiket `jual` tanpa `jual_material`; data fisik read-only dari tiket
+- [ ] Total dihitung server; aturan tempo/jatuh tempo; status awal `pending`
+**Verifikasi:** T042–T045.
+**Dependensi:** 6.1
+**File:** `Services/JualMaterialService.cs`, `Controllers/JualMaterialController.cs`, `Views/JualMaterial/*`
+**Ukuran:** M
+
+### Tugas 6.3: Ubah / hapus / ajukan ulang (BR-19)
+**Verifikasi:** T049–T051; tiket `jual` yang sudah diproses tidak bisa dihapus (BR-14).
+**Dependensi:** 6.2 · **Ukuran:** S
+
+### Tugas 6.4: Approval penjualan (BR-20, BR-21)
+**Kriteria terima:**
+- [ ] Setujui: `lap_kas` debit (cash/transfer/deposito) atau `piutang` (tempo), dalam satu DB transaction
+- [ ] Tolak wajib catatan; stok & timbangan tidak berubah
+**Verifikasi:** T052–T057, T083 + versi tempo T046–T048, T053–T054.
+**Dependensi:** 6.3
+**File:** `Services/ApprovalService.cs`, `Controllers/ApprovalController.cs`, `Views/Approval/*`
+**Ukuran:** M
+
+### Tugas 6.5: Piutang (BR-22)
+**Kriteria terima:**
+- [ ] Filter status, sorot jatuh tempo ≤ 7 hari, Tandai Lunas dengan `tanggal_lunas`
+**Dependensi:** 6.4 · **Ukuran:** S
+
+### Checkpoint 6
+- [ ] Build · commit · centang spesifikasi + log
+
+---
+
+## Fase 7 – Kas & aju kas
+
+### Tugas 7.1: CRUD Aju Kas (BR-23)
+**Verifikasi:** T058–T063 (bagian pengajuan). **Dependensi:** Checkpoint 6 · **Ukuran:** M
+
+### Tugas 7.2: Approval aju kas + refund (BR-24, BR-25)
+**Kriteria terima:**
+- [ ] Setujui → `lap_kas` kredit; tolak wajib catatan
+- [ ] Refund hanya untuk `approved`, 0 < nominal_refund ≤ nominal, tanpa `lap_kas` baru
+**Dependensi:** 7.1 · **Ukuran:** S
+
+### Tugas 7.3: Laporan kas + transaksi manual (BR-26)
+**Kriteria terima:**
+- [ ] Saldo berjalan per tanggal; baris otomatis read-only; baris manual bisa CRUD
+**Dependensi:** 7.2 · **Ukuran:** M
+
+### Checkpoint 7
+- [ ] T058–T063 · build · commit · centang spesifikasi + log
+
+---
+
+## Fase 8 – Dashboard & laporan
+
+### Tugas 8.1: Kartu dashboard (BR-28, BR-29, BR-33)
+**Kriteria terima:**
+- [ ] Semua kartu di bagian 6; filter periode default bulan berjalan
+- [ ] Saldo memakai `StokService.HitungSaldo` (sama dengan halaman Stok, T084)
+**Dependensi:** Checkpoint 7 · **Ukuran:** M
+
+### Tugas 8.2: Grafik Chart.js (versi dipatok)
+**Dependensi:** 8.1 · **Ukuran:** S
+
+### Tugas 8.3: Laporan operasional + ekspor CSV
+**Kriteria terima:**
+- [ ] CSV UTF-8 dengan BOM, terbuka benar di Excel
+- [ ] Akses sesuai kelompok role (T013)
+**Dependensi:** 8.1 · **Ukuran:** M
+
+### Tugas 8.4: Laporan penjualan & keuangan
+**Dependensi:** 8.3 · **Ukuran:** M
+
+### Checkpoint 8
+- [ ] Build · commit · centang spesifikasi + log
+
+---
+
+## Fase 9 – Whitebox testing
+
+### Tugas 9.1: Project xUnit + WB-01 s.d. WB-09
+**Kriteria terima:**
+- [ ] Project di `~/Developer/CSharp/ProyekAkhir.Tests` (di luar folder project utama)
+- [ ] Satu test per jalur WB, nama jelas (mis. `WB01_TotalOlahanSamaDenganRaw_Valid`)
+- [ ] `dotnet test` lulus; output disimpan ke `docs/hasil-whitebox.txt`
+**Dependensi:** 4.1, 5.1 · **Ukuran:** M
+
+---
+
+## Fase 10 – Perapihan
+
+- [ ] 10.1 Uji manual alur lengkap per role (dijalankan Baim)
+- [ ] 10.2 Rapikan tampilan
+- [ ] 10.3 Data contoh demo sidang (seed terpisah, bisa dihapus)

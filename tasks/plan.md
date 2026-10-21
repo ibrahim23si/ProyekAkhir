@@ -1,0 +1,144 @@
+# Rencana Implementasi: SI Operasional Produksi & Penjualan Batu Andesit
+
+## Ringkasan
+
+Membangun aplikasi ASP.NET Core MVC + PostgreSQL sesuai `docs/SPESIFIKASI_SISTEM.md` (RAD Tahap 2).
+Rencana ini memecah 11 fase di spesifikasi bagian 8 menjadi tugas kecil (ukuran XS–M) yang masing-masing
+bisa dikerjakan, di-build, dan diverifikasi dalam satu langkah. Rincian tugas ada di `tasks/todo.md`.
+
+**Sumber kebenaran:** `docs/SPESIFIKASI_SISTEM.md` (dan Laporan Akhir PA draf 21).
+Checklist fase di spesifikasi bagian 8 tetap dicentang setelah satu fase selesai; `tasks/todo.md` adalah rincian per tugas.
+
+## Kondisi awal (diperiksa 2026-10-21)
+
+| Item | Status |
+|---|---|
+| Project MVC `net10.0`, `dotnet build` | Ada, build terakhir sukses |
+| `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3 | Terpasang |
+| `Program.cs` → `AddDbContext` + `UseNpgsql` | Sudah |
+| `appsettings.json` → `DefaultConnection` | Ada, **berisi password** (akan dipindah ke user-secrets) |
+| `Data/ApplicationDbContext.cs` | Ada, belum ada `DbSet` |
+| `Microsoft.EntityFrameworkCore.Design` | Belum |
+| `dotnet-ef` | Belum terpasang |
+| Migration | Belum ada |
+| Git | Belum `git init` |
+| Docker daemon | **Tidak berjalan** saat diperiksa |
+
+## Keputusan arsitektur
+
+- **Satu migration awal `InitialSchemaTahap2`** untuk seluruh skema (sesuai spesifikasi), bukan `BuatTabelPegawai`.
+  Tabel `pegawai` tidak ada di bagian 5, dan "data karyawan" di luar ruang lingkup (bagian 2.3).
+- **Logika bisnis di `Services/`**, controller tipis. Validasi yang diuji whitebox dibuat sebagai kelas murni
+  (`TerimaRawValidator`, `TiketValidator`, `MutasiBuilder`) agar bisa diuji tanpa database.
+- **`mutasi_stok` satu-satunya sumber saldo** (BR-30). Karena itu halaman Stok dibangun *sebelum* modul transaksi,
+  supaya setiap modul baru langsung bisa dicek pengaruhnya ke saldo.
+- **Pola CRUD dibuat sekali di Material**, lalu disalin ke Customer/Supplier/Transporter.
+- **`created_by`/`updated_by`** diisi dari user yang login, jadi baru bisa diisi benar mulai Fase 2.
+  Di Fase 1 audit `SaveChangesAsync` hanya mengisi `created_at`/`updated_at` (UTC).
+
+## Daftar tugas (indeks)
+
+Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
+
+### Fase 0 – Persiapan
+- [x] 0.1 Nyalakan Docker & cek database (XS)
+- [ ] 0.2 Git init + commit awal (XS)
+- [x] 0.3 Pasang EF Design + dotnet-ef (XS)
+- [x] 0.4 Pindahkan connection string ke user-secrets (S)
+- [ ] 0.5 `Format.cs` + konstanta `Roles` (S)
+- [ ] **Checkpoint 0**
+
+### Fase 1 – Model, DbContext, migration
+- [ ] 1.1 Enum + converter snake_case (S)
+- [ ] 1.2 Entity master (M)
+- [ ] 1.3 Entity produksi & stok (M)
+- [ ] 1.4 Entity timbangan & keuangan (M)
+- [ ] 1.5 Konfigurasi `ApplicationDbContext` (S)
+- [ ] 1.6 Audit waktu di `SaveChangesAsync` (XS)
+- [ ] 1.7 Seed material + Super Admin (S)
+- [ ] 1.8 Migration `InitialSchemaTahap2` + verifikasi psql (S)
+- [ ] **Checkpoint 1** – koneksi database terbukti
+
+### Fase 2 – Autentikasi & pengguna
+- [ ] 2.1 Cookie auth + filter global (S)
+- [ ] 2.2 Login / Logout / AksesDitolak (M)
+- [ ] 2.3 `_Layout` menu per role + Dashboard kosong (S)
+- [ ] 2.4 Pengelolaan pengguna (M)
+- [ ] **Checkpoint 2** – T001–T013
+
+### Fase 3 – Data master & target
+- [ ] 3.1 CRUD Material (pola acuan) (M)
+- [ ] 3.2 CRUD Customer (M)
+- [ ] 3.3 CRUD Supplier (M)
+- [ ] 3.4 CRUD Transporter (M)
+- [ ] 3.5 CRUD Target + BR-27 (M)
+- [ ] **Checkpoint 3**
+
+### Fase 4 – Inti stok
+- [ ] 4.1 Kelas murni: `TerimaRawValidator`, `MutasiBuilder` (S)
+- [ ] 4.2 `StokService` (S)
+- [ ] 4.3 Halaman Stok: saldo, mutasi, saldo awal (M)
+- [ ] 4.4 Produksi Raw (M)
+- [ ] 4.5 Produksi Tanah (M)
+- [ ] 4.6 Terima Raw (M)
+- [ ] 4.7 Pembentukan Base (M)
+- [ ] **Checkpoint 4** – saldo cocok dengan hitungan manual
+
+### Fase 5 – Timbangan
+- [ ] 5.1 `TiketValidator` + `TimbanganService` (S)
+- [ ] 5.2 Halaman Timbangan dengan tab jenis keluar (M)
+- [ ] **Checkpoint 5**
+
+### Fase 6 – Jual Material, approval, piutang
+- [ ] 6.1 Generator nomor transaksi (S)
+- [ ] 6.2 Tiket tersedia + buat Jual Material (M)
+- [ ] 6.3 Ubah / hapus / ajukan ulang (S)
+- [ ] 6.4 Approval penjualan (M)
+- [ ] 6.5 Piutang (S)
+- [ ] **Checkpoint 6**
+
+### Fase 7 – Kas & aju kas
+- [ ] 7.1 CRUD Aju Kas (M)
+- [ ] 7.2 Approval aju kas + refund (S)
+- [ ] 7.3 Laporan kas + transaksi manual (M)
+- [ ] **Checkpoint 7**
+
+### Fase 8 – Dashboard & laporan
+- [ ] 8.1 Kartu dashboard (M)
+- [ ] 8.2 Grafik Chart.js (S)
+- [ ] 8.3 Laporan operasional + ekspor CSV (M)
+- [ ] 8.4 Laporan penjualan & keuangan (M)
+- [ ] **Checkpoint 8**
+
+### Fase 9 – Whitebox testing
+- [ ] 9.1 Project xUnit + WB-01 s.d. WB-09 (M)
+
+### Fase 10 – Perapihan
+- [ ] 10.1 Uji manual alur per role
+- [ ] 10.2 Rapikan tampilan
+- [ ] 10.3 Data contoh demo (seed terpisah, bisa dihapus)
+
+## Risiko dan mitigasi
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Koneksi ke PostgreSQL belum pernah terbukti dari aplikasi | Tinggi | Tugas 1.8 adalah bukti pertama; jangan lanjut Fase 2 sebelum `\dt` cocok |
+| Docker daemon mati / container hilang | Tinggi | Tugas 0.1 cek dulu; **jangan** buat ulang container atau hapus volume tanpa izin |
+| Versi `dotnet-ef` / EF Design tidak cocok dengan EF Core 10 dari Npgsql | Sedang | Patok versi mayor 10, cek `dotnet ef --version` |
+| Kesalahan nama kolom/tipe → beda dengan Lampiran B | Tinggi | Satu fungsi `ToSnakeCase` + bandingkan hasil `\d nama_tabel` dengan bagian 5 |
+| Saldo stok salah karena mutasi tidak dihapus/ditulis ulang saat edit | Tinggi | Semua lewat `StokService` dalam satu DB transaction (BR-31); halaman Stok dibuat lebih awal (4.3) |
+| Bug validasi baru ketahuan di Fase 9 | Sedang | Kelas murni sudah ada di 4.1/5.1; pertimbangkan membuat project test lebih awal (lihat pertanyaan) |
+| Password/rahasia ikut ter-commit | Sedang | 0.4 dikerjakan sebelum commit yang berisi konfigurasi baru; cek `git diff` sebelum commit |
+
+## Pertanyaan terbuka (perlu jawaban Baim)
+
+1. **Pegawai vs spesifikasi.** `CLAUDE.md` bagian 7 menyebut model `Pegawai` dan migration `BuatTabelPegawai`,
+   tetapi spesifikasi tidak punya tabel itu dan "data karyawan" di luar ruang lingkup. Usulan: ikuti spesifikasi
+   (migration `InitialSchemaTahap2`) dan perbarui `CLAUDE.md` bagian 7.
+2. **Jumlah tabel.** Fase 1 menyebut "19 entity / 19 tabel", tetapi bagian 5 hanya berisi **18 tabel**
+   (users, materials, customers, suppliers, transporters, targets, produksi_raw, produksi_tanah, terima_raw,
+   terima_raw_detail, pembentukan_base, pembentukan_base_detail, mutasi_stok, timbangan, jual_material, piutang,
+   aju_kas, lap_kas). Apakah ada satu tabel yang terlewat di spesifikasi, atau angka 19 yang salah?
+3. **BR-28** (realisasi hanya Raw tambang) ditandai "keputusan default". Sudah dikonfirmasi?
+4. **Project test lebih awal?** Spesifikasi menaruh whitebox di Fase 9. Membuat project test di Fase 4 (setelah 4.1)
+   membantu menemukan bug lebih cepat. Boleh dimajukan?
