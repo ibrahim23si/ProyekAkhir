@@ -612,7 +612,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 ### Fase 1 – Model, DbContext, migration
 
 - [ ] Buat enum di `Models/Enums` beserta converter snake_case.
-- [ ] Buat 18 entity sesuai bagian 5 (semula tertulis 19; bagian 5 hanya mendaftar 18 tabel. Cocokkan dengan Lampiran B), lengkap dengan `[Table]`, navigasi, dan presisi decimal.
+- [ ] Buat 18 entity sesuai bagian 5 (terverifikasi dengan Lampiran B draf 21: 18 tabel database; angka 19 adalah jumlah tabel Word termasuk tabel daftar isi), lengkap dengan `[Table]`, navigasi, dan presisi decimal.
 - [ ] `ApplicationDbContext`:
   - `DbSet` untuk semua entity
   - konversi snake_case
