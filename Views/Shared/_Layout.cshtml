@@ -1,45 +1,87 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ProyekAkhir</title>
+    <title>@ViewData["Title"] - SI Batu Andesit</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyekAkhir.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var sudahLogin = User.Identity?.IsAuthenticated == true;
+        var role = User.FindFirstValue(ClaimTypes.Role);
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ProyekAkhir</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+                <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index">SI Batu Andesit</a>
+
+                @if (sudahLogin)
+                {
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtama"
+                            aria-controls="menuUtama" aria-expanded="false" aria-label="Buka menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="menuUtama">
+                        @* Menu sesuai role (spesifikasi bagian 3). Item ditambahkan saat halamannya dibuat. *@
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                            </li>
+
+                            @if (role == Roles.SuperAdmin)
+                            {
+                                @* Fase 2: Pengguna. Fase 3: Data Master, Target. Fase 6–7: Approval. *@
+                            }
+
+                            @if (role == Roles.AdminOperasional)
+                            {
+                                @* Fase 3: Data Master. Fase 4: Produksi, Terima Raw, Base, Stok. Fase 5: Timbangan. *@
+                            }
+
+                            @if (role == Roles.Kasir)
+                            {
+                                @* Fase 6: Jual Material, Piutang. Fase 7: Aju Kas, Kas. *@
+                            }
+                        </ul>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="navbar-text">
+                                @User.Identity!.Name
+                                <span class="badge text-bg-secondary">@Roles.NamaTampilan(role)</span>
+                            </span>
+                            @* Logout lewat POST + token antiforgery (dibuat otomatis oleh form tag helper) *@
+                            <form asp-controller="Akun" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                }
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* Pesan dari controller: TempData["Sukses"] / TempData["Error"] (spesifikasi 2.2) *@
+            @if (TempData["Sukses"] is string sukses)
+            {
+                <div class="alert alert-success">@sukses</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - ProyekAkhir - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - PT. Inti Teknosarana Bangun
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

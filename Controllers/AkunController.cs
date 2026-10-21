@@ -107,9 +107,9 @@ public class AkunController : Controller
         return View();
     }
 
-    // Sementara ke Home; diganti ke Dashboard di tugas 2.3
+    // Halaman awal setelah login untuk semua role (T001, T005–T007)
     private IActionResult KeHalamanAwal()
     {
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Dashboard");
     }
 }

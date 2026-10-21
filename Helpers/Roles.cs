@@ -7,4 +7,13 @@ public static class Roles
     public const string SuperAdmin = "super_admin";
     public const string AdminOperasional = "admin_operasional";
     public const string Kasir = "kasir";
+
+    // Nama role untuk ditampilkan di layar
+    public static string NamaTampilan(string? role) => role switch
+    {
+        SuperAdmin => "Super Admin",
+        AdminOperasional => "Admin Operasional",
+        Kasir => "Kasir",
+        _ => "-",
+    };
 }

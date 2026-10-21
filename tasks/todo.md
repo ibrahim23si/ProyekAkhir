@@ -183,7 +183,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 - [x] Email/password salah → "Email atau password tidak sesuai." (Lampiran A, T002); kosong/format salah → pesan validasi (T003, T004)
 - [x] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
 - [x] Claim NameIdentifier, Name, Email, Role tersimpan; ReturnUrl lokal saja
-- [ ] Logout menghapus cookie — diuji di 2.3 (tombol Logout di `_Layout`)
+- [x] Logout menghapus cookie — terbukti di 2.3
 - [x] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
 **Verifikasi:** `curl`: T002 (2 varian), T003, T004, T007 + ReturnUrl, ReturnUrl luar ditolak, POST tanpa antiforgery → 400.
 **Dependensi:** 2.1
@@ -192,13 +192,15 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 2.3: `_Layout` menu per role + Dashboard kosong
 **Kriteria terima:**
-- [ ] Tombol Logout (form POST + antiforgery); uji logout menghapus cookie (sisa dari 2.2)
-- [ ] `AkunController.KeHalamanAwal()` diarahkan ke Dashboard
-- [ ] Menu sesuai tabel bagian 3; nama pengguna tampil
-- [ ] Setelah login diarahkan ke Dashboard
-**Verifikasi:** login sebagai tiap role (setelah 2.4) dan bandingkan menu.
+- [x] Tombol Logout (form POST + antiforgery); logout menghapus cookie
+- [x] `AkunController.KeHalamanAwal()` diarahkan ke Dashboard; route bawaan `/` = Dashboard
+- [x] Nama pengguna + badge role tampil; menu kosong saat belum login
+- [ ] Menu sesuai tabel bagian 3 — kerangka per role sudah ada; item ditambahkan saat halamannya dibuat (Pengguna di 2.4, dst.)
+- [x] TempData["Sukses"] / TempData["Error"] ditampilkan di `_Layout`
+- [x] Setelah login diarahkan ke Dashboard
+**Verifikasi:** `curl`: login → `/` (Dashboard Super Admin), nama + badge, Logout → /Akun/Login, /Dashboard sesudah logout → 302 ke Login. Menu per role dicek lagi di 2.4.
 **Dependensi:** 2.2
-**File:** `Views/Shared/_Layout.cshtml`, `Controllers/DashboardController.cs`, `Views/Dashboard/Index.cshtml`
+**File:** `Views/Shared/_Layout.cshtml`, `Views/_ViewImports.cshtml`, `Helpers/Roles.cs` (`NamaTampilan`), `Controllers/DashboardController.cs`, `Views/Dashboard/Index.cshtml`, `Program.cs` (route)
 **Ukuran:** S
 
 ### Tugas 2.4: Pengelolaan pengguna
