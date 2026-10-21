@@ -111,13 +111,13 @@ MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter`
 **Deskripsi:** `DbSet` semua entity, `ToSnakeCase` untuk kolom, presisi decimal, converter enum, unique index,
 index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
 **Kriteria terima:**
-- [ ] Semua UQ di bagian 5 terdaftar, termasuk komposit detail
-- [ ] Semua FK Restrict kecuali detail → header Cascade
-- [ ] `is_active` default `TRUE` di database (`HasDefaultValue(true)`), sesuai Lampiran B
-- [ ] Default status: `jual_material.status` dan `aju_kas.status` = `pending`, `piutang.status` = `belum_lunas` (Lampiran B)
-- [ ] Relasi 1-ke-0/1 (timbangan→jual_material, jual_material→piutang/lap_kas, aju_kas→lap_kas) terbaca benar di migration
-- [ ] Panjang varchar dan presisi decimal sudah ditulis sebagai atribut `[MaxLength]` / `[Precision]` di entity; cukup pastikan terbaca di migration
-**Verifikasi:** `dotnet build`.
+- [x] Semua UQ di bagian 5 terdaftar, termasuk komposit detail
+- [x] Semua FK Restrict kecuali detail → header Cascade
+- [x] `is_active` default `TRUE` di database (`HasDefaultValue(true)`), sesuai Lampiran B
+- [x] Default status: `jual_material.status` dan `aju_kas.status` = `pending`, `piutang.status` = `belum_lunas` (Lampiran B)
+- [x] Relasi 1-ke-0/1 (timbangan→jual_material, jual_material→piutang/lap_kas, aju_kas→lap_kas) terbaca benar di migration
+- [x] Panjang varchar dan presisi decimal sudah ditulis sebagai atribut `[MaxLength]` / `[Precision]` di entity; cukup pastikan terbaca di migration
+**Verifikasi:** `dotnet build`; `dotnet ef dbcontext script` (SQL dari model, tanpa database) menghasilkan 18 tabel sesuai Lampiran B.
 **Dependensi:** 1.1–1.4
 **File:** `Data/ApplicationDbContext.cs`
 **Ukuran:** S

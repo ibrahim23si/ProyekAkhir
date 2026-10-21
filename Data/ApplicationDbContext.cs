@@ -1,5 +1,8 @@
-
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using ProyekAkhir.Models.Entities;
+using ProyekAkhir.Models.Enums;
 
 namespace ProyekAkhir.Data;
 
@@ -10,5 +13,121 @@ public class ApplicationDbContext : DbContext
     ) : base(options)
     {
     }
-}
 
+    // Pengguna dan data master
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Material> Materials => Set<Material>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Transporter> Transporters => Set<Transporter>();
+    public DbSet<Target> Targets => Set<Target>();
+
+    // Produksi dan stok
+    public DbSet<ProduksiRaw> ProduksiRaw => Set<ProduksiRaw>();
+    public DbSet<ProduksiTanah> ProduksiTanah => Set<ProduksiTanah>();
+    public DbSet<TerimaRaw> TerimaRaw => Set<TerimaRaw>();
+    public DbSet<TerimaRawDetail> TerimaRawDetail => Set<TerimaRawDetail>();
+    public DbSet<PembentukanBase> PembentukanBase => Set<PembentukanBase>();
+    public DbSet<PembentukanBaseDetail> PembentukanBaseDetail => Set<PembentukanBaseDetail>();
+    public DbSet<MutasiStok> MutasiStok => Set<MutasiStok>();
+
+    // Timbangan, penjualan, dan kas
+    public DbSet<Timbangan> Timbangan => Set<Timbangan>();
+    public DbSet<JualMaterial> JualMaterial => Set<JualMaterial>();
+    public DbSet<Piutang> Piutang => Set<Piutang>();
+    public DbSet<AjuKas> AjuKas => Set<AjuKas>();
+    public DbSet<LapKas> LapKas => Set<LapKas>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Unique index (UQ di Lampiran B)
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        modelBuilder.Entity<Material>().HasIndex(m => m.Kode).IsUnique();
+        modelBuilder.Entity<Timbangan>().HasIndex(t => t.NomorTiket).IsUnique();
+        modelBuilder.Entity<JualMaterial>().HasIndex(j => j.NomorTransaksi).IsUnique();
+        modelBuilder.Entity<AjuKas>().HasIndex(a => a.NomorPengajuan).IsUnique();
+        modelBuilder.Entity<TerimaRawDetail>().HasIndex(d => new { d.TerimaRawId, d.MaterialId }).IsUnique();
+        modelBuilder.Entity<PembentukanBaseDetail>().HasIndex(d => new { d.PembentukanBaseId, d.MaterialId }).IsUnique();
+
+        // Index pencarian mutasi: saldo per material dan mutasi per transaksi asal
+        modelBuilder.Entity<MutasiStok>().HasIndex(m => new { m.MaterialId, m.Tanggal });
+        modelBuilder.Entity<MutasiStok>().HasIndex(m => new { m.SumberTipe, m.SumberId });
+
+        // Relasi satu ke nol-atau-satu. EF otomatis membuat unique index pada kolom FK-nya
+        // (jual_material.timbangan_id, piutang.jual_material_id, lap_kas.jual_material_id, lap_kas.aju_kas_id)
+        modelBuilder.Entity<Timbangan>()
+            .HasOne(t => t.JualMaterial).WithOne(j => j.Timbangan)
+            .HasForeignKey<JualMaterial>(j => j.TimbanganId);
+        modelBuilder.Entity<JualMaterial>()
+            .HasOne(j => j.Piutang).WithOne(p => p.JualMaterial)
+            .HasForeignKey<Piutang>(p => p.JualMaterialId);
+        modelBuilder.Entity<JualMaterial>()
+            .HasOne(j => j.LapKas).WithOne(k => k.JualMaterial)
+            .HasForeignKey<LapKas>(k => k.JualMaterialId);
+        modelBuilder.Entity<AjuKas>()
+            .HasOne(a => a.LapKas).WithOne(k => k.AjuKas)
+            .HasForeignKey<LapKas>(k => k.AjuKasId);
+
+        // Detail ke header: hapus berantai
+        modelBuilder.Entity<TerimaRaw>()
+            .HasMany(t => t.Detail).WithOne(d => d.TerimaRaw)
+            .HasForeignKey(d => d.TerimaRawId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<PembentukanBase>()
+            .HasMany(p => p.Detail).WithOne(d => d.PembentukanBase)
+            .HasForeignKey(d => d.PembentukanBaseId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Default kolom sesuai Lampiran B
+        DefaultDatabase(modelBuilder.Entity<User>().Property(u => u.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<Material>().Property(m => m.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<Customer>().Property(c => c.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<Supplier>().Property(s => s.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<Transporter>().Property(t => t.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<JualMaterial>().Property(j => j.Status), StatusApproval.Pending);
+        DefaultDatabase(modelBuilder.Entity<AjuKas>().Property(a => a.Status), StatusApproval.Pending);
+        DefaultDatabase(modelBuilder.Entity<Piutang>().Property(p => p.Status), StatusPiutang.BelumLunas);
+
+        // Dijalankan terakhir agar berlaku untuk semua entity dan relasi di atas
+        foreach (var entity in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var property in entity.GetProperties())
+            {
+                // Nama kolom snake_case: TonaseRaw -> tonase_raw
+                property.SetColumnName(NamaSnakeCase.ToSnakeCase(property.Name));
+
+                // Enum disimpan sebagai varchar(20) berisi teks snake_case
+                var tipe = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+                if (tipe.IsEnum)
+                {
+                    var converterType = typeof(EnumSnakeCaseConverter<>).MakeGenericType(tipe);
+                    property.SetValueConverter((ValueConverter)Activator.CreateInstance(converterType)!);
+                    property.SetMaxLength(20);
+                }
+            }
+
+            // Semua FK Restrict, kecuali detail ke header yang Cascade
+            foreach (var foreignKey in entity.GetForeignKeys())
+            {
+                var detailKeHeader =
+                    (entity.ClrType == typeof(TerimaRawDetail) && foreignKey.PrincipalEntityType.ClrType == typeof(TerimaRaw)) ||
+                    (entity.ClrType == typeof(PembentukanBaseDetail) && foreignKey.PrincipalEntityType.ClrType == typeof(PembentukanBase));
+
+                if (!detailKeHeader)
+                {
+                    foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+                }
+            }
+        }
+    }
+
+    // Memasang DEFAULT di database, tetapi EF tetap selalu mengirim nilai dari aplikasi.
+    // Tanpa ValueGeneratedNever, IsActive = false (nilai bawaan bool) tidak dikirim
+    // sehingga database mengisinya dengan TRUE.
+    private static void DefaultDatabase<T>(PropertyBuilder<T> property, T nilai)
+    {
+        property.HasDefaultValue(nilai).ValueGeneratedNever();
+    }
+}

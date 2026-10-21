@@ -54,7 +54,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 1.2 Entity master (M)
 - [x] 1.3 Entity produksi & stok (M)
 - [x] 1.4 Entity timbangan & keuangan (M)
-- [ ] 1.5 Konfigurasi `ApplicationDbContext` (S)
+- [x] 1.5 Konfigurasi `ApplicationDbContext` (S)
 - [ ] 1.6 Audit di `SaveChangesAsync` (S)
 - [ ] 1.7 Seed material + Super Admin (S)
 - [ ] 1.8 Migration `InitialSchemaTahap2` + verifikasi psql (S)
