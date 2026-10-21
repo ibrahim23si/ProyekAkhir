@@ -101,7 +101,7 @@ MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter`
 ### Tugas 1.4: Entity timbangan & keuangan
 **Deskripsi:** `Timbangan`, `JualMaterial`, `Piutang`, `AjuKas`, `LapKas`.
 **Kriteria terima:**
-- [ ] Kolom dan nullable sesuai bagian 5
+- [x] Kolom dan nullable sesuai bagian 5
 **Verifikasi:** `dotnet build`.
 **Dependensi:** 1.2
 **File:** `Models/Entities/` (5 file)
@@ -114,6 +114,8 @@ index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
 - [ ] Semua UQ di bagian 5 terdaftar, termasuk komposit detail
 - [ ] Semua FK Restrict kecuali detail → header Cascade
 - [ ] `is_active` default `TRUE` di database (`HasDefaultValue(true)`), sesuai Lampiran B
+- [ ] Default status: `jual_material.status` dan `aju_kas.status` = `pending`, `piutang.status` = `belum_lunas` (Lampiran B)
+- [ ] Relasi 1-ke-0/1 (timbangan→jual_material, jual_material→piutang/lap_kas, aju_kas→lap_kas) terbaca benar di migration
 - [ ] Panjang varchar dan presisi decimal sudah ditulis sebagai atribut `[MaxLength]` / `[Precision]` di entity; cukup pastikan terbaca di migration
 **Verifikasi:** `dotnet build`.
 **Dependensi:** 1.1–1.4
