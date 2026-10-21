@@ -6,6 +6,7 @@ namespace ProyekAkhir.Services;
 public static class TerimaRawValidator
 {
     public const string PesanTotalTidakSama = "Total hasil olahan harus sama dengan jumlah Raw yang diproses.";
+    public const string PesanTonaseRaw = "Jumlah Raw yang diproses harus lebih dari 0.";
 
     // Mengembalikan daftar error; kosong berarti valid
     public static List<string> Validasi(decimal tonaseRaw, IReadOnlyList<BarisDetail> details)
@@ -15,7 +16,7 @@ public static class TerimaRawValidator
         // BR-06
         if (tonaseRaw <= 0)
         {
-            error.Add("Jumlah Raw yang diproses harus lebih dari 0.");
+            error.Add(PesanTonaseRaw);
         }
 
         if (details.Count == 0)

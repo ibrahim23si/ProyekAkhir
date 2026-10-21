@@ -1,0 +1,37 @@
+@model ProyekAkhir.Models.Entities.TerimaRaw
+@* Ringkasan satu Terima Raw, dipakai halaman Detail dan Hapus *@
+
+<dl class="row">
+    <dt class="col-sm-4">Tanggal</dt>
+    <dd class="col-sm-8">@Format.Tanggal(Model.Tanggal)</dd>
+    <dt class="col-sm-4">Raw diolah</dt>
+    <dd class="col-sm-8">@Format.Angka(Model.TonaseRaw) ton (Main Stok Raw keluar)</dd>
+    <dt class="col-sm-4">Keterangan</dt>
+    <dd class="col-sm-8">@(Model.Keterangan ?? "-")</dd>
+</dl>
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Hasil olahan (Sub Stok masuk)</th>
+                <th class="text-end">Tonase (ton)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Detail.OrderBy(d => d.Material!.Kode))
+            {
+                <tr>
+                    <td>@d.Material!.Kode – @d.Material.Nama</td>
+                    <td class="text-end">@Format.Angka(d.Tonase)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-semibold">
+                <td>Total</td>
+                <td class="text-end">@Format.Angka(Model.Detail.Sum(d => d.Tonase))</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

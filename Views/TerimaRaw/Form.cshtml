@@ -1,0 +1,106 @@
+@model TerimaRawFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Terima Raw" : "Tambah Terima Raw";
+    var pilihan = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.PilihanMaterial;
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+@* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+<form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row">
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <label asp-for="Tanggal" class="form-label"></label>
+            <input asp-for="Tanggal" class="form-control" type="date" />
+            <span asp-validation-for="Tanggal" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6 col-lg-4 mb-3">
+            <label asp-for="TonaseRaw" class="form-label"></label>
+            <input asp-for="TonaseRaw" class="form-control" type="number" step="0.01" min="0.01" />
+            <div class="form-text">Raw dari Main Stok yang masuk ke Stone Crusher.</div>
+            <span asp-validation-for="TonaseRaw" class="text-danger"></span>
+        </div>
+    </div>
+
+    <h2 class="h6 mt-2">Hasil olahan</h2>
+    @* Baris dinamis: lihat wwwroot/js/baris-dinamis.js *@
+    <div data-baris-dinamis data-prefix="Detail" data-target="TonaseRaw" data-total="total-olahan" data-selisih="selisih-olahan">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 3rem">No</th>
+                        <th>Material olahan</th>
+                        <th style="width: 12rem">Tonase (ton)</th>
+                        <th style="width: 6rem"></th>
+                    </tr>
+                </thead>
+                <tbody data-baris-wadah>
+                    @for (var i = 0; i < Model.Detail.Count; i++)
+                    {
+                        var baris = Model.Detail[i];
+                        <tr>
+                            <td data-baris-nomor>@(i + 1)</td>
+                            <td>
+                                <select class="form-select" data-field="MaterialId" name="Detail[@i].MaterialId">
+                                    <option value="">-- Pilih material --</option>
+                                    @foreach (var p in pilihan)
+                                    {
+                                        <option value="@p.Value" selected="@(p.Value == baris.MaterialId?.ToString())">@p.Text</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <input class="form-control" type="number" step="0.01" min="0.01" data-field="Tonase" name="Detail[@i].Tonase"
+                                       value="@baris.Tonase?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                            </td>
+                            <td><button type="button" class="btn btn-sm btn-outline-danger" data-baris-hapus>Hapus</button></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-semibold">
+                        <td colspan="2" class="text-end">Total hasil olahan</td>
+                        <td><span id="total-olahan">0,00</span> <span id="selisih-olahan"></span></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <template data-baris-template>
+            <tr>
+                <td data-baris-nomor></td>
+                <td>
+                    <select class="form-select" data-field="MaterialId">
+                        <option value="">-- Pilih material --</option>
+                        @foreach (var p in pilihan)
+                        {
+                            <option value="@p.Value">@p.Text</option>
+                        }
+                    </select>
+                </td>
+                <td><input class="form-control" type="number" step="0.01" min="0.01" data-field="Tonase" /></td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger" data-baris-hapus>Hapus</button></td>
+            </tr>
+        </template>
+
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" data-baris-tambah>Tambah baris</button>
+    </div>
+
+    <div class="mb-3 col-lg-7">
+        <label asp-for="Keterangan" class="form-label"></label>
+        <textarea asp-for="Keterangan" class="form-control" rows="2"></textarea>
+        <div class="form-text">Opsional.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/baris-dinamis.js" asp-append-version="true"></script>
+}

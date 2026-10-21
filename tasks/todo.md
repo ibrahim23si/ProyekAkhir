@@ -303,11 +303,11 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 4.6: Terima Raw (BR-06, BR-07)
 **Kriteria terima:**
-- [ ] Form baris dinamis + total berjalan (JS); validasi final di server lewat `TerimaRawValidator`
-- [ ] Mutasi: keluar Raw, masuk tiap olahan (via `MutasiBuilder`)
-**Verifikasi:** T028–T032.
+- [x] Form baris dinamis + total berjalan (JS); validasi final di server lewat `TerimaRawValidator`
+- [x] Mutasi: keluar Raw, masuk tiap olahan (via `MutasiBuilder`)
+**Verifikasi:** HTTP: akses hanya admin; pilihan hanya material olahan aktif; T031 kosong, tanpa baris, T032 Raw negatif, T029/T030 total ≠ Raw (pesan persis), baris sebagian (pesan per nomor baris), material ganda/Raw dipaksa/tidak ada, tonase baris 0 → ditolak tanpa data; T028/T080 100 = BAY 60 + ABU 40 (+ baris kosong diabaikan) → RAW keluar 100, BAY/ABU masuk; tanpa stok Raw saldo RAW −100 tetap tersimpan + badge "Saldo negatif" (BR-32); ubah 120 = BAY 60 + SPL 60 (material sama tidak bentrok UQ), mutasi ditulis ulang; ubah tidak sama ditolak, detail tetap; form ubah menampilkan material & tonase tersimpan; hapus via konfirmasi → saldo kembali 0, terima_raw/detail/mutasi = 0. **Belum diuji otomatis:** JavaScript baris dinamis di browser (dicoba Baim).
 **Dependensi:** 4.4
-**File:** `Services/TerimaRawService.cs`, `Controllers/TerimaRawController.cs`, `Views/TerimaRaw/*`, `wwwroot/js/baris-dinamis.js`
+**File:** `Services/TerimaRawService.cs`, `ViewModels/TerimaRawFormViewModel.cs` (+ BarisDetailViewModel), `Controllers/TerimaRawController.cs`, `Views/TerimaRaw/Index|Detail|Form|Delete|_Ringkasan.cshtml`, `wwwroot/js/baris-dinamis.js`, `Services/TerimaRawValidator.cs` (konstanta pesan), `Program.cs`, `_Layout`
 **Ukuran:** M
 
 ### Tugas 4.7: Pembentukan Base (BR-08–BR-10)

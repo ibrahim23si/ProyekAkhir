@@ -1,0 +1,23 @@
+@model ProyekAkhir.Models.Entities.TerimaRaw
+@{
+    ViewData["Title"] = "Hapus Terima Raw";
+}
+
+<h1 class="h4 mb-3">Hapus Terima Raw</h1>
+
+<div class="row">
+    <div class="col-md-10 col-lg-8">
+        <div class="alert alert-warning">
+            Yakin ingin menghapus data berikut? Main Stok Raw akan kembali bertambah @Format.Angka(Model.TonaseRaw) ton
+            dan Sub Stok hasil olahan berkurang sesuai rincian di bawah.
+        </div>
+
+        <partial name="_Ringkasan" model="Model" />
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
