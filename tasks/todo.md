@@ -169,16 +169,17 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 
 ### Tugas 2.1: Cookie auth + filter global
 **Kriteria terima:**
-- [ ] `UseAuthentication()` sebelum `UseAuthorization()`
-- [ ] Semua halaman wajib login kecuali Login (filter `AuthorizeFilter` global)
-**Verifikasi:** `dotnet run`, buka `/` → diarahkan ke Login.
+- [x] `UseAuthentication()` sebelum `UseAuthorization()`
+- [x] Semua halaman wajib login kecuali Login (filter `AuthorizeFilter` global)
+**Verifikasi:** `curl`: `/` dan `/Home/Privacy` → 302 ke `/Akun/Login?ReturnUrl=...`; `/Home/Error` dan file statis → 200.
 **Dependensi:** Checkpoint 1
-**File:** `Program.cs`
+**File:** `Program.cs`, `Controllers/HomeController.cs` (`[AllowAnonymous]` pada Error)
 **Ukuran:** S
 
 ### Tugas 2.2: Login / Logout / AksesDitolak
 **Kriteria terima:**
 - [ ] Login dengan email + password; akun nonaktif ditolak
+- [ ] Email/password salah → "Email atau password tidak sesuai." (Lampiran A, T002); kosong/format salah → pesan validasi (T003, T004)
 - [ ] Email input di-trim + huruf kecil sebelum dicari (sama seperti seeder)
 - [ ] Claim role tersimpan; Logout menghapus cookie
 - [ ] `/Akun/AksesDitolak` menampilkan pesan persis di bagian 3
@@ -206,7 +207,8 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 **Ukuran:** M
 
 ### Checkpoint 2
-- [ ] Perilaku T001–T013 tercapai · build · commit · centang spesifikasi + log
+- [ ] Perilaku T001–T007 tercapai · build · commit · centang spesifikasi + log
+- [ ] Mekanisme T011/T012 (role salah → /Akun/AksesDitolak) terbukti dengan halaman Pengguna; T008–T013 lengkap diuji saat halamannya dibuat (Fase 4–8)
 
 ---
 

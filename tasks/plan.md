@@ -61,11 +61,11 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [ ] **Checkpoint 1** – koneksi database terbukti
 
 ### Fase 2 – Autentikasi & pengguna
-- [ ] 2.1 Cookie auth + filter global (S)
+- [x] 2.1 Cookie auth + filter global (S)
 - [ ] 2.2 Login / Logout / AksesDitolak (M)
 - [ ] 2.3 `_Layout` menu per role + Dashboard kosong (S)
 - [ ] 2.4 Pengelolaan pengguna (M)
-- [ ] **Checkpoint 2** – T001–T013
+- [ ] **Checkpoint 2** – T001–T007 (T008–T013 menunggu halaman di Fase 4–8)
 
 ### Fase 3 – Data master & target
 - [ ] 3.1 CRUD Material (pola acuan) (M)

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProyekAkhir.Models;
 
@@ -16,6 +17,8 @@ public class HomeController : Controller
         return View();
     }
 
+    // Halaman error harus bisa tampil walau belum login
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
