@@ -133,13 +133,12 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ## Pertanyaan terbuka (perlu jawaban Baim)
 
-1. **Pegawai vs spesifikasi.** `CLAUDE.md` bagian 7 menyebut model `Pegawai` dan migration `BuatTabelPegawai`,
-   tetapi spesifikasi tidak punya tabel itu dan "data karyawan" di luar ruang lingkup. Usulan: ikuti spesifikasi
-   (migration `InitialSchemaTahap2`) dan perbarui `CLAUDE.md` bagian 7.
-2. **Jumlah tabel.** Fase 1 menyebut "19 entity / 19 tabel", tetapi bagian 5 hanya berisi **18 tabel**
-   (users, materials, customers, suppliers, transporters, targets, produksi_raw, produksi_tanah, terima_raw,
-   terima_raw_detail, pembentukan_base, pembentukan_base_detail, mutasi_stok, timbangan, jual_material, piutang,
-   aju_kas, lap_kas). Apakah ada satu tabel yang terlewat di spesifikasi, atau angka 19 yang salah?
+1. ~~Pegawai vs spesifikasi~~ **Diputuskan 2026-10-21:** ikuti spesifikasi, migration `InitialSchemaTahap2`, tanpa `pegawai`.
+2. **Jumlah tabel – sementara 18.** Bagian 5 berisi 18 tabel (users, materials, customers, suppliers, transporters,
+   targets, produksi_raw, produksi_tanah, terima_raw, terima_raw_detail, pembentukan_base, pembentukan_base_detail,
+   mutasi_stok, timbangan, jual_material, piutang, aju_kas, lap_kas) dan tidak ada tabel yang dirujuk tanpa definisi.
+   Angka 19 di Fase 1 sudah dikoreksi menjadi 18. **Sisa tindakan:** Baim mencocokkan dengan Lampiran B laporan
+   sebelum tugas 1.8 (migration). Tugas 1.1–1.7 tidak terhambat.
 3. **BR-28** (realisasi hanya Raw tambang) ditandai "keputusan default". Sudah dikonfirmasi?
 4. **Project test lebih awal?** Spesifikasi menaruh whitebox di Fase 9. Membuat project test di Fase 4 (setelah 4.1)
    membantu menemukan bug lebih cepat. Boleh dimajukan?

@@ -612,7 +612,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 ### Fase 1 – Model, DbContext, migration
 
 - [ ] Buat enum di `Models/Enums` beserta converter snake_case.
-- [ ] Buat 19 entity sesuai bagian 5, lengkap dengan `[Table]`, navigasi, dan presisi decimal.
+- [ ] Buat 18 entity sesuai bagian 5 (semula tertulis 19; bagian 5 hanya mendaftar 18 tabel. Cocokkan dengan Lampiran B), lengkap dengan `[Table]`, navigasi, dan presisi decimal.
 - [ ] `ApplicationDbContext`:
   - `DbSet` untuk semua entity
   - konversi snake_case
@@ -621,7 +621,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
   - audit di `SaveChangesAsync`
 - [ ] Seed material dan Super Admin.
 - [ ] `dotnet ef migrations add InitialSchemaTahap2` lalu `dotnet ef database update`.
-- [ ] Verifikasi lewat `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "\dt"`. Hasilnya harus 19 tabel + `__EFMigrationsHistory`.
+- [ ] Verifikasi lewat `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "\dt"`. Hasilnya harus 18 tabel + `__EFMigrationsHistory`.
 
 **Selesai jika:** nama tabel dan kolom di psql sama dengan bagian 5.
 

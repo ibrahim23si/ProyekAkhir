@@ -87,13 +87,19 @@ Paket provider PostgreSQL sudah dipasang dengan perintah:
 
 `dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL`
 
-Versi yang terpasang saat terakhir diperiksa adalah `10.0.3`.
+Versi yang terpasang saat terakhir diperiksa adalah `10.0.3` (memakai EF Core `10.0.4`).
+
+`Microsoft.EntityFrameworkCore.Design` `10.0.4` terpasang di project, dan alat global `dotnet-ef` `10.0.4` terpasang (`dotnet ef --version` berfungsi).
 
 File `Program.cs` sudah diubah untuk mendaftarkan `ApplicationDbContext` dan menggunakan `UseNpgsql()`.
 
-Konfigurasi yang diharapkan di `appsettings.json` adalah connection string bernama `DefaultConnection`. Periksa file aktual terlebih dahulu sebelum mengubahnya.
+Connection string `DefaultConnection` disimpan di **`dotnet user-secrets`**, bukan di `appsettings.json`. Di `appsettings.json` nilainya sengaja kosong (`""`). Jangan menulis password ke file yang ikut git.
 
-File `Data/ApplicationDbContext.cs` sudah dibuat atau direncanakan dengan namespace `ProyekAkhir.Data` dan turunan `DbContext`.
+File `Data/ApplicationDbContext.cs` sudah dibuat dengan namespace `ProyekAkhir.Data` dan turunan `DbContext`.
+
+Helper `Helpers/Format.cs` (tampilan id-ID, waktu Asia/Jakarta) dan `Helpers/Roles.cs` sudah dibuat.
+
+Project sudah memakai git (branch `master`).
 
 ## 6. Status terakhir yang terkonfirmasi
 
@@ -112,6 +118,8 @@ Namun, keberhasilan build belum membuktikan bahwa aplikasi berhasil terhubung ke
 ## 7. Pekerjaan berikutnya
 
 - Ikuti rencana kerja di `docs/SPESIFIKASI_SISTEM.md` bagian 8, mulai dari fase yang belum dicentang.
+- Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan pertanyaan terbuka di `tasks/plan.md`. Centang tugas di sana setelah selesai.
+- Fase 0 selesai (2026-10-21). Berikutnya Fase 1.
 - Model latihan `Pegawai` **tidak dipakai** karena tidak termasuk ruang lingkup. Jangan membuatnya.
 - Migration belum pernah dibuat. Migration pertama bernama `InitialSchemaTahap2` (Fase 1).
 - Setiap fase selesai: centang checklist dan isi bagian 10 (Log progres) di file spesifikasi.
