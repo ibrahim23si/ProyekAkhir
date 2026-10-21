@@ -57,7 +57,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 1.5 Konfigurasi `ApplicationDbContext` (S)
 - [x] 1.6 Audit di `SaveChangesAsync` (S)
 - [x] 1.7 Seed material + Super Admin (S)
-- [ ] 1.8 Migration `InitialSchemaTahap2` + verifikasi psql (S)
+- [x] 1.8 Migration `InitialSchemaTahap2` + verifikasi psql (S)
 - [ ] **Checkpoint 1** – koneksi database terbukti
 
 ### Fase 2 – Autentikasi & pengguna

@@ -148,7 +148,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 **Deskripsi:** Bukti pertama aplikasi tersambung ke PostgreSQL.
 **Kriteria terima:**
 - [x] Urutan: `database update` dulu, baru `dotnet run` (seeder butuh tabel sudah ada)
-- [ ] Uji `IsActive = false` benar-benar tersimpan `false` (lanjutan dari 1.5)
+- [x] Uji `IsActive = false` benar-benar tersimpan `false` (lanjutan dari 1.5)
 - [x] `dotnet ef migrations add InitialSchemaTahap2` dan `dotnet ef database update` sukses
 - [x] `\dt` menampilkan semua tabel bagian 5 + `__EFMigrationsHistory`
 - [x] `\d` beberapa tabel (mis. `timbangan`, `jual_material`) cocok nama/tipe kolomnya
@@ -159,8 +159,8 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 **Ukuran:** S
 
 ### Checkpoint 1
-- [ ] Skema di psql = bagian 5 · build sukses · commit
-- [ ] Centang Fase 1 di spesifikasi + Log Progres
+- [x] Skema di psql = bagian 5 · build sukses · commit
+- [x] Centang Fase 1 di spesifikasi + Log Progres
 - [ ] Tinjau bersama sebelum lanjut
 
 ---

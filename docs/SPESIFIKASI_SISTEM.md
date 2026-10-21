@@ -611,17 +611,17 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 1 – Model, DbContext, migration
 
-- [ ] Buat enum di `Models/Enums` beserta converter snake_case.
-- [ ] Buat 18 entity sesuai bagian 5 (terverifikasi dengan Lampiran B draf 21: 18 tabel database; angka 19 adalah jumlah tabel Word termasuk tabel daftar isi), lengkap dengan `[Table]`, navigasi, dan presisi decimal.
-- [ ] `ApplicationDbContext`:
+- [x] Buat enum di `Models/Enums` beserta converter snake_case.
+- [x] Buat 18 entity sesuai bagian 5 (terverifikasi dengan Lampiran B draf 21: 18 tabel database; angka 19 adalah jumlah tabel Word termasuk tabel daftar isi), lengkap dengan `[Table]`, navigasi, dan presisi decimal.
+- [x] `ApplicationDbContext`:
   - `DbSet` untuk semua entity
   - konversi snake_case
   - unique index
   - `DeleteBehavior`
   - audit di `SaveChangesAsync`
-- [ ] Seed material dan Super Admin.
-- [ ] `dotnet ef migrations add InitialSchemaTahap2` lalu `dotnet ef database update`.
-- [ ] Verifikasi lewat `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "\dt"`. Hasilnya harus 18 tabel + `__EFMigrationsHistory`.
+- [x] Seed material dan Super Admin.
+- [x] `dotnet ef migrations add InitialSchemaTahap2` lalu `dotnet ef database update`.
+- [x] Verifikasi lewat `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "\dt"`. Hasilnya harus 18 tabel + `__EFMigrationsHistory`.
 
 **Selesai jika:** nama tabel dan kolom di psql sama dengan bagian 5.
 
@@ -707,3 +707,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | Tanggal | Fase | Ringkasan | Catatan / masalah |
 |---|---|---|---|
 | 2026-10-21 | 0 – Persiapan | Docker OK, EF Design + dotnet-ef 10.0.4, connection string ke user-secrets, git init, `Helpers/Format.cs` + `Helpers/Roles.cs` | `appsettings.json` hanya placeholder; koneksi dari aplikasi dibuktikan di Fase 1 |
+| 2026-10-21 | 1 – Model, DbContext, migration | 11 enum + converter snake_case, 18 entity, ApplicationDbContext (UQ, Restrict/Cascade, default Lampiran B), audit otomatis, seeder material + Super Admin, migration `InitialSchemaTahap2` diterapkan | Material di-seed saat startup, bukan `HasData` (sequence identity). Default kolom memakai `ValueGeneratedNever` agar `IsActive = false` tersimpan (diuji dengan rollback) |
