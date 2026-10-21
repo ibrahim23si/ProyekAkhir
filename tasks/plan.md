@@ -50,7 +50,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [ ] **Checkpoint 0**
 
 ### Fase 1 – Model, DbContext, migration
-- [ ] 1.1 Enum + converter snake_case (S)
+- [x] 1.1 Enum + converter snake_case (S)
 - [ ] 1.2 Entity master (M)
 - [ ] 1.3 Entity produksi & stok (M)
 - [ ] 1.4 Entity timbangan & keuangan (M)

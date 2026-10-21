@@ -71,11 +71,11 @@ Rujukan BR-xx, Txxx, WB-xx mengacu ke `docs/SPESIFIKASI_SISTEM.md`.
 **Deskripsi:** Enum untuk Role, KelompokMaterial, KategoriMaterial, SumberRaw, ArahMutasi, SumberTipe, JenisKeluar,
 MetodeBayar, StatusApproval, StatusPiutang, JenisKas, plus satu `ValueConverter` generik enum ↔ teks snake_case.
 **Kriteria terima:**
-- [ ] Semua nilai enum di bagian 5 tercakup
-- [ ] Converter mengubah `AdminOperasional` ↔ `"admin_operasional"`
+- [x] Semua nilai enum di bagian 5 tercakup
+- [x] Converter mengubah `AdminOperasional` ↔ `"admin_operasional"`
 **Verifikasi:** `dotnet build`.
 **Dependensi:** –
-**File:** `Models/Enums/*.cs`, `Data/EnumSnakeCaseConverter.cs`
+**File:** `Models/Enums/*.cs` (11 enum), `Data/NamaSnakeCase.cs`, `Data/EnumSnakeCaseConverter.cs`
 **Ukuran:** S
 
 ### Tugas 1.2: Entity master
