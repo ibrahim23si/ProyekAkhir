@@ -1,0 +1,36 @@
+@model ProyekAkhir.Models.Entities.ProduksiRaw
+@{
+    ViewData["Title"] = "Hapus Produksi Raw";
+}
+
+<h1 class="h4 mb-3">Hapus Produksi Raw</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning">
+            Yakin ingin menghapus data berikut? Main Stok Raw akan berkurang sebesar @Format.Angka(Model.Tonase) ton.
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-5">Tanggal</dt>
+            <dd class="col-sm-7">@Format.Tanggal(Model.Tanggal)</dd>
+            <dt class="col-sm-5">Sumber</dt>
+            <dd class="col-sm-7">@Label.SumberRaw(Model.Sumber)@(Model.Supplier is null ? "" : $" – {Model.Supplier.Nama}")</dd>
+            <dt class="col-sm-5">Tonase</dt>
+            <dd class="col-sm-7">@Format.Angka(Model.Tonase) ton</dd>
+            @if (Model.JamMulai is not null)
+            {
+                <dt class="col-sm-5">Jam</dt>
+                <dd class="col-sm-7">@Format.Jam(Model.JamMulai) – @Format.Jam(Model.JamSelesai) (@Format.Angka(Model.TotalJam) jam)</dd>
+                <dt class="col-sm-5">Produktivitas</dt>
+                <dd class="col-sm-7">@Format.Angka(Model.ProduktivitasPerJam) ton/jam</dd>
+            }
+        </dl>
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

@@ -42,6 +42,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Services berisi aturan bisnis (spesifikasi bagian 4)
 builder.Services.AddScoped<TargetService>();
 builder.Services.AddScoped<StokService>();
+builder.Services.AddScoped<ProduksiRawService>();
 
 var app = builder.Build();
 

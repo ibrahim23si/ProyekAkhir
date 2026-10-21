@@ -61,7 +61,13 @@
 
                             @if (role == Roles.AdminOperasional)
                             {
-                                @* Fase 3: Data Master. Fase 4: Produksi, Terima Raw, Base, Stok. Fase 5: Timbangan. *@
+                                @* Fase 5: Timbangan. *@
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Produksi</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="ProduksiRaw" asp-action="Index">Produksi Raw</a></li>
+                                    </ul>
+                                </li>
                             }
 
                             @if (role == Roles.Kasir)

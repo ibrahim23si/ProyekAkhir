@@ -1,0 +1,95 @@
+@using ProyekAkhir.Models.Enums
+@model ProduksiRawFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Produksi Raw" : "Tambah Produksi Raw";
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Tanggal" class="form-label"></label>
+                <input asp-for="Tanggal" class="form-control" type="date" />
+                <span asp-validation-for="Tanggal" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Sumber Raw</label>
+                @foreach (var s in Enum.GetValues<SumberRaw>())
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" asp-for="Sumber" value="@s" id="sumber-@s" />
+                        <label class="form-check-label" for="sumber-@s">@Label.SumberRaw(s)</label>
+                    </div>
+                }
+                <div><span asp-validation-for="Sumber" class="text-danger"></span></div>
+            </div>
+
+            @* Tampil hanya untuk sumber supplier (BR-02) *@
+            <div class="mb-3" id="isian-supplier">
+                <label asp-for="SupplierId" class="form-label"></label>
+                <select asp-for="SupplierId" class="form-select" asp-items="ViewBag.PilihanSupplier">
+                    <option value="">-- Pilih supplier --</option>
+                </select>
+                <span asp-validation-for="SupplierId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tonase" class="form-label"></label>
+                <input asp-for="Tonase" class="form-control" type="number" step="0.01" min="0" />
+                <span asp-validation-for="Tonase" class="text-danger"></span>
+            </div>
+
+            @* Tampil hanya untuk sumber tambang (BR-03) *@
+            <div class="row" id="isian-jam">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="JamMulai" class="form-label"></label>
+                    <input asp-for="JamMulai" class="form-control" type="time" />
+                    <span asp-validation-for="JamMulai" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="JamSelesai" class="form-label"></label>
+                    <input asp-for="JamSelesai" class="form-control" type="time" />
+                    <span asp-validation-for="JamSelesai" class="text-danger"></span>
+                </div>
+                <div class="col-12 form-text mb-3">Total jam dan produktivitas dihitung otomatis saat disimpan.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Keterangan" class="form-label"></label>
+                <textarea asp-for="Keterangan" class="form-control" rows="2"></textarea>
+                <div class="form-text">Opsional.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hanya mengatur tampilan; aturan tetap divalidasi di server
+        (function () {
+            const radios = document.querySelectorAll('input[name="Sumber"]');
+            const supplier = document.getElementById('isian-supplier');
+            const jam = document.getElementById('isian-jam');
+
+            function atur() {
+                const terpilih = document.querySelector('input[name="Sumber"]:checked');
+                const dariSupplier = terpilih && terpilih.value === '@SumberRaw.Supplier';
+                supplier.hidden = !dariSupplier;
+                jam.hidden = dariSupplier;
+            }
+
+            radios.forEach(r => r.addEventListener('change', atur));
+            atur();
+        })();
+    </script>
+}

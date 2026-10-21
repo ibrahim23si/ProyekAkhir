@@ -21,6 +21,13 @@ public static class Label
         _ => "-",
     };
 
+    public static string SumberRaw(SumberRaw sumber) => sumber switch
+    {
+        Models.Enums.SumberRaw.Tambang => "Tambang",
+        Models.Enums.SumberRaw.Supplier => "Supplier",
+        _ => "-",
+    };
+
     public static string Sumber(SumberTipe sumber) => sumber switch
     {
         SumberTipe.SaldoAwal => "Saldo awal",

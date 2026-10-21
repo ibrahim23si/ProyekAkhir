@@ -288,11 +288,11 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 4.4: Produksi Raw (BR-01–BR-04)
 **Kriteria terima:**
-- [ ] Validasi tambang/supplier di server; total_jam & produktivitas dihitung server
-- [ ] Simpan/ubah/hapus menyesuaikan mutasi dalam satu DB transaction (BR-31)
-**Verifikasi:** T014–T020; cek saldo Raw di halaman Stok berubah sesuai.
+- [x] Validasi tambang/supplier di server; total_jam & produktivitas dihitung server
+- [x] Simpan/ubah/hapus menyesuaikan mutasi dalam satu DB transaction (BR-31)
+**Verifikasi:** `ProduksiRawTests` (11 unit test; total 36 lulus). HTTP (skrip bash di scratchpad): akses hanya admin, T015 kosong, T016 jam terbalik, T018 negatif, tambang tanpa jam, supplier kosong/tidak ada → ditolak tanpa data; T014/T078 950.50 t 08:00–17:30 → 9,50 jam & 100,05 t/jam, mutasi masuk RAW, saldo 1.150,50 setelah T079 supplier 200 t (jam dibuang, produktivitas null) dan T017 tonase 0; filter sumber & tanggal; T019 ubah → produktivitas dihitung ulang, supplier→tambang, mutasi tetap 1 per data, updated_by terisi; T020 hapus via konfirmasi → saldo turun, akhirnya produksi_raw & mutasi_stok = 0.
 **Dependensi:** 4.3
-**File:** `Services/ProduksiRawService.cs`, `Controllers/ProduksiRawController.cs`, `Views/ProduksiRaw/*`
+**File:** `Services/ProduksiRawValidator.cs`, `Services/ProduksiRawService.cs`, `ViewModels/ProduksiRawFormViewModel.cs`, `Controllers/ProduksiRawController.cs`, `Views/ProduksiRaw/Index|Form|Delete.cshtml`, `Helpers/Label.cs`, `Program.cs`, `_Layout` (dropdown Produksi); test: `ProduksiRawTests.cs`
 **Ukuran:** M
 
 ### Tugas 4.5: Produksi Tanah (BR-05)
