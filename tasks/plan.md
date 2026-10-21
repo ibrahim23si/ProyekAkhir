@@ -69,7 +69,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ### Fase 3 – Data master & target
 - [x] 3.1 CRUD Material (pola acuan) (M)
-- [ ] 3.2 CRUD Customer (M)
+- [x] 3.2 CRUD Customer (M)
 - [ ] 3.3 CRUD Supplier (M)
 - [ ] 3.4 CRUD Transporter (M)
 - [ ] 3.5 CRUD Target + BR-27 (M)
