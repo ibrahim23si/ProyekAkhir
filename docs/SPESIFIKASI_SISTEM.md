@@ -637,8 +637,8 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 3 – Data master dan target
 
-- [ ] CRUD Material, Customer, Supplier, Transporter dengan aktif/nonaktif.
-- [ ] CRUD Target produksi dengan validasi BR-27.
+- [x] CRUD Material, Customer, Supplier, Transporter dengan aktif/nonaktif.
+- [x] CRUD Target produksi dengan validasi BR-27.
 
 ### Fase 4 – Inti stok
 
@@ -709,3 +709,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-21 | 0 – Persiapan | Docker OK, EF Design + dotnet-ef 10.0.4, connection string ke user-secrets, git init, `Helpers/Format.cs` + `Helpers/Roles.cs` | `appsettings.json` hanya placeholder; koneksi dari aplikasi dibuktikan di Fase 1 |
 | 2026-10-21 | 1 – Model, DbContext, migration | 11 enum + converter snake_case, 18 entity, ApplicationDbContext (UQ, Restrict/Cascade, default Lampiran B), audit otomatis, seeder material + Super Admin, migration `InitialSchemaTahap2` diterapkan | Material di-seed saat startup, bukan `HasData` (sequence identity). Default kolom memakai `ValueGeneratedNever` agar `IsActive = false` tersimpan (diuji dengan rollback) |
 | 2026-10-21 | 2 – Autentikasi dan pengguna | Cookie auth + filter login global, Login/Logout/AksesDitolak, `_Layout` per role + Dashboard sementara, Kelola Pengguna (tambah, ubah, nonaktif/aktifkan) | Sesi divalidasi tiap request: akun nonaktif atau role berubah langsung keluar. Super Admin tidak bisa menonaktifkan/mengubah role dirinya. Akun uji admin.uji dan kasir.uji dibuat atas izin Baim |
+| 2026-10-21 | 3 – Data master dan target | CRUD Material, Customer, Supplier, Transporter (nonaktif/aktifkan, tanpa hapus), CRUD Target + BR-27 (`TargetService`, hapus via halaman konfirmasi) | Keputusan Baim: master tanpa hapus (Lampiran A skenario 4 perlu direvisi), Raw/Tanah dikunci. Bug culture en-ID ("5000.50" → 500050) diperbaiki dengan RequestLocalization InvariantCulture. Data uji master dibiarkan aktif: SP12, CV Uji Bangun, PT Uji Batu Supplier, CV Uji Angkut |

@@ -242,15 +242,15 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 3.5: CRUD Target + BR-27
 **Kriteria terima:**
-- [ ] Rentang tanggal tumpang tindih ditolak dengan pesan jelas
-- [ ] `tanggal_selesai` ≥ `tanggal_mulai`; hanya super_admin
-**Verifikasi:** coba simpan dua target yang rentangnya beririsan.
+- [x] Rentang tanggal tumpang tindih ditolak dengan pesan jelas
+- [x] `tanggal_selesai` ≥ `tanggal_mulai`; hanya super_admin
+**Verifikasi:** `curl`: akses (hanya SA), validasi (kosong, 0, negatif, terlalu besar, selesai < mulai), BR-27 (bersinggungan di kedua batas, di dalam, mengapit → ditolak; bersebelahan → diterima; ubah dengan rentang sendiri → boleh), status Berjalan/Akan datang, created_by/updated_by = Super Admin (audit 1.6 terbukti dengan login), hapus lewat halaman konfirmasi. Target uji dihapus. **Bug ditemukan:** culture server en-ID membaca "5000.50" sebagai 500050 → diperbaiki dengan `UseRequestLocalization` InvariantCulture di `Program.cs`, diuji ulang + 15 halaman regresi.
 **Dependensi:** 3.1
-**File:** `Controllers/TargetController.cs`, `Services/TargetService.cs`, `Views/Target/*`
+**File:** `Services/TargetService.cs`, `ViewModels/TargetFormViewModel.cs`, `Controllers/TargetController.cs`, `Views/Target/Index|Form|Delete.cshtml`, `Program.cs` (AddScoped + RequestLocalization), `_Layout`
 **Ukuran:** M
 
 ### Checkpoint 3
-- [ ] Build · commit · centang spesifikasi + log
+- [x] Build · commit · centang spesifikasi + log
 
 ---
 

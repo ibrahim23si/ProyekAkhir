@@ -1,9 +1,12 @@
 
+using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ProyekAkhir.Data;
 using ProyekAkhir.Helpers;
+using ProyekAkhir.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +39,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 
+// Services berisi aturan bisnis (spesifikasi bagian 4)
+builder.Services.AddScoped<TargetService>();
+
 var app = builder.Build();
 
 // Isi data awal (material dan Super Admin) jika belum ada
@@ -49,6 +55,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Model binding selalu memakai InvariantCulture (titik = desimal), sesuai input type="number".
+// Tanpa ini, server berbahasa Indonesia membaca "5000.50" sebagai 500050.
+// Tampilan angka tetap format Indonesia lewat Helpers/Format.cs.
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture),
+    SupportedCultures = new[] { CultureInfo.InvariantCulture },
+    SupportedUICultures = new[] { CultureInfo.InvariantCulture },
+});
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

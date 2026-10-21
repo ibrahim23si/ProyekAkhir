@@ -1,0 +1,58 @@
+@model List<ProyekAkhir.Models.Entities.Target>
+@{
+    ViewData["Title"] = "Target Produksi";
+    var hariIni = (DateOnly)ViewBag.HariIni;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Target Produksi</h1>
+    <a asp-action="Create" class="btn btn-primary">Tambah Target</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Periode</th>
+                <th class="text-end">Tonase Target (ton)</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th>Dibuat oleh</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted">Belum ada target.</td></tr>
+            }
+            @foreach (var target in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@Format.Tanggal(target.TanggalMulai) – @Format.Tanggal(target.TanggalSelesai)</td>
+                    <td class="text-end">@Format.Angka(target.TonaseTarget)</td>
+                    <td>@(target.Keterangan ?? "-")</td>
+                    <td>
+                        @if (hariIni < target.TanggalMulai)
+                        {
+                            <span class="badge text-bg-info">Akan datang</span>
+                        }
+                        else if (hariIni > target.TanggalSelesai)
+                        {
+                            <span class="badge text-bg-secondary">Selesai</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-success">Berjalan</span>
+                        }
+                    </td>
+                    <td>@(target.Pembuat?.Name ?? "-")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@target.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        <a asp-action="Delete" asp-route-id="@target.Id" class="btn btn-sm btn-outline-danger">Hapus</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

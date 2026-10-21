@@ -72,8 +72,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 3.2 CRUD Customer (M)
 - [x] 3.3 CRUD Supplier (M)
 - [x] 3.4 CRUD Transporter (M)
-- [ ] 3.5 CRUD Target + BR-27 (M)
-- [ ] **Checkpoint 3**
+- [x] 3.5 CRUD Target + BR-27 (M)
+- [x] **Checkpoint 3**
 
 ### Fase 4 – Inti stok
 - [ ] 4.1 Kelas murni: `TerimaRawValidator`, `MutasiBuilder` (S)
@@ -126,6 +126,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 | Koneksi ke PostgreSQL belum pernah terbukti dari aplikasi | Tinggi | Tugas 1.8 adalah bukti pertama; jangan lanjut Fase 2 sebelum `\dt` cocok |
 | Docker daemon mati / container hilang | Tinggi | Tugas 0.1 cek dulu; **jangan** buat ulang container atau hapus volume tanpa izin |
 | Versi `dotnet-ef` / EF Design tidak cocok dengan EF Core 10 dari Npgsql | Sedang | Patok versi mayor 10, cek `dotnet ef --version` |
+| Culture server (mis. en-ID di Mac Baim) membaca titik sebagai pemisah ribuan → angka salah 100x | Tinggi | **Terjadi di 3.5, sudah diperbaiki**: `UseRequestLocalization` InvariantCulture. Setiap input decimal baru diuji dengan nilai berkoma (mis. 5000.50) |
 | Kesalahan nama kolom/tipe → beda dengan Lampiran B | Tinggi | Satu fungsi `ToSnakeCase` + bandingkan hasil `\d nama_tabel` dengan bagian 5 |
 | Saldo stok salah karena mutasi tidak dihapus/ditulis ulang saat edit | Tinggi | Semua lewat `StokService` dalam satu DB transaction (BR-31); halaman Stok dibuat lebih awal (4.3) |
 | Bug validasi baru ketahuan di Fase 9 | Sedang | Kelas murni sudah ada di 4.1/5.1; pertimbangkan membuat project test lebih awal (lihat pertanyaan) |
@@ -143,3 +144,4 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
 6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).
+7. **Nopol untuk Raw dari supplier?** (2026-10-21) Perusahaan minta nopol (plat BM) tercatat. Nopol **sudah** ada di tiket Timbangan (Lampiran B `timbangan.nopol`, BR-11 wajib) untuk semua material keluar. **Perlu dikonfirmasi Baim ke perusahaan:** apakah truk yang membawa Raw **masuk** dari supplier juga perlu dicatat nopolnya? Jika ya, ini perubahan skema (`produksi_raw`) dan Lampiran B.

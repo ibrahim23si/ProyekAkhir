@@ -1,0 +1,27 @@
+@model ProyekAkhir.Models.Entities.Target
+@{
+    ViewData["Title"] = "Hapus Target Produksi";
+}
+
+<h1 class="h4 mb-3">Hapus Target Produksi</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning">Yakin ingin menghapus target berikut? Data yang dihapus tidak dapat dikembalikan.</div>
+
+        <dl class="row">
+            <dt class="col-sm-5">Periode</dt>
+            <dd class="col-sm-7">@Format.Tanggal(Model.TanggalMulai) – @Format.Tanggal(Model.TanggalSelesai)</dd>
+            <dt class="col-sm-5">Tonase target</dt>
+            <dd class="col-sm-7">@Format.Angka(Model.TonaseTarget) ton</dd>
+            <dt class="col-sm-5">Keterangan</dt>
+            <dd class="col-sm-7">@(Model.Keterangan ?? "-")</dd>
+        </dl>
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript (spesifikasi 2.2) *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
