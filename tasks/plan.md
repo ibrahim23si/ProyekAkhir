@@ -76,7 +76,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] **Checkpoint 3**
 
 ### Fase 4 – Inti stok
-- [ ] 4.1 Kelas murni: `TerimaRawValidator`, `MutasiBuilder` (S)
+- [x] 4.1 Kelas murni: `TerimaRawValidator`, `MutasiBuilder` + project test (S)
 - [ ] 4.2 `StokService` (S)
 - [ ] 4.3 Halaman Stok: saldo, mutasi, saldo awal (M)
 - [ ] 4.4 Produksi Raw (M)
@@ -139,8 +139,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
    bagian 5 spesifikasi. Lampiran B memang berisi 19 tabel Word, tetapi tabel pertama adalah daftar isi
    (No / Nama Tabel / Kelompok Data), bukan tabel database. Hasil `\dt` di tugas 1.8: 18 tabel + `__EFMigrationsHistory`.
 3. **BR-28** (realisasi hanya Raw tambang) ditandai "keputusan default". Sudah dikonfirmasi?
-4. **Project test lebih awal?** Spesifikasi menaruh whitebox di Fase 9. Membuat project test di Fase 4 (setelah 4.1)
-   membantu menemukan bug lebih cepat. Boleh dimajukan?
+4. ~~Project test lebih awal?~~ **Diputuskan 2026-10-21: boleh.** Project `~/Developer/CSharp/ProyekAkhir.Tests` dibuat di tugas 4.1; WB-04/WB-05 ditambahkan di 5.1; Fase 9 tinggal merapikan dan menyimpan output.
 
 5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
 6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).

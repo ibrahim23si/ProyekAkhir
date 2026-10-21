@@ -259,11 +259,11 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 ### Tugas 4.1: Kelas murni `TerimaRawValidator` + `MutasiBuilder`
 **Deskripsi:** Tanpa EF/DB, agar bisa diuji whitebox (bagian 7).
 **Kriteria terima:**
-- [ ] BR-06/BR-07 dan BR-08–BR-10 diterapkan, pesan error persis sesuai spesifikasi
-- [ ] Perbandingan tonase pada 2 desimal
-**Verifikasi:** `dotnet build`.
+- [x] BR-06/BR-07 dan BR-08–BR-10 diterapkan, pesan error persis sesuai spesifikasi
+- [x] Perbandingan tonase pada 2 desimal
+**Verifikasi:** `dotnet build`; `dotnet test` di `~/Developer/CSharp/ProyekAkhir.Tests`: 18 lulus (WB-01, 02, 03, 06, 07, 08, 09 + 11 aturan pendukung BR-06, BR-08, BR-09).
 **Dependensi:** Checkpoint 3
-**File:** `Services/TerimaRawValidator.cs`, `Services/MutasiBuilder.cs`
+**File:** `Services/StokModel.cs` (BarisDetail, HasilMutasi, PembulatanTonase), `Services/TerimaRawValidator.cs`, `Services/PembentukanBaseValidator.cs`, `Services/MutasiBuilder.cs`; project test: `TerimaRawTests.cs`, `PembentukanBaseTests.cs`
 **Ukuran:** S
 
 ### Tugas 4.2: `StokService`
@@ -326,6 +326,7 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 - [ ] Netto dihitung server, tara ≤ gross – BR-12; customer wajib jika `jual` – BR-11
 - [ ] Mutasi keluar sebesar netto untuk ketiga jenis – BR-15
 - [ ] Kunci BR-14 (cek ada `jual_material`) sudah ditulis; diuji penuh setelah Fase 6
+- [ ] `TiketValidator.BolehDipakai` + test WB-04, WB-05 di project test
 **Verifikasi:** `dotnet build`.
 **Dependensi:** Checkpoint 4
 **File:** `Services/TiketValidator.cs`, `Services/TimbanganService.cs`
@@ -433,7 +434,7 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 9.1: Project xUnit + WB-01 s.d. WB-09
 **Kriteria terima:**
-- [ ] Project di `~/Developer/CSharp/ProyekAkhir.Tests` (di luar folder project utama)
+- [x] Project di `~/Developer/CSharp/ProyekAkhir.Tests` (di luar folder project utama) — dimajukan ke 4.1
 - [ ] Satu test per jalur WB, nama jelas (mis. `WB01_TotalOlahanSamaDenganRaw_Valid`)
 - [ ] `dotnet test` lulus; output disimpan ke `docs/hasil-whitebox.txt`
 **Dependensi:** 4.1, 5.1 · **Ukuran:** M
