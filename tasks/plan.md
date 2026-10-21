@@ -71,7 +71,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 3.1 CRUD Material (pola acuan) (M)
 - [x] 3.2 CRUD Customer (M)
 - [x] 3.3 CRUD Supplier (M)
-- [ ] 3.4 CRUD Transporter (M)
+- [x] 3.4 CRUD Transporter (M)
 - [ ] 3.5 CRUD Target + BR-27 (M)
 - [ ] **Checkpoint 3**
 

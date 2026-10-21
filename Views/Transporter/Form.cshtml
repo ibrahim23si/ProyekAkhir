@@ -1,0 +1,35 @@
+@model MitraFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Transporter" : "Tambah Transporter";
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nama" class="form-label"></label>
+                <input asp-for="Nama" class="form-control" />
+                <span asp-validation-for="Nama" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telepon" class="form-label"></label>
+                <input asp-for="Telepon" class="form-control" inputmode="tel" />
+                <div class="form-text">Opsional.</div>
+                <span asp-validation-for="Telepon" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
