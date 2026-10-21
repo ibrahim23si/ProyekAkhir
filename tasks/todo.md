@@ -268,11 +268,11 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 4.2: `StokService`
 **Kriteria terima:**
-- [ ] `TulisMutasi`, `HapusMutasi(sumberTipe, sumberId)`, `HitungSaldo(materialId?)`, `RiwayatMutasi(...)`
-- [ ] Saldo = Σ masuk − Σ keluar, tidak pernah memblokir (BR-32)
-**Verifikasi:** `dotnet build`.
+- [x] `TulisMutasi`, `HapusMutasi(sumberTipe, sumberId)`, `HitungSaldo(materialId?)`, `RiwayatMutasi(...)`
+- [x] Saldo = Σ masuk − Σ keluar, tidak pernah memblokir (BR-32)
+**Verifikasi:** `dotnet build`; `StokServiceTests` (7 test, InMemory): SumberId terisi, saldo masuk−keluar, material tanpa mutasi = 0, saldo negatif ditandai, hapus hanya milik transaksi, ubah = hapus + tulis ulang, riwayat saldo awal + berjalan. Query dijalankan read-only ke PostgreSQL: SQL `CASE WHEN arah = 'masuk'` benar. Total test 25 lulus.
 **Dependensi:** 4.1
-**File:** `Services/StokService.cs`, `Program.cs`
+**File:** `Services/StokService.cs` (+ record SaldoMaterial, BarisRiwayat, RiwayatMutasi), `Services/MutasiBuilder.cs` (`Satu` jadi publik), `Program.cs`; test: `StokServiceTests.cs`
 **Ukuran:** S
 
 ### Tugas 4.3: Halaman Stok (saldo, mutasi, saldo awal)

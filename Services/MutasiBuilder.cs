@@ -18,9 +18,9 @@ public static class MutasiBuilder
 
         var mutasi = new List<MutasiStok>
         {
-            Buat(tanggal, materialRawId, ArahMutasi.Keluar, tonaseRaw, SumberTipe.TerimaRaw),
+            Satu(tanggal, materialRawId, ArahMutasi.Keluar, tonaseRaw, SumberTipe.TerimaRaw),
         };
-        mutasi.AddRange(details.Select(d => Buat(tanggal, d.MaterialId, ArahMutasi.Masuk, d.Tonase, SumberTipe.TerimaRaw)));
+        mutasi.AddRange(details.Select(d => Satu(tanggal, d.MaterialId, ArahMutasi.Masuk, d.Tonase, SumberTipe.TerimaRaw)));
 
         return new HasilMutasi(error, mutasi);
     }
@@ -36,14 +36,15 @@ public static class MutasiBuilder
         }
 
         var mutasi = bahan
-            .Select(b => Buat(tanggal, b.MaterialId, ArahMutasi.Keluar, b.Tonase, SumberTipe.PembentukanBase))
+            .Select(b => Satu(tanggal, b.MaterialId, ArahMutasi.Keluar, b.Tonase, SumberTipe.PembentukanBase))
             .ToList();
-        mutasi.Add(Buat(tanggal, materialBaseId, ArahMutasi.Masuk, tonaseHasil, SumberTipe.PembentukanBase));
+        mutasi.Add(Satu(tanggal, materialBaseId, ArahMutasi.Masuk, tonaseHasil, SumberTipe.PembentukanBase));
 
         return new HasilMutasi(error, mutasi);
     }
 
-    private static MutasiStok Buat(DateOnly tanggal, long materialId, ArahMutasi arah, decimal tonase, SumberTipe sumber) => new()
+    // Satu mutasi: Produksi Raw/Tanah (masuk), Timbangan (keluar), saldo awal (masuk)
+    public static MutasiStok Satu(DateOnly tanggal, long materialId, ArahMutasi arah, decimal tonase, SumberTipe sumber) => new()
     {
         Tanggal = tanggal,
         MaterialId = materialId,
