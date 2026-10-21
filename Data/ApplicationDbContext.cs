@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ProyekAkhir.Models.Entities;
@@ -8,10 +10,15 @@ namespace ProyekAkhir.Data;
 
 public class ApplicationDbContext : DbContext
 {
+    // Untuk membaca pengguna yang sedang login. Null di luar request web (seed, dotnet ef).
+    private readonly IHttpContextAccessor? _httpContextAccessor;
+
     public ApplicationDbContext(
-        DbContextOptions<ApplicationDbContext> options
+        DbContextOptions<ApplicationDbContext> options,
+        IHttpContextAccessor? httpContextAccessor = null
     ) : base(options)
     {
+        _httpContextAccessor = httpContextAccessor;
     }
 
     // Pengguna dan data master
@@ -120,6 +127,75 @@ public class ApplicationDbContext : DbContext
                     foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
                 }
             }
+        }
+    }
+
+    // Audit otomatis (F-19, NF-04). SaveChangesAsync(CancellationToken) dan SaveChanges()
+    // tanpa parameter juga berakhir di dua method ini.
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        IsiAudit();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        IsiAudit();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    // Kolom audit tiap tabel berbeda (mis. piutang hanya punya updated_by),
+    // jadi setiap kolom hanya diisi jika entity tersebut memilikinya.
+    private void IsiAudit()
+    {
+        var sekarang = DateTime.UtcNow;
+        var idPengguna = IdPenggunaLogin();
+
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                IsiJikaAda(entry, "CreatedAt", sekarang);
+                if (idPengguna.HasValue)
+                {
+                    IsiJikaAda(entry, "CreatedBy", idPengguna.Value);
+                }
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                IsiJikaAda(entry, "UpdatedAt", sekarang);
+                if (idPengguna.HasValue)
+                {
+                    IsiJikaAda(entry, "UpdatedBy", idPengguna.Value);
+                }
+
+                // Data pembuatan tidak boleh berubah saat edit
+                JanganUbahJikaAda(entry, "CreatedAt");
+                JanganUbahJikaAda(entry, "CreatedBy");
+            }
+        }
+    }
+
+    // Id dari claim NameIdentifier, diisi saat login (Fase 2)
+    private long? IdPenggunaLogin()
+    {
+        var klaim = _httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return long.TryParse(klaim, out var id) ? id : null;
+    }
+
+    private static void IsiJikaAda(EntityEntry entry, string namaProperti, object nilai)
+    {
+        if (entry.Metadata.FindProperty(namaProperti) is not null)
+        {
+            entry.Property(namaProperti).CurrentValue = nilai;
+        }
+    }
+
+    private static void JanganUbahJikaAda(EntityEntry entry, string namaProperti)
+    {
+        if (entry.Metadata.FindProperty(namaProperti) is not null)
+        {
+            entry.Property(namaProperti).IsModified = false;
         }
     }
 

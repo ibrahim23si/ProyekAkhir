@@ -7,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 // MVC
 builder.Services.AddControllersWithViews();
 
+// Dipakai ApplicationDbContext untuk mengisi created_by / updated_by
+builder.Services.AddHttpContextAccessor();
+
 // Koneksi PostgreSQL
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(

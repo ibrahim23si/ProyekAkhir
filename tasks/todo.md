@@ -126,9 +126,9 @@ index `mutasi_stok`, `DeleteBehavior.Restrict` (Cascade untuk detail).
 **Deskripsi:** Isi `created_at`/`created_by` saat tambah dan `updated_at`/`updated_by` saat ubah.
 Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.2).
 **Kriteria terima:**
-- [ ] Nilai waktu `DateTimeKind.Utc`
-- [ ] Tanpa user login (seed), `*_by` tidak membuat error
-**Verifikasi:** `dotnet build` (waktu dibuktikan saat seed 1.8, `*_by` di Fase 2+).
+- [x] Nilai waktu `DateTimeKind.Utc`
+- [x] Tanpa user login (seed), `*_by` tidak membuat error
+**Verifikasi:** `dotnet build`; uji InMemory di scratchpad (11 cek lulus: tambah, edit, tanpa login, piutang). `*_by` dari login sungguhan dibuktikan di Fase 2.
 **Dependensi:** 1.5
 **File:** `Data/ApplicationDbContext.cs`, `Program.cs` (`AddHttpContextAccessor`)
 **Ukuran:** S
