@@ -296,7 +296,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Ukuran:** M
 
 ### Tugas 4.5: Produksi Tanah (BR-05)
-**Verifikasi:** T064–T068; saldo Tanah berubah.
+- [x] Tanggal + tonase wajib, tonase ≥ 0; simpan/ubah/hapus menyesuaikan mutasi TNH dalam satu DB transaction
+**Verifikasi:** `ProduksiTanahTests` (2; total 38 lulus). HTTP: akses hanya admin, T065 kosong, T066 negatif (tambah & ubah), T064 350.25 t → mutasi masuk TNH, saldo TNH 350,25 (RAW tetap 0), tonase 0 diterima, filter tanggal, T067 ubah 400 t + tanggal → mutasi ikut berubah, updated_by terisi, T068 hapus via konfirmasi → saldo 0; akhirnya produksi_tanah & mutasi_stok = 0.
+**File:** `Services/ProduksiTanahService.cs`, `ViewModels/ProduksiTanahFormViewModel.cs`, `Controllers/ProduksiTanahController.cs`, `Views/ProduksiTanah/Index|Form|Delete.cshtml`, `Program.cs`, `_Layout`; test: `ProduksiTanahTests.cs`
 **Dependensi:** 4.4 (salin pola) · **Ukuran:** M
 
 ### Tugas 4.6: Terima Raw (BR-06, BR-07)

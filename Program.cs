@@ -43,6 +43,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<TargetService>();
 builder.Services.AddScoped<StokService>();
 builder.Services.AddScoped<ProduksiRawService>();
+builder.Services.AddScoped<ProduksiTanahService>();
 
 var app = builder.Build();
 

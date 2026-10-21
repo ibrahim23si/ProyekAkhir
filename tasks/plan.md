@@ -80,7 +80,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 4.2 `StokService` (S)
 - [x] 4.3 Halaman Stok: saldo, mutasi, saldo awal (M)
 - [x] 4.4 Produksi Raw (M)
-- [ ] 4.5 Produksi Tanah (M)
+- [x] 4.5 Produksi Tanah (M)
 - [ ] 4.6 Terima Raw (M)
 - [ ] 4.7 Pembentukan Base (M)
 - [ ] **Checkpoint 4** – saldo cocok dengan hitungan manual

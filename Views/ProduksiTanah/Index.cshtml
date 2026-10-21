@@ -1,0 +1,66 @@
+@model List<ProyekAkhir.Models.Entities.ProduksiTanah>
+@{
+    ViewData["Title"] = "Produksi Tanah";
+    var dari = (DateOnly)ViewBag.Dari;
+    var sampai = (DateOnly)ViewBag.Sampai;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Produksi Tanah</h1>
+    <a asp-action="Create" class="btn btn-primary">Tambah Produksi Tanah</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="dari">Dari</label>
+        <input id="dari" name="dari" type="date" class="form-control" value="@dari.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="sampai">Sampai</label>
+        <input id="sampai" name="sampai" type="date" class="form-control" value="@sampai.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <button type="submit" class="btn btn-outline-secondary w-100">Tampilkan</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th class="text-end">Tonase (ton)</th>
+                <th>Keterangan</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="4" class="text-center text-muted">Tidak ada data pada periode ini.</td></tr>
+            }
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@Format.Tanggal(p.Tanggal)</td>
+                    <td class="text-end">@Format.Angka(p.Tonase)</td>
+                    <td>@(p.Keterangan ?? "-")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Hapus</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        @if (Model.Count > 0)
+        {
+            <tfoot>
+                <tr class="fw-semibold">
+                    <td>Total</td>
+                    <td class="text-end">@Format.Angka(Model.Sum(p => p.Tonase))</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
