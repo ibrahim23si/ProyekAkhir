@@ -236,7 +236,7 @@ Id user dari claim `NameIdentifier` lewat `IHttpContextAccessor` (spesifikasi 2.
 ### Tugas 3.2 / 3.3 / 3.4: CRUD Customer, Supplier, Transporter
 Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode unik). View model bersama `ViewModels/MitraFormViewModel.cs` (Transporter tanpa alamat).
 - [x] 3.2 Customer — `curl`: menu + akses (kasir ditolak), validasi (nama kosong/>150, telepon huruf/>20), tambah "CV Uji Bangun" (telepon spasi → NULL), ubah oleh admin.uji, cari telepon, nonaktif → aktif. Dibiarkan aktif.
-- [ ] 3.3 Supplier
+- [x] 3.3 Supplier — disalin dari Customer (sed + diff baris per baris). `curl`: menu + akses, validasi, tambah "PT Uji Batu Supplier" oleh admin.uji (alamat spasi → NULL), ubah oleh SA, cari, nonaktif → aktif. Dibiarkan aktif.
 - [ ] 3.4 Transporter
 **Dependensi:** 3.1 · **Ukuran:** M masing-masing
 
