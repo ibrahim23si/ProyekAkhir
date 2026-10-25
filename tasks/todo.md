@@ -357,7 +357,7 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Checkpoint 5
 - [x] Build · centang spesifikasi + log
-- [ ] Commit (dijalankan Baim) · "tiket jual muncul di daftar tiket tersedia Kasir" dibuktikan di 6.2
+- [x] Commit · "tiket jual muncul di daftar tiket tersedia Kasir" terbukti di 6.2
 
 ---
 
@@ -371,9 +371,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 6.2: Tiket tersedia + buat Jual Material (BR-16–BR-18)
 **Kriteria terima:**
-- [ ] Hanya tiket `jual` tanpa `jual_material`; data fisik read-only dari tiket
-- [ ] Total dihitung server; aturan tempo/jatuh tempo; status awal `pending`
-**Verifikasi:** T042–T045.
+- [x] Hanya tiket `jual` tanpa `jual_material`; data fisik read-only dari tiket
+- [x] Total dihitung server; aturan tempo/jatuh tempo; status awal `pending`
+**Verifikasi:** 72 unit test lulus (+11 `JualMaterialTests`). HTTP: Tiket Tersedia & Jual Material hanya kasir (admin & SA → AksesDitolak), menu Penjualan kasir; BR-16 daftar hanya TK-J1/TK-J2 (tiket keluar TK-K1 tidak muncul), Create untuk tiket keluar / tidak ada / sudah diproses → kembali ke Tiket Tersedia dengan pesan; T045 form hanya punya isian harga, metode, jatuh tempo — data tiket tampil read-only; T043 kosong, harga 0 / negatif, T044 tempo tanpa jatuh tempo → ditolak tanpa data; T042 cash 150.000 × 20,25 → JM-20261025-0001, total Rp 3.037.500,00, status pending, created_by kasir; gross/netto/material/customer/status dipaksa lewat POST diabaikan, jatuh tempo untuk cash dikosongkan; tempo 125.000,50 × 10 → JM-20261025-0002, Rp 1.250.005,00, jatuh tempo tersimpan; tab status Semua/Menunggu 2, Disetujui/Ditolak kosong; Detail lengkap; stok tidak berubah. **BR-14 kini teruji:** badge "Sudah diproses Kasir", form Timbangan mengunci material/gross/tara/jenis, ubah gross atau jenis jual→keluar ditolak, ubah nopol diterima, halaman & POST hapus ditolak. Data uji (TK-J1, TK-J2, TK-K1, 2 JM pending) dibiarkan untuk 6.3/6.4. **Belum diuji:** JS total & isian jatuh tempo di browser, bentrok nomor/tiket dua kasir bersamaan (ditangani kode, tidak disimulasikan).
 **Dependensi:** 6.1
 **File:** `Services/JualMaterialService.cs`, `Controllers/JualMaterialController.cs`, `Views/JualMaterial/*`
 **Ukuran:** M

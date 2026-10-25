@@ -1,0 +1,72 @@
+@using ProyekAkhir.Models.Enums
+@model List<ProyekAkhir.Models.Entities.JualMaterial>
+@{
+    ViewData["Title"] = "Jual Material";
+    var status = (StatusApproval?)ViewBag.Status;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Jual Material</h1>
+    <a asp-action="TiketTersedia" class="btn btn-primary">Proses Tiket Baru</a>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(status is null ? "active" : "")" asp-action="Index">Semua</a>
+    </li>
+    @foreach (var s in Enum.GetValues<StatusApproval>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@Label.Status(s)</a>
+        </li>
+    }
+</ul>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>No. Transaksi</th>
+                <th>Tanggal tiket</th>
+                <th>No. Tiket</th>
+                <th>Customer</th>
+                <th>Material</th>
+                <th class="text-end">Netto (ton)</th>
+                <th class="text-end">Total</th>
+                <th>Metode</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="10" class="text-center text-muted">Belum ada transaksi.</td></tr>
+            }
+            @foreach (var j in Model)
+            {
+                var t = j.Timbangan!;
+                <tr>
+                    <td class="text-nowrap">@j.NomorTransaksi</td>
+                    <td>@Format.Tanggal(t.Tanggal)</td>
+                    <td class="text-nowrap">@t.NomorTiket</td>
+                    <td>@(t.Customer?.Nama ?? "-")</td>
+                    <td>@t.Material!.Kode</td>
+                    <td class="text-end">@Format.Angka(t.Netto)</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(j.TotalHarga)</td>
+                    <td>
+                        @Label.MetodeBayar(j.MetodeBayar)
+                        @if (j.TanggalJatuhTempo is not null)
+                        {
+                            <div class="small text-muted">JT @Format.Tanggal(j.TanggalJatuhTempo)</div>
+                        }
+                    </td>
+                    <td><span class="badge @Label.StatusBadge(j.Status)">@Label.Status(j.Status)</span></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Detail" asp-route-id="@j.Id" class="btn btn-sm btn-outline-secondary">Detail</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

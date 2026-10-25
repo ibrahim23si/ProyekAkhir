@@ -36,6 +36,32 @@ public static class Label
         _ => "-",
     };
 
+    public static string MetodeBayar(MetodeBayar metode) => metode switch
+    {
+        Models.Enums.MetodeBayar.Cash => "Cash",
+        Models.Enums.MetodeBayar.Transfer => "Transfer",
+        Models.Enums.MetodeBayar.Deposito => "Deposito",
+        Models.Enums.MetodeBayar.Tempo => "Tempo",
+        _ => "-",
+    };
+
+    public static string Status(StatusApproval status) => status switch
+    {
+        StatusApproval.Pending => "Menunggu approval",
+        StatusApproval.Approved => "Disetujui",
+        StatusApproval.Rejected => "Ditolak",
+        _ => "-",
+    };
+
+    // Kelas badge Bootstrap untuk status approval
+    public static string StatusBadge(StatusApproval status) => status switch
+    {
+        StatusApproval.Pending => "text-bg-warning",
+        StatusApproval.Approved => "text-bg-success",
+        StatusApproval.Rejected => "text-bg-danger",
+        _ => "text-bg-secondary",
+    };
+
     public static string Sumber(SumberTipe sumber) => sumber switch
     {
         SumberTipe.SaldoAwal => "Saldo awal",

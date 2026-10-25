@@ -1,0 +1,90 @@
+@using ProyekAkhir.Models.Enums
+@model JualMaterialFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Jual Material" : "Proses Jual Material";
+    var tiket = Model.Tiket!;
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Data tiket Timbangan</div>
+            <div class="card-body">
+                <partial name="_Tiket" model="tiket" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" asp-route-timbanganId="@(Model.IsUbah ? null : Model.TimbanganId)"
+              method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="HargaSatuan" class="form-label"></label>
+                <input asp-for="HargaSatuan" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="HargaSatuan" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="total">Total harga</label>
+                <input id="total" class="form-control" readonly tabindex="-1" />
+                <div class="form-text">Netto @Format.Angka(tiket.Netto) ton × harga satuan, dihitung ulang saat disimpan.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Metode bayar</label>
+                @foreach (var m in Enum.GetValues<MetodeBayar>())
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" asp-for="MetodeBayar" value="@m" id="metode-@m" />
+                        <label class="form-check-label" for="metode-@m">@Label.MetodeBayar(m)</label>
+                    </div>
+                }
+                <div><span asp-validation-for="MetodeBayar" class="text-danger"></span></div>
+            </div>
+
+            @* Tampil hanya untuk metode tempo (BR-17) *@
+            <div class="mb-3" id="isian-jatuh-tempo">
+                <label asp-for="TanggalJatuhTempo" class="form-label"></label>
+                <input asp-for="TanggalJatuhTempo" class="form-control" type="date" />
+                <span asp-validation-for="TanggalJatuhTempo" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@(Model.IsUbah ? "Simpan & ajukan" : "Ajukan approval")</button>
+            <a asp-action="@(Model.IsUbah ? "Index" : "TiketTersedia")" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hanya tampilan: total berjalan dan isian jatuh tempo. Validasi final tetap di server.
+        (function () {
+            const netto = @tiket.Netto.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const formatRupiah = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const harga = document.getElementById('HargaSatuan');
+            const total = document.getElementById('total');
+            const jatuhTempo = document.getElementById('isian-jatuh-tempo');
+
+            function hitung() {
+                const h = parseFloat(harga.value);
+                total.value = isNaN(h) ? '' : 'Rp ' + formatRupiah.format(Math.round(netto * h * 100) / 100);
+            }
+
+            function aturJatuhTempo() {
+                const terpilih = document.querySelector('input[name="MetodeBayar"]:checked');
+                jatuhTempo.hidden = !(terpilih && terpilih.value === '@MetodeBayar.Tempo');
+            }
+
+            harga.addEventListener('input', hitung);
+            document.querySelectorAll('input[name="MetodeBayar"]').forEach(r => r.addEventListener('change', aturJatuhTempo));
+            hitung();
+            aturJatuhTempo();
+        })();
+    </script>
+}
