@@ -62,6 +62,13 @@ public static class Label
         _ => "text-bg-secondary",
     };
 
+    public static string StatusPiutang(StatusPiutang status) => status switch
+    {
+        Models.Enums.StatusPiutang.BelumLunas => "Belum lunas",
+        Models.Enums.StatusPiutang.Lunas => "Lunas",
+        _ => "-",
+    };
+
     public static string Sumber(SumberTipe sumber) => sumber switch
     {
         SumberTipe.SaldoAwal => "Saldo awal",

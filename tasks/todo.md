@@ -397,11 +397,13 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 6.5: Piutang (BR-22)
 **Kriteria terima:**
-- [ ] Filter status, sorot jatuh tempo ≤ 7 hari, Tandai Lunas dengan `tanggal_lunas`
+- [x] Filter status, sorot jatuh tempo ≤ 7 hari, Tandai Lunas dengan `tanggal_lunas`
+**Verifikasi:** 83 unit test lulus (+8 `PiutangTests`). HTTP: Piutang hanya kasir (admin & SA → AksesDitolak), menu di dropdown Penjualan; piutang uji dibuat lewat alur penuh (tiket → JM tempo → approval): JT 20/10 (lewat), 28/10 (3 hari), 30/11; tab Belum lunas urut jatuh tempo, baris merah "Lewat 5 hari", kuning "Segera, 3 hari lagi", 30/11 tanpa sorot; tanggal lunas kosong / besok ditolak; form default hari ini; lunas 24/10 → status lunas, updated_by kasir, updated_at terisi; tandai lunas ulang (GET & POST) → "Piutang ini sudah ditandai lunas.", tanggal tetap; lap_kas tidak bertambah (BR-22); tab Lunas & Semua benar; id tidak ada → 404. Tambahan (bukan spesifikasi): tanggal lunas tidak boleh melewati hari ini.
 **Dependensi:** 6.4 · **Ukuran:** S
 
 ### Checkpoint 6
-- [ ] Build · commit · centang spesifikasi + log
+- [x] Build · centang spesifikasi + log — T042–T045, T049–T057, T083 dan versi tempo T046–T048, T053–T054 tercapai (lihat 6.2–6.4)
+- [ ] Commit (dijalankan Baim)
 
 ---
 

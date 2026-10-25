@@ -1,0 +1,38 @@
+@model ProyekAkhir.Models.Entities.Piutang
+@{
+    ViewData["Title"] = "Tandai Piutang Lunas";
+    var tanggal = (DateOnly?)ViewBag.TanggalLunas;
+}
+
+<h1 class="h4 mb-3">Tandai Lunas @Model.JualMaterial!.NomorTransaksi</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <dl class="row">
+            <dt class="col-sm-5">Customer</dt>
+            <dd class="col-sm-7">@(Model.JualMaterial.Timbangan?.Customer?.Nama ?? "-")</dd>
+            <dt class="col-sm-5">Material</dt>
+            <dd class="col-sm-7">@Model.JualMaterial.Timbangan?.Material?.Kode, @Format.Angka(Model.JualMaterial.Timbangan?.Netto) ton</dd>
+            <dt class="col-sm-5">Nominal</dt>
+            <dd class="col-sm-7 fw-semibold">@Format.Rupiah(Model.Nominal)</dd>
+            <dt class="col-sm-5">Jatuh tempo</dt>
+            <dd class="col-sm-7">@Format.Tanggal(Model.TanggalJatuhTempo)</dd>
+        </dl>
+
+        <div class="alert alert-info small">Menandai lunas hanya mengubah status piutang. Kas tidak dicatat otomatis.</div>
+
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="TandaiLunas" asp-route-id="@Model.Id" method="post" novalidate>
+            <div class="mb-3">
+                <label for="tanggalLunas" class="form-label">Tanggal lunas</label>
+                <input id="tanggalLunas" name="tanggalLunas" type="date" class="form-control" value="@tanggal?.ToString("yyyy-MM-dd")" />
+                @if (ViewData.ModelState["TanggalLunas"]?.Errors.Count > 0)
+                {
+                    <div class="text-danger">@ViewData.ModelState["TanggalLunas"]!.Errors[0].ErrorMessage</div>
+                }
+            </div>
+            <button type="submit" class="btn btn-success">Tandai Lunas</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

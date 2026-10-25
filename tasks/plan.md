@@ -96,8 +96,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 6.2 Tiket tersedia + buat Jual Material (M)
 - [x] 6.3 Ubah / hapus / ajukan ulang (S)
 - [x] 6.4 Approval penjualan (M)
-- [ ] 6.5 Piutang (S)
-- [ ] **Checkpoint 6**
+- [x] 6.5 Piutang (S)
+- [x] **Checkpoint 6**
 
 ### Fase 7 – Kas & aju kas
 - [ ] 7.1 CRUD Aju Kas (M)

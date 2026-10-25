@@ -1,0 +1,98 @@
+@using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Services
+@model List<ProyekAkhir.Models.Entities.Piutang>
+@{
+    ViewData["Title"] = "Piutang";
+    var status = (StatusPiutang?)ViewBag.Status;
+    var hariIni = (DateOnly)ViewBag.HariIni;
+}
+
+<h1 class="h4 mb-3">Piutang</h1>
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (var s in Enum.GetValues<StatusPiutang>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@Label.StatusPiutang(s)</a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link @(status is null ? "active" : "")" asp-action="Index" asp-route-semua="true">Semua</a>
+    </li>
+</ul>
+
+<p class="small text-muted">
+    <span class="badge text-bg-warning">Segera</span> jatuh tempo dalam @PiutangService.HariPeringatan hari atau kurang ·
+    <span class="badge text-bg-danger">Lewat</span> sudah melewati jatuh tempo. Pelunasan tidak mencatat kas otomatis.
+</p>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>No. Transaksi</th>
+                <th>Customer</th>
+                <th class="text-end">Nominal</th>
+                <th>Jatuh tempo</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted">Tidak ada piutang.</td></tr>
+            }
+            @foreach (var p in Model)
+            {
+                var sisa = PiutangService.SisaHari(p.TanggalJatuhTempo, hariIni);
+                var sorot = PiutangService.PerluPerhatian(p.Status, p.TanggalJatuhTempo, hariIni);
+                <tr class="@(sorot ? (sisa < 0 ? "table-danger" : "table-warning") : "")">
+                    <td class="text-nowrap">
+                        <a asp-controller="JualMaterial" asp-action="Detail" asp-route-id="@p.JualMaterialId">@p.JualMaterial!.NomorTransaksi</a>
+                    </td>
+                    <td>@(p.JualMaterial!.Timbangan?.Customer?.Nama ?? "-")</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(p.Nominal)</td>
+                    <td class="text-nowrap">
+                        @Format.Tanggal(p.TanggalJatuhTempo)
+                        @if (sorot)
+                        {
+                            <div>
+                                <span class="badge @(sisa < 0 ? "text-bg-danger" : "text-bg-warning")">
+                                    @(sisa < 0 ? $"Lewat {-sisa} hari" : sisa == 0 ? "Hari ini" : $"Segera, {sisa} hari lagi")
+                                </span>
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        @if (p.Status == StatusPiutang.Lunas)
+                        {
+                            <span class="badge text-bg-success">Lunas</span>
+                            <div class="small text-muted">@Format.Tanggal(p.TanggalLunas)@(p.Pengubah is null ? "" : $", {p.Pengubah.Name}")</div>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Belum lunas</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (p.Status == StatusPiutang.BelumLunas)
+                        {
+                            <a asp-action="TandaiLunas" asp-route-id="@p.Id" class="btn btn-sm btn-outline-success">Tandai Lunas</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        @if (Model.Count > 0)
+        {
+            <tfoot>
+                <tr class="fw-semibold">
+                    <td colspan="2">Total (@Model.Count piutang)</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(Model.Sum(p => p.Nominal))</td>
+                    <td colspan="3"></td>
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
