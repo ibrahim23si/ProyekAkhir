@@ -319,9 +319,10 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Ukuran:** M
 
 ### Checkpoint 4
-- [ ] T014–T020, T028–T032, T064–T073, T078–T081 tercapai
-- [ ] Buat 4–5 transaksi contoh, hitung manual, cocokkan dengan halaman Stok
-- [ ] Build · commit · centang spesifikasi + log · tinjau bersama
+- [x] T014–T020, T028–T032, T064–T073, T078–T081 tercapai (lihat verifikasi 4.4–4.7)
+- [x] Buat 4–5 transaksi contoh, hitung manual, cocokkan dengan halaman Stok — 6 transaksi via HTTP (saldo awal RAW 500, Produksi Raw tambang 950,50 08:00–17:30 → 9,50 jam / 100,05 t/jam, Produksi Raw supplier 200, Produksi Tanah 350,25, Terima Raw 600 = BAY 300 + ABU 200 + SPL 100, Pembentukan Base BSA 250 = TNH 100 + BAY 150) → 11 material di halaman Stok cocok dengan hitungan manual dan SUM di database; riwayat mutasi RAW saldo berjalan benar
+- [x] Build · centang spesifikasi + log
+- [ ] Commit (dijalankan Baim) · tinjau bersama
 
 ---
 
