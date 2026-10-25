@@ -318,6 +318,12 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **File:** `Services/PembentukanBaseService.cs`, `ViewModels/PembentukanBaseFormViewModel.cs`, `Controllers/PembentukanBaseController.cs`, `Views/PembentukanBase/Index|Detail|Form|Delete|_Ringkasan.cshtml`, `Services/PembentukanBaseValidator.cs` (konstanta pesan), `Program.cs`, `_Layout`
 **Ukuran:** M
 
+### Tugas 4.8: Nopol truk di Produksi Raw (keputusan Baim 2026-10-25, pertanyaan terbuka no. 7)
+- [x] Kolom `produksi_raw.nopol` VARCHAR(20) NOT NULL lewat migration `TambahNopolProduksiRaw` (data lama terisi kosong, tidak ada data terhapus)
+- [x] Nopol wajib untuk tambang maupun supplier, maks. 20 karakter, dirapikan `Helpers/Nopol.Rapikan` (dipakai ulang di Timbangan)
+**Verifikasi:** 43 unit test lulus (+5 `NopolTests`). HTTP: isian tampil di form; tambang tanpa nopol, supplier nopol spasi, 21 karakter → ditolak tanpa data; " bm  1234 ab " tersimpan "BM 1234 AB", tampil di Index/Delete/form ubah; data lama tanpa nopol tidak bisa disimpan sebelum nopol diisi; ubah supplier → tambang dengan nopol baru; data uji dihapus.
+**File:** `Models/Entities/ProduksiRaw.cs`, `Helpers/Nopol.cs`, `ViewModels/ProduksiRawFormViewModel.cs`, `Controllers/ProduksiRawController.cs`, `Views/ProduksiRaw/Form|Index|Delete.cshtml`, `Migrations/*_TambahNopolProduksiRaw.cs`; test: `NopolTests.cs`
+
 ### Checkpoint 4
 - [x] T014–T020, T028–T032, T064–T073, T078–T081 tercapai (lihat verifikasi 4.4–4.7)
 - [x] Buat 4–5 transaksi contoh, hitung manual, cocokkan dengan halaman Stok — 6 transaksi via HTTP (saldo awal RAW 500, Produksi Raw tambang 950,50 08:00–17:30 → 9,50 jam / 100,05 t/jam, Produksi Raw supplier 200, Produksi Tanah 350,25, Terima Raw 600 = BAY 300 + ABU 200 + SPL 100, Pembentukan Base BSA 250 = TNH 100 + BAY 150) → 11 material di halaman Stok cocok dengan hitungan manual dan SUM di database; riwayat mutasi RAW saldo berjalan benar
@@ -330,12 +336,12 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 5.1: `TiketValidator` + `TimbanganService`
 **Kriteria terima:**
-- [ ] Nomor tiket di-trim + huruf besar, unik ("Nomor tiket sudah digunakan.") – BR-13
-- [ ] Netto dihitung server, tara ≤ gross – BR-12; customer wajib jika `jual` – BR-11
-- [ ] Mutasi keluar sebesar netto untuk ketiga jenis – BR-15
-- [ ] Kunci BR-14 (cek ada `jual_material`) sudah ditulis; diuji penuh setelah Fase 6
-- [ ] `TiketValidator.BolehDipakai` + test WB-04, WB-05 di project test
-**Verifikasi:** `dotnet build`.
+- [x] Nomor tiket di-trim + huruf besar, unik ("Nomor tiket sudah digunakan.") – BR-13; dicek di service (lewat `BolehDipakai`) dan unique index (pelanggaran 23505 → `SimpanAsync` mengembalikan false)
+- [x] Netto dihitung server, tara ≤ gross – BR-12; customer wajib jika `jual` – BR-11
+- [x] Mutasi keluar sebesar netto untuk ketiga jenis – BR-15
+- [x] Kunci BR-14 (cek ada `jual_material`) sudah ditulis: `SudahDiprosesAsync`, ubah material/gross/tara/jenis ditolak, hapus melempar exception; diuji penuh setelah Fase 6
+- [x] `TiketValidator.BolehDipakai` + test WB-04, WB-05 di project test
+**Verifikasi:** `dotnet build` sukses; 56 unit test lulus (+13 `TimbanganTests`: WB-04, WB-05, normalisasi, BR-11 jual/keluar/UTM, BR-12 T023/T024/negatif, netto 2 desimal). Nopol tiket memakai `Helpers/Nopol.Rapikan` (4.8). Validasi master (material/customer/transporter aktif) di service; perilaku HTTP diuji di 5.2.
 **Dependensi:** Checkpoint 4
 **File:** `Services/TiketValidator.cs`, `Services/TimbanganService.cs`
 **Ukuran:** S

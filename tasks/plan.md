@@ -83,10 +83,11 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 4.5 Produksi Tanah (M)
 - [x] 4.6 Terima Raw (M)
 - [x] 4.7 Pembentukan Base (M)
-- [ ] **Checkpoint 4** – saldo cocok dengan hitungan manual
+- [x] 4.8 Nopol truk di Produksi Raw (S) — tambahan 2026-10-25
+- [x] **Checkpoint 4** – saldo cocok dengan hitungan manual
 
 ### Fase 5 – Timbangan
-- [ ] 5.1 `TiketValidator` + `TimbanganService` (S)
+- [x] 5.1 `TiketValidator` + `TimbanganService` (S)
 - [ ] 5.2 Halaman Timbangan dengan tab jenis keluar (M)
 - [ ] **Checkpoint 5**
 
@@ -138,9 +139,9 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 2. ~~Jumlah tabel~~ **Terverifikasi 2026-10-21 dengan Lampiran B draf 21: 18 tabel database**, sama persis dengan
    bagian 5 spesifikasi. Lampiran B memang berisi 19 tabel Word, tetapi tabel pertama adalah daftar isi
    (No / Nama Tabel / Kelompok Data), bukan tabel database. Hasil `\dt` di tugas 1.8: 18 tabel + `__EFMigrationsHistory`.
-3. **BR-28** (realisasi hanya Raw tambang) ditandai "keputusan default". Sudah dikonfirmasi?
+3. ~~**BR-28**~~ **Dikonfirmasi Baim 2026-10-25:** realisasi target = Produksi Raw sumber tambang saja; Raw supplier tampil terpisah sebagai informasi.
 4. ~~Project test lebih awal?~~ **Diputuskan 2026-10-21: boleh.** Project `~/Developer/CSharp/ProyekAkhir.Tests` dibuat di tugas 4.1; WB-04/WB-05 ditambahkan di 5.1; Fase 9 tinggal merapikan dan menyimpan output.
 
 5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
 6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).
-7. **Nopol untuk Raw dari supplier?** (2026-10-21) Perusahaan minta nopol (plat BM) tercatat. Nopol **sudah** ada di tiket Timbangan (Lampiran B `timbangan.nopol`, BR-11 wajib) untuk semua material keluar. **Perlu dikonfirmasi Baim ke perusahaan:** apakah truk yang membawa Raw **masuk** dari supplier juga perlu dicatat nopolnya? Jika ya, ini perubahan skema (`produksi_raw`) dan Lampiran B.
+7. ~~**Nopol untuk Raw dari supplier?**~~ **Diputuskan Baim 2026-10-25: ya, perlu dicatat.** Perubahan skema `produksi_raw` (kolom `nopol`) + migration baru; Lampiran B perlu direvisi Baim. Diputuskan: wajib untuk tambang maupun supplier (tugas 4.8, selesai). (2026-10-21) Perusahaan minta nopol (plat BM) tercatat. Nopol **sudah** ada di tiket Timbangan (Lampiran B `timbangan.nopol`, BR-11 wajib) untuk semua material keluar. **Perlu dikonfirmasi Baim ke perusahaan:** apakah truk yang membawa Raw **masuk** dari supplier juga perlu dicatat nopolnya? Jika ya, ini perubahan skema (`produksi_raw`) dan Lampiran B.
