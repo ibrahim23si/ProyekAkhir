@@ -82,7 +82,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 4.4 Produksi Raw (M)
 - [x] 4.5 Produksi Tanah (M)
 - [x] 4.6 Terima Raw (M)
-- [ ] 4.7 Pembentukan Base (M)
+- [x] 4.7 Pembentukan Base (M)
 - [ ] **Checkpoint 4** – saldo cocok dengan hitungan manual
 
 ### Fase 5 – Timbangan

@@ -1,0 +1,39 @@
+@model ProyekAkhir.Models.Entities.PembentukanBase
+@* Ringkasan satu Pembentukan Base, dipakai halaman Detail dan Hapus *@
+
+<dl class="row">
+    <dt class="col-sm-4">Tanggal</dt>
+    <dd class="col-sm-8">@Format.Tanggal(Model.Tanggal)</dd>
+    <dt class="col-sm-4">Produk akhir</dt>
+    <dd class="col-sm-8">@Model.MaterialBase!.Kode – @Model.MaterialBase.Nama</dd>
+    <dt class="col-sm-4">Jumlah produk akhir</dt>
+    <dd class="col-sm-8">@Format.Angka(Model.TonaseHasil) ton (Sub Stok @Model.MaterialBase.Kode masuk)</dd>
+    <dt class="col-sm-4">Keterangan</dt>
+    <dd class="col-sm-8">@(Model.Keterangan ?? "-")</dd>
+</dl>
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Bahan (stok keluar)</th>
+                <th class="text-end">Tonase (ton)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Detail.OrderBy(d => d.Material!.Kategori).ThenBy(d => d.Material!.Kode))
+            {
+                <tr>
+                    <td>@d.Material!.Kode – @d.Material.Nama</td>
+                    <td class="text-end">@Format.Angka(d.Tonase)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-semibold">
+                <td>Total</td>
+                <td class="text-end">@Format.Angka(Model.Detail.Sum(d => d.Tonase))</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

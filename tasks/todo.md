@@ -311,8 +311,12 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Ukuran:** M
 
 ### Tugas 4.7: Pembentukan Base (BR-08–BR-10)
-**Verifikasi:** T069–T073; saldo bahan turun, Base naik.
-**Dependensi:** 4.6 (pakai ulang JS baris dinamis) · **Ukuran:** M
+- [x] Produk akhir hanya material base; bahan Tanah/olahan, minimal satu Tanah + satu olahan, tanpa ganda, tonase > 0; jumlah bahan = tonase_hasil (pesan persis BR-10). Validasi final di server lewat `PembentukanBaseValidator`
+- [x] Mutasi: keluar setiap bahan, masuk Base (via `MutasiBuilder`); simpan/ubah/hapus dalam satu DB transaction
+**Verifikasi:** 38 unit test lulus (WB-08, WB-09). HTTP: akses hanya admin (SA & kasir → AksesDitolak), menu di dropdown Produksi; pilihan produk hanya BSA/BSB, bahan hanya Tanah + olahan aktif; T070 kosong, T071 jumlah ≠ hasil (pesan persis), T072 tanpa Tanah, tanpa olahan, produk BAY dipaksa, produk tidak ada + bahan Raw dipaksa + ganda + tonase 0, baris sebagian (pesan per nomor baris), hasil 0 → ditolak tanpa data; T069 BSA 100,50 = TNH 40,25 + BAY 60,25 (+ baris kosong diabaikan, keterangan di-trim) → TNH/BAY keluar, BSA masuk, halaman Stok TNH −40,25 / BAY −60,25 (badge negatif) / BSA 100,50; form ubah menampilkan data tersimpan; T073 ubah tidak sama ditolak, data tetap; ubah BSB 120 = TNH 50 + BAY 30 + ABU 40 (material sama tidak bentrok UQ), tanggal & mutasi ditulis ulang, updated_by terisi; hapus via konfirmasi → pembentukan_base/detail/mutasi = 0. Password 3 akun di-reset ke password lokal atas izin Baim (2026-10-25) karena terlupa. **Belum diuji otomatis:** JavaScript baris dinamis di browser.
+**Dependensi:** 4.6 (pakai ulang JS baris dinamis)
+**File:** `Services/PembentukanBaseService.cs`, `ViewModels/PembentukanBaseFormViewModel.cs`, `Controllers/PembentukanBaseController.cs`, `Views/PembentukanBase/Index|Detail|Form|Delete|_Ringkasan.cshtml`, `Services/PembentukanBaseValidator.cs` (konstanta pesan), `Program.cs`, `_Layout`
+**Ukuran:** M
 
 ### Checkpoint 4
 - [ ] T014–T020, T028–T032, T064–T073, T078–T081 tercapai

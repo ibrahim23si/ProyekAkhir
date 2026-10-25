@@ -7,6 +7,7 @@ namespace ProyekAkhir.Services;
 public static class PembentukanBaseValidator
 {
     public const string PesanJumlahTidakSama = "Jumlah produk akhir harus sama dengan jumlah seluruh bahan.";
+    public const string PesanTonaseHasil = "Jumlah produk akhir harus lebih dari 0.";
 
     // Mengembalikan daftar error; kosong berarti valid
     public static List<string> Validasi(KategoriMaterial kategoriProduk, decimal tonaseHasil, IReadOnlyList<BarisDetail> bahan)
@@ -21,7 +22,7 @@ public static class PembentukanBaseValidator
 
         if (tonaseHasil <= 0)
         {
-            error.Add("Jumlah produk akhir harus lebih dari 0.");
+            error.Add(PesanTonaseHasil);
         }
 
         // BR-09

@@ -45,6 +45,7 @@ builder.Services.AddScoped<StokService>();
 builder.Services.AddScoped<ProduksiRawService>();
 builder.Services.AddScoped<ProduksiTanahService>();
 builder.Services.AddScoped<TerimaRawService>();
+builder.Services.AddScoped<PembentukanBaseService>();
 
 var app = builder.Build();
 
