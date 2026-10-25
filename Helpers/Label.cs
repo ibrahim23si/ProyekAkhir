@@ -62,6 +62,13 @@ public static class Label
         _ => "text-bg-secondary",
     };
 
+    public static string JenisKas(JenisKas jenis) => jenis switch
+    {
+        Models.Enums.JenisKas.Debit => "Debit (masuk)",
+        Models.Enums.JenisKas.Kredit => "Kredit (keluar)",
+        _ => "-",
+    };
+
     public static string StatusPiutang(StatusPiutang status) => status switch
     {
         Models.Enums.StatusPiutang.BelumLunas => "Belum lunas",

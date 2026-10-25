@@ -52,6 +52,7 @@ builder.Services.AddScoped<JualMaterialService>();
 builder.Services.AddScoped<ApprovalService>();
 builder.Services.AddScoped<PiutangService>();
 builder.Services.AddScoped<AjuKasService>();
+builder.Services.AddScoped<KasService>();
 
 var app = builder.Build();
 

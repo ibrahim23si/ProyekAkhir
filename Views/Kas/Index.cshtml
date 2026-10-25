@@ -1,0 +1,114 @@
+@using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Services
+@model List<BarisKas>
+@{
+    ViewData["Title"] = "Laporan Kas";
+    var dari = (DateOnly)ViewBag.Dari;
+    var sampai = (DateOnly)ViewBag.Sampai;
+    var saldoAwal = (decimal)ViewBag.SaldoAwal;
+    var debit = Model.Where(b => b.Data.Jenis == JenisKas.Debit).Sum(b => b.Data.Nominal);
+    var kredit = Model.Where(b => b.Data.Jenis == JenisKas.Kredit).Sum(b => b.Data.Nominal);
+    var saldoAkhir = saldoAwal + debit - kredit;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Laporan Kas</h1>
+    <a asp-action="Create" class="btn btn-primary">Tambah Transaksi Manual</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="dari">Dari</label>
+        <input id="dari" name="dari" type="date" class="form-control" value="@dari.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="sampai">Sampai</label>
+        <input id="sampai" name="sampai" type="date" class="form-control" value="@sampai.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <button type="submit" class="btn btn-outline-secondary w-100">Tampilkan</button>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">
+        <div class="small text-muted">Saldo awal</div><div class="fw-semibold">@Format.Rupiah(saldoAwal)</div>
+    </div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">
+        <div class="small text-muted">Debit (masuk)</div><div class="fw-semibold text-success">@Format.Rupiah(debit)</div>
+    </div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">
+        <div class="small text-muted">Kredit (keluar)</div><div class="fw-semibold text-danger">@Format.Rupiah(kredit)</div>
+    </div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2">
+        <div class="small text-muted">Saldo akhir</div><div class="fw-semibold @(saldoAkhir < 0 ? "text-danger" : "")">@Format.Rupiah(saldoAkhir)</div>
+    </div></div></div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Sumber</th>
+                <th class="text-end">Debit</th>
+                <th class="text-end">Kredit</th>
+                <th class="text-end">Saldo</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="fst-italic">
+                <td colspan="5">Saldo sebelum @Format.Tanggal(dari)</td>
+                <td class="text-end text-nowrap">@Format.Rupiah(saldoAwal)</td>
+                <td></td>
+            </tr>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted">Tidak ada transaksi pada periode ini.</td></tr>
+            }
+            @foreach (var b in Model)
+            {
+                var k = b.Data;
+                <tr>
+                    <td>@Format.Tanggal(k.Tanggal)</td>
+                    <td>@k.Keterangan</td>
+                    <td class="text-nowrap">
+                        @if (k.JualMaterial is not null)
+                        {
+                            <a asp-controller="JualMaterial" asp-action="Detail" asp-route-id="@k.JualMaterialId">@k.JualMaterial.NomorTransaksi</a>
+                        }
+                        else if (k.AjuKas is not null)
+                        {
+                            <a asp-controller="AjuKas" asp-action="Detail" asp-route-id="@k.AjuKasId">@k.AjuKas.NomorPengajuan</a>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Manual</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">@(k.Jenis == JenisKas.Debit ? Format.Rupiah(k.Nominal) : "")</td>
+                    <td class="text-end text-nowrap">@(k.Jenis == JenisKas.Kredit ? Format.Rupiah(k.Nominal) : "")</td>
+                    <td class="text-end text-nowrap fw-semibold @(b.Saldo < 0 ? "text-danger" : "")">@Format.Rupiah(b.Saldo)</td>
+                    <td class="text-end text-nowrap">
+                        @if (KasService.Manual(k))
+                        {
+                            <a asp-action="Edit" asp-route-id="@k.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                            <a asp-action="Delete" asp-route-id="@k.Id" class="btn btn-sm btn-outline-danger">Hapus</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-semibold">
+                <td colspan="3">Total periode</td>
+                <td class="text-end text-nowrap">@Format.Rupiah(debit)</td>
+                <td class="text-end text-nowrap">@Format.Rupiah(kredit)</td>
+                <td class="text-end text-nowrap">@Format.Rupiah(saldoAkhir)</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

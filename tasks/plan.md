@@ -101,9 +101,9 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ### Fase 7 – Kas & aju kas
 - [x] 7.1 CRUD Aju Kas (M)
-- [ ] 7.2 Approval aju kas + refund (S)
-- [ ] 7.3 Laporan kas + transaksi manual (M)
-- [ ] **Checkpoint 7**
+- [x] 7.2 Approval aju kas + refund (S)
+- [x] 7.3 Laporan kas + transaksi manual (M)
+- [x] **Checkpoint 7**
 
 ### Fase 8 – Dashboard & laporan
 - [ ] 8.1 Kartu dashboard (M)

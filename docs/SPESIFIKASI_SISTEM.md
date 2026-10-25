@@ -670,8 +670,8 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 7 – Kas dan aju kas
 
-- [ ] Aju kas, approval, refund (BR-23 s.d. BR-25).
-- [ ] Laporan kas dan saldo berjalan (BR-26).
+- [x] Aju kas, approval, refund (BR-23 s.d. BR-25).
+- [x] Laporan kas dan saldo berjalan (BR-26).
 
 **Selesai jika:** perilaku T058–T063 tercapai.
 
@@ -714,3 +714,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-25 | 4 – Inti stok | `StokService` (mutasi, saldo, riwayat), validator murni + `MutasiBuilder`, halaman Stok (saldo Main/Sub, riwayat mutasi, saldo awal), Produksi Raw, Produksi Tanah, Terima Raw dan Pembentukan Base dengan baris dinamis; semua menulis mutasi dalam satu DB transaction | Checkpoint: 6 transaksi contoh (saldo awal, 2 Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base) → saldo halaman Stok cocok dengan hitungan manual (RAW 1.050,50; TNH 250,25; BAY 150; ABU 200; SPL 100; BSA 250). Keputusan Baim: maks. satu saldo awal per material. Password 3 akun lokal di-reset atas izin Baim (2026-10-25). JS baris dinamis belum diuji otomatis |
 | 2026-10-25 | 5 – Timbangan dan material keluar | `TiketValidator` (normalisasi + `BolehDipakai`, BR-11/BR-12, netto) + `TimbanganService` (tiket ganda di service dan unique index, master aktif, kunci BR-14, mutasi keluar netto BR-15), halaman Timbangan dengan tab Semua/Jual/Keluar/UTM, filter tanggal, netto via JS, Detail, hapus via konfirmasi | 56 unit test lulus (WB-04, WB-05). Tambahan 4.8: nopol wajib di Produksi Raw (migration `TambahNopolProduksiRaw`, keputusan Baim). BR-14 baru teruji penuh setelah Jual Material (Fase 6); "tiket jual di daftar tiket tersedia Kasir" dibuktikan di 6.2 |
 | 2026-10-25 | 6 – Jual Material, approval, piutang | Nomor transaksi `JM/AK-yyyyMMdd-NNNN` (kelas murni + service), Tiket Tersedia + proses Jual Material (data fisik read-only, total di server, jatuh tempo hanya tempo), ubah/hapus/ajukan ulang (BR-19), Approval Super Admin (lap_kas debit atau piutang dalam satu transaction, tolak wajib catatan), Piutang (tab status, sorot ≤ 7 hari & lewat, Tandai Lunas tanpa kas) | 83 unit test lulus. Keputusan & pengaman: keputusan approval dan pelunasan memakai update bersyarat (tidak bisa ganda, T057); nomor bentrok diulang otomatis; nomor yang dihapus tidak dipakai ulang; tanggal lunas tidak boleh melewati hari ini (tambahan, bukan dari spesifikasi). BR-14 terbukti dengan jual_material nyata. Data uji: 6 JM, 2 lap_kas, 3 piutang (1 lunas) |
+| 2026-10-25 | 7 – Kas dan aju kas | Aju Kas Kasir (nomor AK, ubah/hapus hanya pending), approval aju kas di halaman Approval (navigasi Penjualan / Aju Kas + jumlah menunggu, lap_kas kredit dalam satu transaction), pengembalian dana tanpa lap_kas, Laporan Kas (`KasController`: filter periode, saldo awal, saldo berjalan, ringkasan debit/kredit, baris otomatis read-only + tautan sumber, CRUD baris manual) | 106 unit test lulus. Aju kas rejected tidak bisa diajukan ulang (BR-23 hanya pending). Tambahan (bukan spesifikasi): tanggal refund tidak melewati hari ini, refund boleh dikoreksi. Data uji kas: 2 debit penjualan + 1 kredit aju kas, saldo Rp 1.987.500 |

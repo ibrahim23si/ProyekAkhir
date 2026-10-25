@@ -412,22 +412,27 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 ### Tugas 7.1: CRUD Aju Kas (BR-23)
 - [x] Kasir: Index (tab status), Create, Edit, Delete (konfirmasi), Detail; nominal > 0; nomor `AK-yyyyMMdd-NNNN` (tanggal pembuatan, bukan tanggal isian) dengan ulang otomatis saat bentrok
 - [x] Ubah/hapus hanya pending (`AjuKasValidator.BolehDiubah`); rejected **tidak** bisa diajukan ulang (berbeda dari Jual Material, mengikuti BR-23) — kasir membuat pengajuan baru
-**Verifikasi:** 90 unit test lulus (+7 `AjuKasTests`). HTTP: hanya kasir (admin & SA → AksesDitolak), menu Kas → Aju Kas, tanggal default hari ini; T059 kosong (3 pesan), keterangan hanya spasi, T060 nominal 0 / negatif → ditolak tanpa data; T058 dua pengajuan → AK-20261025-0001 (Rp 2.500.000,50, keterangan di-trim) & -0002, status pending walau `Status` dipaksa, created_by kasir; tab Menunggu 2 / Disetujui 0 / Ditolak 0; ubah pending (nominal 0 ditolak, lalu valid; nomor dipaksa diabaikan, updated_at terisi); hapus via konfirmasi; lap_kas tidak berubah; id tidak ada → 404. **Penguncian T061–T063 untuk approved/rejected diuji di 7.2.**
+**Verifikasi:** 90 unit test lulus (+7 `AjuKasTests`). HTTP: hanya kasir (admin & SA → AksesDitolak), menu Kas → Aju Kas, tanggal default hari ini; T059 kosong (3 pesan), keterangan hanya spasi, T060 nominal 0 / negatif → ditolak tanpa data; T058 dua pengajuan → AK-20261025-0001 (Rp 2.500.000,50, keterangan di-trim) & -0002, status pending walau `Status` dipaksa, created_by kasir; tab Menunggu 2 / Disetujui 0 / Ditolak 0; ubah pending (nominal 0 ditolak, lalu valid; nomor dipaksa diabaikan, updated_at terisi); hapus via konfirmasi; lap_kas tidak berubah; id tidak ada → 404. **Terbukti di 7.2:** T061–T063 untuk approved & rejected (tombol tidak tampil, GET/POST Edit & Delete dialihkan ke Detail dengan pesan, data tetap).
 **Dependensi:** Checkpoint 6 · **Ukuran:** M
 
 ### Tugas 7.2: Approval aju kas + refund (BR-24, BR-25)
 **Kriteria terima:**
-- [ ] Setujui → `lap_kas` kredit; tolak wajib catatan
-- [ ] Refund hanya untuk `approved`, 0 < nominal_refund ≤ nominal, tanpa `lap_kas` baru
+- [x] Setujui → `lap_kas` kredit; tolak wajib catatan
+- [x] Refund hanya untuk `approved`, 0 < nominal_refund ≤ nominal, tanpa `lap_kas` baru
+- [x] Approval aju kas di halaman Approval (navigasi Penjualan / Aju Kas dengan jumlah menunggu), update bersyarat `status = pending` seperti Jual Material
+- [x] Tambahan (bukan spesifikasi): tanggal refund wajib dan tidak melewati hari ini; refund boleh dicatat ulang untuk koreksi
+**Verifikasi:** 100 unit test lulus (+10 BR-25). HTTP: Approval Aju Kas hanya SA (kasir → AksesDitolak), navigasi "Aju Kas 2" menunggu, detail menampilkan dampak kredit; tolak tanpa catatan / spasi → "Catatan penolakan wajib diisi.", tolak dengan catatan → rejected (catatan di-trim, approved_by SA), lap_kas tidak berubah; setujui AK-0001 → approved, lap_kas kredit Rp 2.750.000 tanggal hari ini, keterangan "Aju kas AK-20261025-0001: Beli solar 200 liter", aju_kas_id terisi, jual_material_id NULL, created_by SA; putuskan ulang approved/rejected → "Transaksi ini sudah diputuskan sebelumnya.", tidak ada kredit ganda; T061–T063 approved & rejected terkunci; refund untuk pending/rejected ditolak; refund kosong, 0, > nominal (2.750.000,01), tanggal besok, bukan angka → ditolak; 250.000 → tersimpan; koreksi 300.000 per 24/10 dan refund = nominal penuh diterima; lap_kas tetap 3 baris (refund tanpa kas); detail menampilkan kas keluar & pengembalian; id tidak ada → 404.
 **Dependensi:** 7.1 · **Ukuran:** S
 
 ### Tugas 7.3: Laporan kas + transaksi manual (BR-26)
 **Kriteria terima:**
-- [ ] Saldo berjalan per tanggal; baris otomatis read-only; baris manual bisa CRUD
+- [x] Saldo berjalan per tanggal; baris otomatis read-only; baris manual bisa CRUD
+**Verifikasi:** 106 unit test lulus (+6 `KasTests`). HTTP: Laporan Kas hanya kasir (admin & SA → AksesDitolak), menu Kas → Laporan Kas / Aju Kas; Oktober awal: saldo awal 0, 3 baris otomatis dengan tautan JM/AK, saldo berjalan 3.337.500 → 4.737.500 → 1.987.500, tanpa tombol ubah/hapus; validasi manual (kosong 4 pesan, nominal 0, keterangan spasi) ditolak; tambah debit 5.000.000 per 1/10 (FK dipaksa lewat POST diabaikan, keterangan di-trim, created_by kasir) dan kredit 150.000 per 30/9 → kembali ke laporan bulan transaksi; Oktober: saldo awal −150.000 (dari September), saldo akhir 6.837.500 = −150.000 + 9.737.500 − 2.750.000; periode satu hari 25/10: saldo awal 4.850.000; ubah manual (nominal 0 ditolak, lalu 175.000); baris otomatis: GET/POST Edit & Delete dialihkan dengan "Transaksi kas dari Jual Material atau Aju Kas hanya dapat dilihat.", data tetap; hapus manual via konfirmasi (data uji dihapus) → saldo kembali 1.987.500; id tidak ada → 404.
 **Dependensi:** 7.2 · **Ukuran:** M
 
 ### Checkpoint 7
-- [ ] T058–T063 · build · commit · centang spesifikasi + log
+- [x] T058–T063 · build · centang spesifikasi + log (lihat 7.1–7.3)
+- [ ] Commit (dijalankan Baim)
 
 ---
 

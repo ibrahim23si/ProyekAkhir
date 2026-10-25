@@ -1,0 +1,31 @@
+@model ProyekAkhir.Models.Entities.LapKas
+@{
+    ViewData["Title"] = "Hapus Transaksi Kas";
+}
+
+<h1 class="h4 mb-3">Hapus Transaksi Kas</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning">Yakin ingin menghapus transaksi manual berikut? Saldo kas akan dihitung ulang.</div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Tanggal</dt>
+            <dd class="col-sm-8">@Format.Tanggal(Model.Tanggal)</dd>
+            <dt class="col-sm-4">Jenis</dt>
+            <dd class="col-sm-8">@Label.JenisKas(Model.Jenis)</dd>
+            <dt class="col-sm-4">Nominal</dt>
+            <dd class="col-sm-8 fw-semibold">@Format.Rupiah(Model.Nominal)</dd>
+            <dt class="col-sm-4">Keterangan</dt>
+            <dd class="col-sm-8">@Model.Keterangan</dd>
+            <dt class="col-sm-4">Dicatat</dt>
+            <dd class="col-sm-8">@(Model.Pembuat?.Name ?? "-"), @Format.Waktu(Model.CreatedAt)</dd>
+        </dl>
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
