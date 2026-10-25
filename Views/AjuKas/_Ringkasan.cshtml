@@ -1,0 +1,36 @@
+@using ProyekAkhir.Models.Enums
+@model ProyekAkhir.Models.Entities.AjuKas
+@* Ringkasan satu Aju Kas, dipakai halaman Detail, Hapus, dan Approval *@
+
+<dl class="row mb-0">
+    <dt class="col-sm-5">Status</dt>
+    <dd class="col-sm-7"><span class="badge @Label.StatusBadge(Model.Status)">@Label.Status(Model.Status)</span></dd>
+    <dt class="col-sm-5">Tanggal</dt>
+    <dd class="col-sm-7">@Format.Tanggal(Model.Tanggal)</dd>
+    <dt class="col-sm-5">Keperluan</dt>
+    <dd class="col-sm-7">@Model.Keterangan</dd>
+    <dt class="col-sm-5">Nominal</dt>
+    <dd class="col-sm-7 fw-semibold">@Format.Rupiah(Model.Nominal)</dd>
+    <dt class="col-sm-5">Diajukan</dt>
+    <dd class="col-sm-7">@(Model.Pembuat?.Name ?? "-"), @Format.Waktu(Model.CreatedAt)</dd>
+    @if (Model.ApprovedAt is not null)
+    {
+        <dt class="col-sm-5">@(Model.Status == StatusApproval.Rejected ? "Ditolak" : "Disetujui")</dt>
+        <dd class="col-sm-7">@(Model.Penyetuju?.Name ?? "-"), @Format.Waktu(Model.ApprovedAt)</dd>
+    }
+    @if (Model.Status == StatusApproval.Rejected)
+    {
+        <dt class="col-sm-5">Catatan penolakan</dt>
+        <dd class="col-sm-7 text-danger">@Model.CatatanReject</dd>
+    }
+    @if (Model.LapKas is not null)
+    {
+        <dt class="col-sm-5">Kas keluar</dt>
+        <dd class="col-sm-7">@Format.Rupiah(Model.LapKas.Nominal), @Format.Tanggal(Model.LapKas.Tanggal)</dd>
+    }
+    @if (Model.NominalRefund is not null)
+    {
+        <dt class="col-sm-5">Pengembalian dana</dt>
+        <dd class="col-sm-7">@Format.Rupiah(Model.NominalRefund), @Format.Tanggal(Model.TanggalRefund)</dd>
+    }
+</dl>

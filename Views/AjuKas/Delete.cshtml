@@ -1,0 +1,20 @@
+@model ProyekAkhir.Models.Entities.AjuKas
+@{
+    ViewData["Title"] = "Hapus Aju Kas";
+}
+
+<h1 class="h4 mb-3">Hapus Aju Kas @Model.NomorPengajuan</h1>
+
+<div class="row">
+    <div class="col-md-10 col-lg-7">
+        <div class="alert alert-warning">Yakin ingin menghapus pengajuan ini? Pengajuan belum diputuskan, jadi kas tidak berubah.</div>
+
+        <partial name="_Ringkasan" model="Model" />
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-3">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

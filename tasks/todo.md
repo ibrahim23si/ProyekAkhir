@@ -410,7 +410,10 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 ## Fase 7 – Kas & aju kas
 
 ### Tugas 7.1: CRUD Aju Kas (BR-23)
-**Verifikasi:** T058–T063 (bagian pengajuan). **Dependensi:** Checkpoint 6 · **Ukuran:** M
+- [x] Kasir: Index (tab status), Create, Edit, Delete (konfirmasi), Detail; nominal > 0; nomor `AK-yyyyMMdd-NNNN` (tanggal pembuatan, bukan tanggal isian) dengan ulang otomatis saat bentrok
+- [x] Ubah/hapus hanya pending (`AjuKasValidator.BolehDiubah`); rejected **tidak** bisa diajukan ulang (berbeda dari Jual Material, mengikuti BR-23) — kasir membuat pengajuan baru
+**Verifikasi:** 90 unit test lulus (+7 `AjuKasTests`). HTTP: hanya kasir (admin & SA → AksesDitolak), menu Kas → Aju Kas, tanggal default hari ini; T059 kosong (3 pesan), keterangan hanya spasi, T060 nominal 0 / negatif → ditolak tanpa data; T058 dua pengajuan → AK-20261025-0001 (Rp 2.500.000,50, keterangan di-trim) & -0002, status pending walau `Status` dipaksa, created_by kasir; tab Menunggu 2 / Disetujui 0 / Ditolak 0; ubah pending (nominal 0 ditolak, lalu valid; nomor dipaksa diabaikan, updated_at terisi); hapus via konfirmasi; lap_kas tidak berubah; id tidak ada → 404. **Penguncian T061–T063 untuk approved/rejected diuji di 7.2.**
+**Dependensi:** Checkpoint 6 · **Ukuran:** M
 
 ### Tugas 7.2: Approval aju kas + refund (BR-24, BR-25)
 **Kriteria terima:**

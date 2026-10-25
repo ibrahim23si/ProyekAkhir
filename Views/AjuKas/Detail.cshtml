@@ -1,0 +1,23 @@
+@using ProyekAkhir.Services
+@model ProyekAkhir.Models.Entities.AjuKas
+@{
+    ViewData["Title"] = "Aju Kas " + Model.NomorPengajuan;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Aju Kas @Model.NomorPengajuan</h1>
+    <div class="d-flex gap-2">
+        @if (AjuKasValidator.BolehDiubah(Model.Status))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Ubah</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hapus</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Kembali</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 col-lg-7">
+        <partial name="_Ringkasan" model="Model" />
+    </div>
+</div>

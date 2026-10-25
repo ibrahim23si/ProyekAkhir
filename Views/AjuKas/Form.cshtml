@@ -1,0 +1,49 @@
+@model AjuKasFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Aju Kas " + Model.NomorPengajuan : "Ajukan Kas";
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Tanggal" class="form-label"></label>
+                <input asp-for="Tanggal" class="form-control" type="date" />
+                <span asp-validation-for="Tanggal" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Keterangan" class="form-label"></label>
+                <textarea asp-for="Keterangan" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Keterangan" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Nominal" class="form-label"></label>
+                <input asp-for="Nominal" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Nominal" class="text-danger"></span>
+            </div>
+
+            <p class="small text-muted">Pengajuan menunggu approval Super Admin. Setelah diputuskan, data tidak dapat diubah atau dihapus.</p>
+
+            <button type="submit" class="btn btn-primary">@(Model.IsUbah ? "Simpan" : "Ajukan")</button>
+            @if (Model.IsUbah)
+            {
+                <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Batal</a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Batal</a>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

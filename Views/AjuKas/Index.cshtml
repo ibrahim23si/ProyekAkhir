@@ -1,0 +1,76 @@
+@using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Services
+@model List<ProyekAkhir.Models.Entities.AjuKas>
+@{
+    ViewData["Title"] = "Aju Kas";
+    var status = (StatusApproval?)ViewBag.Status;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Aju Kas</h1>
+    <a asp-action="Create" class="btn btn-primary">Ajukan Kas</a>
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(status is null ? "active" : "")" asp-action="Index">Semua</a>
+    </li>
+    @foreach (var s in Enum.GetValues<StatusApproval>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(status == s ? "active" : "")" asp-action="Index" asp-route-status="@s">@Label.Status(s)</a>
+        </li>
+    }
+</ul>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>No. Pengajuan</th>
+                <th>Tanggal</th>
+                <th>Keperluan</th>
+                <th class="text-end">Nominal</th>
+                <th class="text-end">Refund</th>
+                <th>Status</th>
+                <th class="text-end">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted">Belum ada pengajuan.</td></tr>
+            }
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@a.NomorPengajuan</td>
+                    <td>@Format.Tanggal(a.Tanggal)</td>
+                    <td>@a.Keterangan</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(a.Nominal)</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(a.NominalRefund)</td>
+                    <td><span class="badge @Label.StatusBadge(a.Status)">@Label.Status(a.Status)</span></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Detail" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Detail</a>
+                        @if (AjuKasValidator.BolehDiubah(a.Status))
+                        {
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Ubah</a>
+                            <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Hapus</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        @if (Model.Count > 0)
+        {
+            <tfoot>
+                <tr class="fw-semibold">
+                    <td colspan="3">Total</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(Model.Sum(a => a.Nominal))</td>
+                    <td class="text-end text-nowrap">@Format.Rupiah(Model.Sum(a => a.NominalRefund ?? 0))</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>

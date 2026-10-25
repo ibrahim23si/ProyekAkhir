@@ -80,13 +80,19 @@
 
                             @if (role == Roles.Kasir)
                             {
-                                @* Fase 7: Aju Kas, Kas. *@
                                 <li class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Penjualan</a>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" asp-controller="JualMaterial" asp-action="TiketTersedia">Tiket Tersedia</a></li>
                                         <li><a class="dropdown-item" asp-controller="JualMaterial" asp-action="Index">Jual Material</a></li>
                                         <li><a class="dropdown-item" asp-controller="Piutang" asp-action="Index">Piutang</a></li>
+                                    </ul>
+                                </li>
+                                @* Tugas 7.3: Laporan Kas. *@
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kas</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="AjuKas" asp-action="Index">Aju Kas</a></li>
                                     </ul>
                                 </li>
                             }
