@@ -1,0 +1,120 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ProyekAkhir.Data;
+using ProyekAkhir.Helpers;
+using ProyekAkhir.Models.Entities;
+using ProyekAkhir.Models.Enums;
+using ProyekAkhir.Services;
+
+namespace ProyekAkhir.Controllers;
+
+// Approval Jual Material (F-14), khusus Super Admin. Aju kas ditambahkan di Fase 7.
+[Authorize(Roles = Roles.SuperAdmin)]
+public class ApprovalController : Controller
+{
+    private const string PesanCatatanWajib = "Catatan penolakan wajib diisi.";
+
+    private readonly ApplicationDbContext _db;
+    private readonly ApprovalService _service;
+
+    public ApprovalController(ApplicationDbContext db, ApprovalService service)
+    {
+        _db = db;
+        _service = service;
+    }
+
+    // Tab status; default menunggu approval, yang terlama di atas
+    public async Task<IActionResult> Index(StatusApproval? status = StatusApproval.Pending)
+    {
+        var query = _db.JualMaterial
+            .Include(j => j.Timbangan).ThenInclude(t => t!.Customer)
+            .Include(j => j.Timbangan).ThenInclude(t => t!.Material)
+            .Include(j => j.Pembuat)
+            .Where(j => status == null || j.Status == status);
+
+        var daftar = status == StatusApproval.Pending
+            ? await query.OrderBy(j => j.CreatedAt).ToListAsync()
+            : await query.OrderByDescending(j => j.ApprovedAt ?? j.CreatedAt).ToListAsync();
+
+        ViewBag.Status = status;
+        return View(daftar);
+    }
+
+    public async Task<IActionResult> Detail(long id)
+    {
+        var data = await AmbilAsync(id);
+        return data is null ? NotFound() : View(data);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Setujui(long id)
+    {
+        var hasil = await _service.SetujuiJualAsync(id, IdLogin());
+        if (hasil == HasilApproval.TidakDitemukan)
+        {
+            return NotFound();
+        }
+
+        if (hasil == HasilApproval.BukanPending)
+        {
+            TempData["Error"] = ApprovalService.PesanBukanPending;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var nomor = await _db.JualMaterial.Where(j => j.Id == id).Select(j => new { j.NomorTransaksi, j.MetodeBayar }).SingleAsync();
+        TempData["Sukses"] = nomor.MetodeBayar == MetodeBayar.Tempo
+            ? $"{nomor.NomorTransaksi} disetujui. Piutang dibuat."
+            : $"{nomor.NomorTransaksi} disetujui. Kas masuk dicatat.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // BR-21: catatan wajib (T055, T056)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Tolak(long id, string? catatanReject)
+    {
+        if (string.IsNullOrWhiteSpace(catatanReject))
+        {
+            var data = await AmbilAsync(id);
+            if (data is null)
+            {
+                return NotFound();
+            }
+
+            ModelState.AddModelError("catatanReject", PesanCatatanWajib);
+            return View("Detail", data);
+        }
+
+        var hasil = await _service.TolakJualAsync(id, catatanReject, IdLogin());
+        if (hasil == HasilApproval.TidakDitemukan)
+        {
+            return NotFound();
+        }
+
+        if (hasil == HasilApproval.BukanPending)
+        {
+            TempData["Error"] = ApprovalService.PesanBukanPending;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["Sukses"] = "Transaksi ditolak. Kasir dapat mengubah dan mengajukan ulang.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Halaman ini wajib login sebagai Super Admin, jadi klaim NameIdentifier selalu ada
+    private long IdLogin() => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    private Task<JualMaterial?> AmbilAsync(long id) =>
+        _db.JualMaterial
+            .Include(j => j.Timbangan).ThenInclude(t => t!.Customer)
+            .Include(j => j.Timbangan).ThenInclude(t => t!.Material)
+            .Include(j => j.Timbangan).ThenInclude(t => t!.Transporter)
+            .Include(j => j.Pembuat)
+            .Include(j => j.Penyetuju)
+            .Include(j => j.LapKas)
+            .Include(j => j.Piutang)
+            .FirstOrDefaultAsync(j => j.Id == id);
+}

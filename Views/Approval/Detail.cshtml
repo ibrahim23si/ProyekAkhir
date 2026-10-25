@@ -1,0 +1,94 @@
+@using ProyekAkhir.Models.Enums
+@model ProyekAkhir.Models.Entities.JualMaterial
+@{
+    ViewData["Title"] = "Approval " + Model.NomorTransaksi;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Jual Material @Model.NomorTransaksi</h1>
+    <a asp-action="Index" asp-route-status="@Model.Status" class="btn btn-outline-secondary">Kembali</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header">Transaksi</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Status</dt>
+                    <dd class="col-sm-7"><span class="badge @Label.StatusBadge(Model.Status)">@Label.Status(Model.Status)</span></dd>
+                    <dt class="col-sm-5">Diajukan</dt>
+                    <dd class="col-sm-7">@(Model.Pembuat?.Name ?? "-"), @Format.Waktu(Model.CreatedAt)</dd>
+                    <dt class="col-sm-5">Harga satuan</dt>
+                    <dd class="col-sm-7">@Format.Rupiah(Model.HargaSatuan) / ton</dd>
+                    <dt class="col-sm-5">Total harga</dt>
+                    <dd class="col-sm-7 fw-semibold">@Format.Rupiah(Model.TotalHarga)</dd>
+                    <dt class="col-sm-5">Metode bayar</dt>
+                    <dd class="col-sm-7">@Label.MetodeBayar(Model.MetodeBayar)</dd>
+                    @if (Model.TanggalJatuhTempo is not null)
+                    {
+                        <dt class="col-sm-5">Jatuh tempo</dt>
+                        <dd class="col-sm-7">@Format.Tanggal(Model.TanggalJatuhTempo)</dd>
+                    }
+                    @if (Model.ApprovedAt is not null)
+                    {
+                        <dt class="col-sm-5">@(Model.Status == StatusApproval.Rejected ? "Ditolak" : "Disetujui")</dt>
+                        <dd class="col-sm-7">@(Model.Penyetuju?.Name ?? "-"), @Format.Waktu(Model.ApprovedAt)</dd>
+                    }
+                    @if (Model.Status == StatusApproval.Rejected)
+                    {
+                        <dt class="col-sm-5">Catatan penolakan</dt>
+                        <dd class="col-sm-7 text-danger">@Model.CatatanReject</dd>
+                    }
+                    @if (Model.LapKas is not null)
+                    {
+                        <dt class="col-sm-5">Kas masuk</dt>
+                        <dd class="col-sm-7">@Format.Rupiah(Model.LapKas.Nominal), @Format.Tanggal(Model.LapKas.Tanggal)</dd>
+                    }
+                    @if (Model.Piutang is not null)
+                    {
+                        <dt class="col-sm-5">Piutang</dt>
+                        <dd class="col-sm-7">@Format.Rupiah(Model.Piutang.Nominal), jatuh tempo @Format.Tanggal(Model.Piutang.TanggalJatuhTempo)</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.Status == StatusApproval.Pending)
+        {
+            <div class="card">
+                <div class="card-header">Keputusan</div>
+                <div class="card-body">
+                    <form asp-action="Setujui" asp-route-id="@Model.Id" method="post" class="mb-4">
+                        <p class="small text-muted mb-2">
+                            @(Model.MetodeBayar == MetodeBayar.Tempo
+                                ? "Menyetujui akan membuat piutang sebesar total harga."
+                                : "Menyetujui akan mencatat kas masuk (debit) sebesar total harga.")
+                        </p>
+                        <button type="submit" class="btn btn-success">Setujui</button>
+                    </form>
+
+                    @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+                    <form asp-action="Tolak" asp-route-id="@Model.Id" method="post" novalidate>
+                        <label for="catatanReject" class="form-label">Catatan penolakan</label>
+                        <textarea id="catatanReject" name="catatanReject" class="form-control" rows="2"></textarea>
+                        <div class="form-text">Wajib diisi jika menolak. Stok dan tiket Timbangan tidak berubah.</div>
+                        @if (ViewData.ModelState["catatanReject"]?.Errors.Count > 0)
+                        {
+                            <div class="text-danger">@ViewData.ModelState["catatanReject"]!.Errors[0].ErrorMessage</div>
+                        }
+                        <button type="submit" class="btn btn-outline-danger mt-2">Tolak</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Data tiket Timbangan</div>
+            <div class="card-body">
+                <partial name="~/Views/JualMaterial/_Tiket.cshtml" model="Model.Timbangan" />
+            </div>
+        </div>
+    </div>
+</div>

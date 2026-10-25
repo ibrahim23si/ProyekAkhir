@@ -49,6 +49,7 @@ builder.Services.AddScoped<PembentukanBaseService>();
 builder.Services.AddScoped<TimbanganService>();
 builder.Services.AddScoped<NomorTransaksiService>();
 builder.Services.AddScoped<JualMaterialService>();
+builder.Services.AddScoped<ApprovalService>();
 
 var app = builder.Build();
 

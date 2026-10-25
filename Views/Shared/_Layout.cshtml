@@ -50,7 +50,10 @@
 
                             @if (role == Roles.SuperAdmin)
                             {
-                                @* Fase 6–7: Approval. *@
+                                @* Fase 7: approval aju kas ditambahkan ke halaman Approval. *@
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Approval" asp-action="Index">Approval</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="Target" asp-action="Index">Target</a>
                                 </li>
