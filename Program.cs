@@ -47,6 +47,7 @@ builder.Services.AddScoped<ProduksiTanahService>();
 builder.Services.AddScoped<TerimaRawService>();
 builder.Services.AddScoped<PembentukanBaseService>();
 builder.Services.AddScoped<TimbanganService>();
+builder.Services.AddScoped<NomorTransaksiService>();
 
 var app = builder.Build();
 

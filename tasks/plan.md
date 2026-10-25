@@ -92,7 +92,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] **Checkpoint 5**
 
 ### Fase 6 – Jual Material, approval, piutang
-- [ ] 6.1 Generator nomor transaksi (S)
+- [x] 6.1 Generator nomor transaksi (S)
 - [ ] 6.2 Tiket tersedia + buat Jual Material (M)
 - [ ] 6.3 Ubah / hapus / ajukan ulang (S)
 - [ ] 6.4 Approval penjualan (M)

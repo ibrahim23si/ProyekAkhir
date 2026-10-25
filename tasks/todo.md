@@ -365,7 +365,8 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 6.1: Generator nomor transaksi
 **Kriteria terima:**
-- [ ] `JM-yyyyMMdd-NNNN` dan `AK-yyyyMMdd-NNNN`, urut per hari (tanggal Asia/Jakarta)
+- [x] `JM-yyyyMMdd-NNNN` dan `AK-yyyyMMdd-NNNN`, urut per hari (tanggal Asia/Jakarta)
+**Verifikasi:** `dotnet build` sukses; 61 unit test lulus (+5 `NomorTransaksiTests`: mulai 0001, lanjut dari nomor terbesar walau tidak urut, hari/prefix lain diabaikan, lewat 9999, akhiran bukan angka). Kelas murni `NomorTransaksi` + `NomorTransaksiService` (baca nomor hari ini dari DB). Nomor dibuat sekali saat transaksi baru, tidak berubah saat diubah. Bentrok dua pengguna bersamaan ditolak unique index → service pemanggil (6.2, 7.1) mengulang ambil nomor. Query DB diuji lewat HTTP di 6.2.
 **Dependensi:** Checkpoint 5 · **File:** `Services/NomorTransaksiService.cs` · **Ukuran:** S
 
 ### Tugas 6.2: Tiket tersedia + buat Jual Material (BR-16–BR-18)
