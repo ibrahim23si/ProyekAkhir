@@ -20,6 +20,12 @@ public class ProduksiRawFormViewModel
     [Display(Name = "Supplier")]
     public long? SupplierId { get; set; }
 
+    // Wajib untuk tambang maupun supplier; dirapikan dengan Nopol.Rapikan sebelum disimpan
+    [Required(ErrorMessage = "Nopol wajib diisi.")]
+    [StringLength(20, ErrorMessage = "Nopol maksimal 20 karakter.")]
+    [Display(Name = "Nopol truk")]
+    public string? Nopol { get; set; }
+
     // 0 diterima (T017); negatif ditolak di validator agar pesannya jelas (T018)
     [Required(ErrorMessage = "Tonase wajib diisi.")]
     [Range(typeof(decimal), "-9999999999.99", "9999999999.99",

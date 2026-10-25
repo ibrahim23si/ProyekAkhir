@@ -138,7 +138,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
 ### Produksi Raw (F-03)
 
 - **BR-01:**
-  - Tanggal, sumber, dan tonase wajib diisi.
+  - Tanggal, sumber, nopol truk, dan tonase wajib diisi. Nopol wajib untuk sumber tambang maupun supplier, maksimal 20 karakter, dirapikan (trim, spasi tunggal, huruf besar). *(Keputusan Baim 2026-10-25.)*
   - Tonase tidak boleh negatif. Nilai 0 diterima (T017, T018).
 - **BR-02:** jika sumber = `supplier`, maka `supplier_id` wajib diisi, jam boleh kosong, dan produktivitas tidak dihitung (null).
 - **BR-03:** jika sumber = `tambang`:
@@ -239,7 +239,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
 ### Target dan dashboard (F-16)
 
 - **BR-27:** target produksi berisi tonase dan rentang tanggal. Rentang target tidak boleh tumpang tindih dengan target lain.
-- **BR-28:** realisasi produksi = jumlah tonase Produksi Raw **sumber tambang** dalam rentang target. Raw dari supplier ditampilkan terpisah sebagai informasi. *(Keputusan default, konfirmasi ke Baim bila ragu.)*
+- **BR-28:** realisasi produksi = jumlah tonase Produksi Raw **sumber tambang** dalam rentang target. Raw dari supplier ditampilkan terpisah sebagai informasi. *(Dikonfirmasi Baim 2026-10-25.)*
 - **BR-29:** produktivitas periode = Σ tonase Raw tambang ÷ Σ total_jam Raw tambang pada periode filter.
 
 ### Stok (inti sistem)
@@ -336,6 +336,7 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 | `tanggal` | DATE |
 | `sumber` | VARCHAR(20), nilai `tambang` \| `supplier` |
 | `supplier_id` | FK? |
+| `nopol` | VARCHAR(20) *(ditambah 2026-10-25, migration `TambahNopolProduksiRaw`)* |
 | `tonase` | NUMERIC(12,2) |
 | `jam_mulai` | TIME? |
 | `jam_selesai` | TIME? |

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using ProyekAkhir.Models.Enums;
@@ -18,6 +19,10 @@ public class ProduksiRaw
     public long? SupplierId { get; set; }
 
     public Supplier? Supplier { get; set; }
+
+    // Nopol truk pengangkut, wajib untuk tambang maupun supplier (keputusan Baim 2026-10-25)
+    [MaxLength(20)]
+    public string Nopol { get; set; } = string.Empty;
 
     [Precision(12, 2)]
     public decimal Tonase { get; set; }

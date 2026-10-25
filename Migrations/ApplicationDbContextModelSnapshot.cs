@@ -546,6 +546,12 @@ namespace ProyekAkhir.Migrations
                         .HasColumnType("text")
                         .HasColumnName("keterangan");
 
+                    b.Property<string>("Nopol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("nopol");
+
                     b.Property<decimal?>("ProduktivitasPerJam")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)")

@@ -85,6 +85,7 @@ public class ProduksiRawController : Controller
             Tanggal = data.Tanggal,
             Sumber = data.Sumber,
             SupplierId = data.SupplierId,
+            Nopol = data.Nopol,
             Tonase = data.Tonase,
             JamMulai = data.JamMulai,
             JamSelesai = data.JamSelesai,
@@ -161,6 +162,7 @@ public class ProduksiRawController : Controller
         data.Tanggal = model.Tanggal!.Value;
         data.Sumber = model.Sumber!.Value;
         data.SupplierId = model.SupplierId;
+        data.Nopol = Nopol.Rapikan(model.Nopol);
         data.Tonase = model.Tonase!.Value;
         data.JamMulai = model.JamMulai;
         data.JamSelesai = model.JamSelesai;
