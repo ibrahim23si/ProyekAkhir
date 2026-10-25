@@ -1,0 +1,29 @@
+@model ProyekAkhir.Models.Entities.Timbangan
+@* Ringkasan satu tiket Timbangan, dipakai halaman Detail dan Hapus *@
+
+<dl class="row">
+    <dt class="col-sm-4">Nomor tiket</dt>
+    <dd class="col-sm-8">@Model.NomorTiket</dd>
+    <dt class="col-sm-4">Jenis keluar</dt>
+    <dd class="col-sm-8">@Label.JenisKeluar(Model.JenisKeluar)</dd>
+    <dt class="col-sm-4">Tanggal</dt>
+    <dd class="col-sm-8">@Format.Tanggal(Model.Tanggal)</dd>
+    <dt class="col-sm-4">Nopol</dt>
+    <dd class="col-sm-8">@Model.Nopol</dd>
+    <dt class="col-sm-4">Transporter</dt>
+    <dd class="col-sm-8">@(Model.Transporter?.Nama ?? "-")</dd>
+    <dt class="col-sm-4">Customer</dt>
+    <dd class="col-sm-8">@(Model.Customer?.Nama ?? "-")</dd>
+    <dt class="col-sm-4">Material</dt>
+    <dd class="col-sm-8">@Model.Material!.Kode – @Model.Material.Nama</dd>
+    <dt class="col-sm-4">Gross</dt>
+    <dd class="col-sm-8">@Format.Angka(Model.Gross) ton</dd>
+    <dt class="col-sm-4">Tara</dt>
+    <dd class="col-sm-8">@Format.Angka(Model.Tara) ton</dd>
+    <dt class="col-sm-4">Netto</dt>
+    <dd class="col-sm-8 fw-semibold">@Format.Angka(Model.Netto) ton (stok @Model.Material.Kode keluar)</dd>
+    <dt class="col-sm-4">Keterangan</dt>
+    <dd class="col-sm-8">@(Model.Keterangan ?? "-")</dd>
+    <dt class="col-sm-4">Status Kasir</dt>
+    <dd class="col-sm-8">@(Model.JualMaterial is null ? "Belum diproses" : "Sudah diproses Kasir")</dd>
+</dl>

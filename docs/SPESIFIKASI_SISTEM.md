@@ -656,7 +656,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 5 – Timbangan dan material keluar
 
-- [ ] Modul Timbangan (BR-11 s.d. BR-15) dengan tab jenis keluar.
+- [x] Modul Timbangan (BR-11 s.d. BR-15) dengan tab jenis keluar.
 
 **Selesai jika:** perilaku T021–T027 dan T074–T077, T082 tercapai. Tiket berstatus jual muncul di daftar tiket tersedia Kasir.
 
@@ -712,3 +712,4 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-21 | 2 – Autentikasi dan pengguna | Cookie auth + filter login global, Login/Logout/AksesDitolak, `_Layout` per role + Dashboard sementara, Kelola Pengguna (tambah, ubah, nonaktif/aktifkan) | Sesi divalidasi tiap request: akun nonaktif atau role berubah langsung keluar. Super Admin tidak bisa menonaktifkan/mengubah role dirinya. Akun uji admin.uji dan kasir.uji dibuat atas izin Baim |
 | 2026-10-21 | 3 – Data master dan target | CRUD Material, Customer, Supplier, Transporter (nonaktif/aktifkan, tanpa hapus), CRUD Target + BR-27 (`TargetService`, hapus via halaman konfirmasi) | Keputusan Baim: master tanpa hapus (Lampiran A skenario 4 perlu direvisi), Raw/Tanah dikunci. Bug culture en-ID ("5000.50" → 500050) diperbaiki dengan RequestLocalization InvariantCulture. Data uji master dibiarkan aktif: SP12, CV Uji Bangun, PT Uji Batu Supplier, CV Uji Angkut |
 | 2026-10-25 | 4 – Inti stok | `StokService` (mutasi, saldo, riwayat), validator murni + `MutasiBuilder`, halaman Stok (saldo Main/Sub, riwayat mutasi, saldo awal), Produksi Raw, Produksi Tanah, Terima Raw dan Pembentukan Base dengan baris dinamis; semua menulis mutasi dalam satu DB transaction | Checkpoint: 6 transaksi contoh (saldo awal, 2 Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base) → saldo halaman Stok cocok dengan hitungan manual (RAW 1.050,50; TNH 250,25; BAY 150; ABU 200; SPL 100; BSA 250). Keputusan Baim: maks. satu saldo awal per material. Password 3 akun lokal di-reset atas izin Baim (2026-10-25). JS baris dinamis belum diuji otomatis |
+| 2026-10-25 | 5 – Timbangan dan material keluar | `TiketValidator` (normalisasi + `BolehDipakai`, BR-11/BR-12, netto) + `TimbanganService` (tiket ganda di service dan unique index, master aktif, kunci BR-14, mutasi keluar netto BR-15), halaman Timbangan dengan tab Semua/Jual/Keluar/UTM, filter tanggal, netto via JS, Detail, hapus via konfirmasi | 56 unit test lulus (WB-04, WB-05). Tambahan 4.8: nopol wajib di Produksi Raw (migration `TambahNopolProduksiRaw`, keputusan Baim). BR-14 baru teruji penuh setelah Jual Material (Fase 6); "tiket jual di daftar tiket tersedia Kasir" dibuktikan di 6.2 |

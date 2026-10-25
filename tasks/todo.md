@@ -348,14 +348,16 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 5.2: Halaman Timbangan
 **Kriteria terima:**
-- [ ] Tab Jual / Keluar / UTM + filter tanggal; netto tampil via JS
-**Verifikasi:** T021–T027, T074–T077, T082.
+- [x] Tab Jual / Keluar / UTM + filter tanggal; netto tampil via JS
+- [x] Tiket yang sudah diproses Kasir: form mengunci material/gross/tara/jenis, tombol Hapus disembunyikan, POST hapus ditolak (BR-14)
+**Verifikasi:** HTTP: akses hanya admin (SA & kasir → AksesDitolak), menu Timbangan hanya untuk admin; T022 semua kosong (7 pesan), jual tanpa customer, T023 tara > gross, gross/tara negatif, material/customer/transporter tidak ada → ditolak tanpa data; T021/T082 jual " tk-001 " / " bm  1234 ab " → tersimpan TK-001 / BM 1234 AB, netto 30,50 − 10,25 = 20,25, mutasi keluar BAY 20,25 (saldo 150 → 129,75), keterangan di-trim, created_by terisi; T025/T074–T077 tiket ganda (persis, huruf kecil, spasi) → "Nomor tiket sudah digunakan."; T024 netto 0 diterima (keluar tanpa customer); UTM tanpa customer → SPL keluar 25; tab Semua/Jual/Keluar/UTM 3/1/1/1, periode lain kosong, Tambah dari tab UTM memilih UTM; T026 ubah dengan nomor sendiri → netto & mutasi ditulis ulang, updated_by terisi; ubah ke nomor tiket lain ditolak; ubah jenis + material (belum diproses) → mutasi pindah ke ABU; T027 hapus via konfirmasi → semua tiket & mutasi timbangan = 0, saldo kembali (BAY 150, ABU 200, SPL 100). **Belum diuji:** BR-14 dengan data `jual_material` nyata (Fase 6) dan JS netto di browser (dicoba Baim).
 **Dependensi:** 5.1
 **File:** `Controllers/TimbanganController.cs`, `ViewModels/TimbanganFormViewModel.cs`, `Views/Timbangan/*`
 **Ukuran:** M
 
 ### Checkpoint 5
-- [ ] Build · commit · centang spesifikasi + log
+- [x] Build · centang spesifikasi + log
+- [ ] Commit (dijalankan Baim) · "tiket jual muncul di daftar tiket tersedia Kasir" dibuktikan di 6.2
 
 ---
 

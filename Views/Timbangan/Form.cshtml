@@ -1,0 +1,167 @@
+@using ProyekAkhir.Models.Enums
+@model TimbanganFormViewModel
+@{
+    ViewData["Title"] = Model.IsUbah ? "Ubah Tiket Timbangan" : "Tambah Tiket Timbangan";
+    var pilihanMaterial = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.PilihanMaterial;
+}
+
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        @if (Model.Terkunci)
+        {
+            <div class="alert alert-info">
+                Tiket ini sudah diproses Kasir. Material, gross, tara, dan jenis keluar tidak dapat diubah.
+            </div>
+        }
+
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Jenis keluar</label>
+                @foreach (var j in Enum.GetValues<JenisKeluar>())
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" asp-for="JenisKeluar" value="@j" id="jenis-@j" disabled="@Model.Terkunci" />
+                        <label class="form-check-label" for="jenis-@j">@Label.JenisKeluar(j)</label>
+                    </div>
+                }
+                @if (Model.Terkunci)
+                {
+                    @* Isian disabled tidak ikut terkirim; nilainya tetap dikirim lewat hidden dan dicek ulang server (BR-14) *@
+                    <input type="hidden" asp-for="JenisKeluar" />
+                }
+                <div><span asp-validation-for="JenisKeluar" class="text-danger"></span></div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="NomorTiket" class="form-label"></label>
+                    <input asp-for="NomorTiket" class="form-control text-uppercase" maxlength="50" />
+                    <span asp-validation-for="NomorTiket" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Tanggal" class="form-label"></label>
+                    <input asp-for="Tanggal" class="form-control" type="date" />
+                    <span asp-validation-for="Tanggal" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Nopol" class="form-label"></label>
+                    <input asp-for="Nopol" class="form-control text-uppercase" maxlength="20" placeholder="BM 1234 AB" />
+                    <span asp-validation-for="Nopol" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="TransporterId" class="form-label"></label>
+                    <select asp-for="TransporterId" class="form-select" asp-items="ViewBag.PilihanTransporter">
+                        <option value="">-- Tanpa transporter --</option>
+                    </select>
+                    <div class="form-text">Opsional.</div>
+                    <span asp-validation-for="TransporterId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CustomerId" class="form-label"></label>
+                <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.PilihanCustomer">
+                    <option value="">-- Pilih customer --</option>
+                </select>
+                <div class="form-text" id="info-customer">Wajib untuk Jual Material; opsional untuk jenis lain.</div>
+                <span asp-validation-for="CustomerId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MaterialId" class="form-label"></label>
+                <select asp-for="MaterialId" class="form-select" disabled="@Model.Terkunci">
+                    <option value="">-- Pilih material --</option>
+                    @foreach (var p in pilihanMaterial)
+                    {
+                        <option value="@p.Value" selected="@(p.Value == Model.MaterialId?.ToString())">@p.Text</option>
+                    }
+                </select>
+                @if (Model.Terkunci)
+                {
+                    <input type="hidden" asp-for="MaterialId" />
+                }
+                <span asp-validation-for="MaterialId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="Gross" class="form-label"></label>
+                    <input asp-for="Gross" class="form-control" type="number" step="0.01" min="0" readonly="@Model.Terkunci" />
+                    <span asp-validation-for="Gross" class="text-danger"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="Tara" class="form-label"></label>
+                    <input asp-for="Tara" class="form-control" type="number" step="0.01" min="0" readonly="@Model.Terkunci" />
+                    <span asp-validation-for="Tara" class="text-danger"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label class="form-label" for="netto">Netto (ton)</label>
+                    <input id="netto" class="form-control" readonly tabindex="-1" />
+                    <div class="form-text">Gross − tara, dihitung ulang saat disimpan.</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Keterangan" class="form-label"></label>
+                <textarea asp-for="Keterangan" class="form-control" rows="2"></textarea>
+                <div class="form-text">Opsional.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="Index" asp-route-jenis="@Model.JenisKeluar" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hanya tampilan: netto berjalan dan tanda wajib customer. Validasi final tetap di server.
+        (function () {
+            const formatAngka = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const gross = document.getElementById('Gross');
+            const tara = document.getElementById('Tara');
+            const netto = document.getElementById('netto');
+            const infoCustomer = document.getElementById('info-customer');
+
+            function angka(input) {
+                const nilai = parseFloat(input.value);
+                return isNaN(nilai) ? null : nilai;
+            }
+
+            function hitung() {
+                const g = angka(gross), t = angka(tara);
+                if (g === null || t === null) {
+                    netto.value = '';
+                    netto.classList.remove('is-invalid');
+                    return;
+                }
+                const n = Math.round((g - t) * 100) / 100;
+                netto.value = formatAngka.format(n);
+                // Tara > gross ditolak server (BR-12); di sini hanya diberi tanda
+                netto.classList.toggle('is-invalid', n < 0);
+            }
+
+            function aturCustomer() {
+                const terpilih = document.querySelector('input[name="JenisKeluar"]:checked')
+                    || document.querySelector('input[type="hidden"][name="JenisKeluar"]');
+                const jual = terpilih && terpilih.value === '@JenisKeluar.Jual';
+                infoCustomer.textContent = jual ? 'Wajib untuk Jual Material.' : 'Opsional untuk jenis ini.';
+            }
+
+            gross.addEventListener('input', hitung);
+            tara.addEventListener('input', hitung);
+            document.querySelectorAll('input[name="JenisKeluar"]').forEach(r => r.addEventListener('change', aturCustomer));
+            hitung();
+            aturCustomer();
+        })();
+    </script>
+}

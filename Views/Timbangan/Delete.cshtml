@@ -1,0 +1,32 @@
+@model ProyekAkhir.Models.Entities.Timbangan
+@{
+    ViewData["Title"] = "Hapus Tiket Timbangan";
+}
+
+<h1 class="h4 mb-3">Hapus Tiket Timbangan</h1>
+
+<div class="row">
+    <div class="col-md-10 col-lg-8">
+        @if (Model.JualMaterial is not null)
+        {
+            @* BR-14 *@
+            <div class="alert alert-danger">Tiket ini sudah diproses Kasir sehingga tidak dapat dihapus.</div>
+            <partial name="_Ringkasan" model="Model" />
+            <a asp-action="Index" asp-route-jenis="@Model.JenisKeluar" class="btn btn-outline-secondary">Kembali</a>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                Yakin ingin menghapus tiket berikut? Stok @Model.Material!.Kode akan kembali bertambah @Format.Angka(Model.Netto) ton.
+            </div>
+
+            <partial name="_Ringkasan" model="Model" />
+
+            @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Ya, hapus</button>
+                <a asp-action="Index" asp-route-jenis="@Model.JenisKeluar" class="btn btn-outline-secondary">Batal</a>
+            </form>
+        }
+    </div>
+</div>

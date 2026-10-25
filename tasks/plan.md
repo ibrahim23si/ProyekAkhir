@@ -88,8 +88,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ### Fase 5 – Timbangan
 - [x] 5.1 `TiketValidator` + `TimbanganService` (S)
-- [ ] 5.2 Halaman Timbangan dengan tab jenis keluar (M)
-- [ ] **Checkpoint 5**
+- [x] 5.2 Halaman Timbangan dengan tab jenis keluar (M)
+- [x] **Checkpoint 5**
 
 ### Fase 6 – Jual Material, approval, piutang
 - [ ] 6.1 Generator nomor transaksi (S)

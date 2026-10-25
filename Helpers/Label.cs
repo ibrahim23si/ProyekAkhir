@@ -28,6 +28,14 @@ public static class Label
         _ => "-",
     };
 
+    public static string JenisKeluar(JenisKeluar jenis) => jenis switch
+    {
+        Models.Enums.JenisKeluar.Jual => "Jual Material",
+        Models.Enums.JenisKeluar.Keluar => "Keluar Material",
+        Models.Enums.JenisKeluar.Utm => "Keluar UTM",
+        _ => "-",
+    };
+
     public static string Sumber(SumberTipe sumber) => sumber switch
     {
         SumberTipe.SaldoAwal => "Saldo awal",
