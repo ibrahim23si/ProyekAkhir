@@ -379,7 +379,10 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Ukuran:** M
 
 ### Tugas 6.3: Ubah / hapus / ajukan ulang (BR-19)
-**Verifikasi:** T049–T051; tiket `jual` yang sudah diproses tidak bisa dihapus (BR-14).
+- [x] Ubah/hapus hanya pending/rejected (`JualMaterialValidator.BolehDiubah`); GET/POST Edit & Delete untuk approved dialihkan ke Detail dengan pesan
+- [x] Ubah rejected = ajukan ulang: status pending, `catatan_reject`, `approved_by`, `approved_at` dikosongkan; nomor & tiket tetap; total dihitung ulang dari netto terkini
+- [x] Hapus: tiket kembali ke Tiket Tersedia, kunci BR-14 di Timbangan lepas
+**Verifikasi:** 75 unit test lulus (+3 BR-19). HTTP (status pending): tombol Ubah/Hapus tampil; form ubah terisi data tersimpan; harga 0 ditolak; JM-0002 tempo → transfer 130.000 → total Rp 1.300.000, jatuh tempo dikosongkan, timbangan_id/nomor dipaksa lewat POST diabaikan, updated_at terisi; hapus JM-0001 via konfirmasi → TK-J1 kembali tersedia, tiket tetap ada; admin kini bisa ubah gross TK-J1 (32,50 → netto 22,25); proses ulang → JM-20261025-0003 total Rp 3.337.500 (nomor yang dihapus tidak dipakai ulang); id tidak ada → 404. tiket `jual` yang sudah diproses tidak bisa dihapus (BR-14, terbukti di 6.2). **T049–T051 (approved terkunci) dan ajukan ulang rejected diuji di 6.4** karena status itu hanya bisa dibuat lewat approval.
 **Dependensi:** 6.2 · **Ukuran:** S
 
 ### Tugas 6.4: Approval penjualan (BR-20, BR-21)

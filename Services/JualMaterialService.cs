@@ -17,6 +17,8 @@ public enum HasilSimpanJual
 // Proses tiket Timbangan berjenis jual menjadi transaksi Jual Material (BR-16 s.d. BR-18).
 public class JualMaterialService
 {
+    public const string PesanTerkunci = "Transaksi yang sudah disetujui tidak dapat diubah atau dihapus.";
+
     private const int PercobaanNomor = 3;
 
     private readonly ApplicationDbContext _db;
@@ -38,6 +40,40 @@ public class JualMaterialService
 
     public Task<Timbangan?> AmbilTiketTersediaAsync(long timbanganId) =>
         TiketTersedia().FirstOrDefaultAsync(t => t.Id == timbanganId);
+
+    // BR-19: ubah transaksi pending/rejected. Transaksi rejected diajukan ulang: status kembali pending,
+    // catatan dan data penolak dikosongkan. Nomor transaksi dan tiket tidak berubah.
+    // Panggil hanya setelah JualMaterialValidator.Validasi tanpa error.
+    public async Task UbahAsync(JualMaterial data)
+    {
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            throw new InvalidOperationException(PesanTerkunci);
+        }
+
+        var netto = await _db.Timbangan.Where(t => t.Id == data.TimbanganId).Select(t => t.Netto).SingleAsync();
+        data.HargaSatuan = PembulatanTonase.Bulatkan(data.HargaSatuan);
+        data.TotalHarga = JualMaterialValidator.HitungTotal(netto, data.HargaSatuan);
+        data.TanggalJatuhTempo = JualMaterialValidator.JatuhTempoDisimpan(data.MetodeBayar, data.TanggalJatuhTempo);
+        data.Status = StatusApproval.Pending;
+        data.CatatanReject = null;
+        data.ApprovedBy = null;
+        data.ApprovedAt = null;
+
+        await _db.SaveChangesAsync();
+    }
+
+    // BR-19: hapus transaksi pending/rejected; tiketnya kembali muncul di Tiket Tersedia
+    public async Task HapusAsync(JualMaterial data)
+    {
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            throw new InvalidOperationException(PesanTerkunci);
+        }
+
+        _db.JualMaterial.Remove(data);
+        await _db.SaveChangesAsync();
+    }
 
     // Data baru: nomor JM, status pending, total dihitung dari netto tiket (BR-17, BR-18).
     // Panggil hanya setelah JualMaterialValidator.Validasi tanpa error.

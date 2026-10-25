@@ -1,4 +1,5 @@
 @using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Services
 @model List<ProyekAkhir.Models.Entities.JualMaterial>
 @{
     ViewData["Title"] = "Jual Material";
@@ -64,6 +65,11 @@
                     <td><span class="badge @Label.StatusBadge(j.Status)">@Label.Status(j.Status)</span></td>
                     <td class="text-end text-nowrap">
                         <a asp-action="Detail" asp-route-id="@j.Id" class="btn btn-sm btn-outline-secondary">Detail</a>
+                        @if (JualMaterialValidator.BolehDiubah(j.Status))
+                        {
+                            <a asp-action="Edit" asp-route-id="@j.Id" class="btn btn-sm btn-outline-primary">@(j.Status == StatusApproval.Rejected ? "Ajukan ulang" : "Ubah")</a>
+                            <a asp-action="Delete" asp-route-id="@j.Id" class="btn btn-sm btn-outline-danger">Hapus</a>
+                        }
                     </td>
                 </tr>
             }

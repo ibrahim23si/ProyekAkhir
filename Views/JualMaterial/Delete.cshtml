@@ -1,0 +1,29 @@
+@model ProyekAkhir.Models.Entities.JualMaterial
+@{
+    ViewData["Title"] = "Hapus Jual Material";
+}
+
+<h1 class="h4 mb-3">Hapus Jual Material @Model.NomorTransaksi</h1>
+
+<div class="row">
+    <div class="col-md-10 col-lg-8">
+        <div class="alert alert-warning">
+            Yakin ingin menghapus transaksi ini? Tiket @Model.Timbangan!.NomorTiket akan kembali muncul di Tiket Tersedia.
+            Data tiket dan stok tidak berubah.
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8"><span class="badge @Label.StatusBadge(Model.Status)">@Label.Status(Model.Status)</span></dd>
+            <dt class="col-sm-4">Total harga</dt>
+            <dd class="col-sm-8">@Format.Rupiah(Model.TotalHarga) (@Label.MetodeBayar(Model.MetodeBayar))</dd>
+        </dl>
+        <partial name="_Tiket" model="Model.Timbangan" />
+
+        @* Konfirmasi lewat form POST di halaman, bukan confirm() JavaScript *@
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-3">
+            <button type="submit" class="btn btn-danger">Ya, hapus</button>
+            <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

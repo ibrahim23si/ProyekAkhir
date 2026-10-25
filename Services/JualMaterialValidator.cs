@@ -32,6 +32,9 @@ public static class JualMaterialValidator
         return error;
     }
 
+    // BR-19: hanya pending atau rejected yang boleh diubah/dihapus; approved terkunci (T049–T051)
+    public static bool BolehDiubah(StatusApproval status) => status != StatusApproval.Approved;
+
     // BR-17: total = netto × harga satuan, dibulatkan 2 desimal
     public static decimal HitungTotal(decimal netto, decimal hargaSatuan) =>
         Math.Round(netto * PembulatanTonase.Bulatkan(hargaSatuan), 2, MidpointRounding.AwayFromZero);

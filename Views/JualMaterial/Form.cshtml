@@ -21,6 +21,14 @@
         @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
         <form asp-action="@(Model.IsUbah ? "Edit" : "Create")" asp-route-id="@Model.Id" asp-route-timbanganId="@(Model.IsUbah ? null : Model.TimbanganId)"
               method="post" novalidate>
+            @if (ViewBag.CatatanReject is string catatan)
+            {
+                <div class="alert alert-danger">
+                    <strong>Ditolak:</strong> @catatan
+                    <div class="small">Simpan perubahan untuk mengajukan ulang; status kembali menunggu approval.</div>
+                </div>
+            }
+
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
@@ -55,7 +63,14 @@
             </div>
 
             <button type="submit" class="btn btn-primary">@(Model.IsUbah ? "Simpan & ajukan" : "Ajukan approval")</button>
-            <a asp-action="@(Model.IsUbah ? "Index" : "TiketTersedia")" class="btn btn-outline-secondary">Batal</a>
+            @if (Model.IsUbah)
+            {
+                <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Batal</a>
+            }
+            else
+            {
+                <a asp-action="TiketTersedia" class="btn btn-outline-secondary">Batal</a>
+            }
         </form>
     </div>
 </div>

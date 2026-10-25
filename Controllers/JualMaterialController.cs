@@ -104,6 +104,115 @@ public class JualMaterialController : Controller
         return RedirectToAction(nameof(Detail), new { id = data.Id });
     }
 
+    // BR-19: transaksi approved tidak bisa dibuka form ubahnya
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var data = await AmbilAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            TempData["Error"] = JualMaterialService.PesanTerkunci;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var model = new JualMaterialFormViewModel
+        {
+            Id = data.Id,
+            TimbanganId = data.TimbanganId,
+            HargaSatuan = data.HargaSatuan,
+            MetodeBayar = data.MetodeBayar,
+            TanggalJatuhTempo = data.TanggalJatuhTempo,
+            Tiket = data.Timbangan,
+        };
+        ViewBag.CatatanReject = data.Status == StatusApproval.Rejected ? data.CatatanReject : null;
+        return View("Form", model);
+    }
+
+    // Simpan = ajukan ulang: status kembali pending (BR-19)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(long id, JualMaterialFormViewModel model)
+    {
+        var data = await AmbilAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            TempData["Error"] = JualMaterialService.PesanTerkunci;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        model.Id = id;
+        model.TimbanganId = data.TimbanganId;
+        model.Tiket = data.Timbangan;
+        Validasi(model, data.Timbangan!.Netto);
+        if (!ModelState.IsValid)
+        {
+            ViewBag.CatatanReject = data.Status == StatusApproval.Rejected ? data.CatatanReject : null;
+            return View("Form", model);
+        }
+
+        var diajukanUlang = data.Status == StatusApproval.Rejected;
+        data.HargaSatuan = model.HargaSatuan!.Value;
+        data.MetodeBayar = model.MetodeBayar!.Value;
+        data.TanggalJatuhTempo = model.TanggalJatuhTempo;
+        await _service.UbahAsync(data);
+
+        TempData["Sukses"] = diajukanUlang
+            ? $"Jual Material {data.NomorTransaksi} diajukan ulang untuk approval."
+            : $"Jual Material {data.NomorTransaksi} berhasil diubah.";
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    // Halaman konfirmasi hapus (tanpa confirm() JavaScript)
+    [HttpGet]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var data = await AmbilAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            TempData["Error"] = JualMaterialService.PesanTerkunci;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        return View(data);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(long id)
+    {
+        var data = await _db.JualMaterial.FindAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!JualMaterialValidator.BolehDiubah(data.Status))
+        {
+            TempData["Error"] = JualMaterialService.PesanTerkunci;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        await _service.HapusAsync(data);
+
+        TempData["Sukses"] = $"Jual Material {data.NomorTransaksi} berhasil dihapus. Tiketnya kembali tersedia untuk diproses.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // Aturan BR-17 hanya dicek jika isian dasar sudah lengkap
     private void Validasi(JualMaterialFormViewModel model, decimal netto)
     {

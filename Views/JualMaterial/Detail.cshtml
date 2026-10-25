@@ -1,4 +1,5 @@
 @using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Services
 @model ProyekAkhir.Models.Entities.JualMaterial
 @{
     ViewData["Title"] = "Detail Jual Material";
@@ -6,7 +7,14 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 m-0">Jual Material @Model.NomorTransaksi</h1>
-    <a asp-action="Index" class="btn btn-outline-secondary">Kembali</a>
+    <div class="d-flex gap-2">
+        @if (JualMaterialValidator.BolehDiubah(Model.Status))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">@(Model.Status == StatusApproval.Rejected ? "Ubah & ajukan ulang" : "Ubah")</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hapus</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Kembali</a>
+    </div>
 </div>
 
 <div class="row g-4">
