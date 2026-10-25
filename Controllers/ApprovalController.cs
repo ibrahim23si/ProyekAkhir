@@ -10,7 +10,7 @@ using ProyekAkhir.Services;
 
 namespace ProyekAkhir.Controllers;
 
-// Approval Jual Material (F-14), khusus Super Admin. Aju kas ditambahkan di Fase 7.
+// Approval Jual Material (F-14) dan Aju Kas (F-15), khusus Super Admin.
 [Authorize(Roles = Roles.SuperAdmin)]
 public class ApprovalController : Controller
 {
@@ -103,6 +103,88 @@ public class ApprovalController : Controller
         TempData["Sukses"] = "Transaksi ditolak. Kasir dapat mengubah dan mengajukan ulang.";
         return RedirectToAction(nameof(Index));
     }
+
+    // ---------- Aju Kas (BR-24) ----------
+
+    public async Task<IActionResult> AjuKas(StatusApproval? status = StatusApproval.Pending)
+    {
+        var query = _db.AjuKas
+            .Include(a => a.Pembuat)
+            .Where(a => status == null || a.Status == status);
+
+        var daftar = status == StatusApproval.Pending
+            ? await query.OrderBy(a => a.CreatedAt).ToListAsync()
+            : await query.OrderByDescending(a => a.ApprovedAt ?? a.CreatedAt).ToListAsync();
+
+        ViewBag.Status = status;
+        return View(daftar);
+    }
+
+    public async Task<IActionResult> DetailAjuKas(long id)
+    {
+        var data = await AmbilAjuKasAsync(id);
+        return data is null ? NotFound() : View(data);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetujuiAjuKas(long id)
+    {
+        var hasil = await _service.SetujuiAjuKasAsync(id, IdLogin());
+        if (hasil == HasilApproval.TidakDitemukan)
+        {
+            return NotFound();
+        }
+
+        if (hasil == HasilApproval.BukanPending)
+        {
+            TempData["Error"] = ApprovalService.PesanBukanPending;
+            return RedirectToAction(nameof(DetailAjuKas), new { id });
+        }
+
+        var nomor = await _db.AjuKas.Where(a => a.Id == id).Select(a => a.NomorPengajuan).SingleAsync();
+        TempData["Sukses"] = $"{nomor} disetujui. Kas keluar dicatat.";
+        return RedirectToAction(nameof(AjuKas));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TolakAjuKas(long id, string? catatanReject)
+    {
+        if (string.IsNullOrWhiteSpace(catatanReject))
+        {
+            var data = await AmbilAjuKasAsync(id);
+            if (data is null)
+            {
+                return NotFound();
+            }
+
+            ModelState.AddModelError("catatanReject", PesanCatatanWajib);
+            return View("DetailAjuKas", data);
+        }
+
+        var hasil = await _service.TolakAjuKasAsync(id, catatanReject, IdLogin());
+        if (hasil == HasilApproval.TidakDitemukan)
+        {
+            return NotFound();
+        }
+
+        if (hasil == HasilApproval.BukanPending)
+        {
+            TempData["Error"] = ApprovalService.PesanBukanPending;
+            return RedirectToAction(nameof(DetailAjuKas), new { id });
+        }
+
+        TempData["Sukses"] = "Aju kas ditolak.";
+        return RedirectToAction(nameof(AjuKas));
+    }
+
+    private Task<AjuKas?> AmbilAjuKasAsync(long id) =>
+        _db.AjuKas
+            .Include(a => a.Pembuat)
+            .Include(a => a.Penyetuju)
+            .Include(a => a.LapKas)
+            .FirstOrDefaultAsync(a => a.Id == id);
 
     // Halaman ini wajib login sebagai Super Admin, jadi klaim NameIdentifier selalu ada
     private long IdLogin() => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

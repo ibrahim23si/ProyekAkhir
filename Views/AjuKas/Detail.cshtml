@@ -12,6 +12,12 @@
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Ubah</a>
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hapus</a>
         }
+        @if (AjuKasValidator.BolehRefund(Model.Status))
+        {
+            <a asp-action="Refund" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                @(Model.NominalRefund is null ? "Catat pengembalian dana" : "Ubah pengembalian dana")
+            </a>
+        }
         <a asp-action="Index" class="btn btn-outline-secondary">Kembali</a>
     </div>
 </div>

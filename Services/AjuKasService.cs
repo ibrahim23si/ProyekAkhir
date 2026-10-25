@@ -6,10 +6,11 @@ using ProyekAkhir.Models.Enums;
 
 namespace ProyekAkhir.Services;
 
-// Pengajuan Aju Kas oleh Kasir (BR-23). Approval dan refund menyusul di Tugas 7.2.
+// Pengajuan Aju Kas dan pengembalian dana oleh Kasir (BR-23, BR-25). Approval di ApprovalService.
 public class AjuKasService
 {
     public const string PesanTerkunci = "Aju kas yang sudah diputuskan tidak dapat diubah atau dihapus.";
+    public const string PesanRefundBukanApproved = "Pengembalian dana hanya untuk aju kas yang sudah disetujui.";
 
     private const int PercobaanNomor = 3;
 
@@ -55,6 +56,20 @@ public class AjuKasService
         }
 
         data.Nominal = PembulatanTonase.Bulatkan(data.Nominal);
+        await _db.SaveChangesAsync();
+    }
+
+    // BR-25: hanya dicatat di aju_kas, tanpa lap_kas baru. Boleh dicatat ulang untuk koreksi.
+    // Panggil hanya setelah AjuKasValidator.ValidasiRefund tanpa error.
+    public async Task CatatRefundAsync(AjuKas data, DateOnly tanggalRefund, decimal nominalRefund)
+    {
+        if (!AjuKasValidator.BolehRefund(data.Status))
+        {
+            throw new InvalidOperationException(PesanRefundBukanApproved);
+        }
+
+        data.TanggalRefund = tanggalRefund;
+        data.NominalRefund = PembulatanTonase.Bulatkan(nominalRefund);
         await _db.SaveChangesAsync();
     }
 

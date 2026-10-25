@@ -1,0 +1,44 @@
+@model ProyekAkhir.Models.Entities.AjuKas
+@{
+    ViewData["Title"] = "Pengembalian Dana " + Model.NomorPengajuan;
+    var tanggal = (DateOnly?)ViewBag.TanggalRefund;
+    var nominal = (decimal?)ViewBag.NominalRefund;
+
+    string? Pesan(string kunci) =>
+        ViewData.ModelState[kunci]?.Errors.Count > 0 ? ViewData.ModelState[kunci]!.Errors[0].ErrorMessage : null;
+}
+
+<h1 class="h4 mb-3">Pengembalian Dana @Model.NomorPengajuan</h1>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <partial name="_Ringkasan" model="Model" />
+    </div>
+    <div class="col-lg-6">
+        <div class="alert alert-info small">Pengembalian sisa dana hanya dicatat pada aju kas ini. Laporan kas tidak berubah.</div>
+
+        @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+        <form asp-action="Refund" asp-route-id="@Model.Id" method="post" novalidate>
+            <div class="mb-3">
+                <label for="tanggalRefund" class="form-label">Tanggal pengembalian</label>
+                <input id="tanggalRefund" name="tanggalRefund" type="date" class="form-control" value="@tanggal?.ToString("yyyy-MM-dd")" />
+                @if (Pesan("TanggalRefund") is string p1)
+                {
+                    <div class="text-danger">@p1</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label for="nominalRefund" class="form-label">Nominal pengembalian (Rp)</label>
+                <input id="nominalRefund" name="nominalRefund" type="number" step="0.01" min="0.01" class="form-control"
+                       value="@nominal?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                <div class="form-text">Lebih dari 0 dan paling besar @Format.Rupiah(Model.Nominal).</div>
+                @if (Pesan("NominalRefund") is string p2)
+                {
+                    <div class="text-danger">@p2</div>
+                }
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Batal</a>
+        </form>
+    </div>
+</div>

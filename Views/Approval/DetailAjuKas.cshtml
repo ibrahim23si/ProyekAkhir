@@ -1,0 +1,48 @@
+@using ProyekAkhir.Models.Enums
+@model ProyekAkhir.Models.Entities.AjuKas
+@{
+    ViewData["Title"] = "Approval " + Model.NomorPengajuan;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Aju Kas @Model.NomorPengajuan</h1>
+    <a asp-action="AjuKas" asp-route-status="@Model.Status" class="btn btn-outline-secondary">Kembali</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Pengajuan</div>
+            <div class="card-body">
+                <partial name="~/Views/AjuKas/_Ringkasan.cshtml" model="Model" />
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Status == StatusApproval.Pending)
+    {
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Keputusan</div>
+                <div class="card-body">
+                    <form asp-action="SetujuiAjuKas" asp-route-id="@Model.Id" method="post" class="mb-4">
+                        <p class="small text-muted mb-2">Menyetujui akan mencatat kas keluar (kredit) sebesar @Format.Rupiah(Model.Nominal).</p>
+                        <button type="submit" class="btn btn-success">Setujui</button>
+                    </form>
+
+                    @* novalidate: pakai pesan validasi kita, bukan pesan bawaan browser *@
+                    <form asp-action="TolakAjuKas" asp-route-id="@Model.Id" method="post" novalidate>
+                        <label for="catatanReject" class="form-label">Catatan penolakan</label>
+                        <textarea id="catatanReject" name="catatanReject" class="form-control" rows="2"></textarea>
+                        <div class="form-text">Wajib diisi jika menolak. Kas tidak berubah.</div>
+                        @if (ViewData.ModelState["catatanReject"]?.Errors.Count > 0)
+                        {
+                            <div class="text-danger">@ViewData.ModelState["catatanReject"]!.Errors[0].ErrorMessage</div>
+                        }
+                        <button type="submit" class="btn btn-outline-danger mt-2">Tolak</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

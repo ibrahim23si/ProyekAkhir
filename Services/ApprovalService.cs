@@ -15,7 +15,7 @@ public enum HasilApproval
     BukanPending,
 }
 
-// Approval Jual Material oleh Super Admin (BR-20, BR-21). Aju kas menyusul di Fase 7.
+// Approval Jual Material (BR-20, BR-21) dan Aju Kas (BR-24) oleh Super Admin.
 // Status diubah dengan update bersyarat "masih pending" agar satu transaksi tidak diputuskan dua kali.
 public class ApprovalService
 {
@@ -90,6 +90,60 @@ public class ApprovalService
         if (berubah == 0)
         {
             return await AdaAsync(id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
+        }
+
+        return HasilApproval.Berhasil;
+    }
+
+    // BR-24: approved + lap_kas kredit sebesar nominal, dalam satu transaction
+    public async Task<HasilApproval> SetujuiAjuKasAsync(long id, long idSuperAdmin)
+    {
+        await using var trx = await _db.Database.BeginTransactionAsync();
+
+        var berubah = await _db.AjuKas
+            .Where(a => a.Id == id && a.Status == StatusApproval.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(a => a.Status, StatusApproval.Approved)
+                .SetProperty(a => a.ApprovedBy, idSuperAdmin)
+                .SetProperty(a => a.ApprovedAt, DateTime.UtcNow));
+        if (berubah == 0)
+        {
+            return await _db.AjuKas.AnyAsync(a => a.Id == id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
+        }
+
+        var data = await _db.AjuKas.AsNoTracking().SingleAsync(a => a.Id == id);
+        _db.LapKas.Add(new LapKas
+        {
+            Tanggal = Format.HariIniJakarta(),
+            Jenis = JenisKas.Kredit,
+            Nominal = data.Nominal,
+            Keterangan = $"Aju kas {data.NomorPengajuan}: {data.Keterangan}",
+            AjuKasId = data.Id,
+        });
+
+        await _db.SaveChangesAsync();
+        await trx.CommitAsync();
+        return HasilApproval.Berhasil;
+    }
+
+    // BR-24: penolakan wajib catatan; kas tidak berubah
+    public async Task<HasilApproval> TolakAjuKasAsync(long id, string catatan, long idSuperAdmin)
+    {
+        if (string.IsNullOrWhiteSpace(catatan))
+        {
+            throw new ArgumentException("Catatan penolakan wajib diisi.", nameof(catatan));
+        }
+
+        var berubah = await _db.AjuKas
+            .Where(a => a.Id == id && a.Status == StatusApproval.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(a => a.Status, StatusApproval.Rejected)
+                .SetProperty(a => a.CatatanReject, catatan.Trim())
+                .SetProperty(a => a.ApprovedBy, idSuperAdmin)
+                .SetProperty(a => a.ApprovedAt, DateTime.UtcNow));
+        if (berubah == 0)
+        {
+            return await _db.AjuKas.AnyAsync(a => a.Id == id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
         }
 
         return HasilApproval.Berhasil;

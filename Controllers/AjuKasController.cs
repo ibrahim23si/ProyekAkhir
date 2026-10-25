@@ -164,6 +164,63 @@ public class AjuKasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // BR-25: pengembalian sisa dana, hanya untuk approved; boleh dicatat ulang untuk koreksi
+    [HttpGet]
+    public async Task<IActionResult> Refund(long id)
+    {
+        var data = await AmbilAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!AjuKasValidator.BolehRefund(data.Status))
+        {
+            TempData["Error"] = AjuKasService.PesanRefundBukanApproved;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        ViewBag.TanggalRefund = data.TanggalRefund ?? Format.HariIniJakarta();
+        ViewBag.NominalRefund = data.NominalRefund;
+        return View(data);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Refund(long id, DateOnly? tanggalRefund, decimal? nominalRefund)
+    {
+        var data = await AmbilAsync(id);
+        if (data is null)
+        {
+            return NotFound();
+        }
+
+        if (!AjuKasValidator.BolehRefund(data.Status))
+        {
+            TempData["Error"] = AjuKasService.PesanRefundBukanApproved;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        // Isian yang bukan angka/tanggal sudah ditandai model binding; pesan diganti agar seragam
+        ModelState.Clear();
+        foreach (var e in AjuKasValidator.ValidasiRefund(data.Nominal, nominalRefund, tanggalRefund, Format.HariIniJakarta()))
+        {
+            ModelState.AddModelError(e.Field, e.Pesan);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.TanggalRefund = tanggalRefund;
+            ViewBag.NominalRefund = nominalRefund;
+            return View(data);
+        }
+
+        await _service.CatatRefundAsync(data, tanggalRefund!.Value, nominalRefund!.Value);
+
+        TempData["Sukses"] = $"Pengembalian dana {Format.Rupiah(data.NominalRefund)} untuk {data.NomorPengajuan} dicatat.";
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
     // Aturan BR-23 hanya dicek jika nominal sudah diisi
     private void Validasi(AjuKasFormViewModel model)
     {

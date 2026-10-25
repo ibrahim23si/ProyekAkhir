@@ -1,0 +1,22 @@
+@using Microsoft.EntityFrameworkCore
+@using ProyekAkhir.Models.Enums
+@inject ProyekAkhir.Data.ApplicationDbContext Db
+@model string
+@* Pilihan jenis approval; Model = "jual" atau "ajukas". Angka = jumlah yang menunggu. *@
+@{
+    var jual = await Db.JualMaterial.CountAsync(j => j.Status == StatusApproval.Pending);
+    var ajuKas = await Db.AjuKas.CountAsync(a => a.Status == StatusApproval.Pending);
+}
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model == "jual" ? "active" : "")" asp-action="Index">
+            Penjualan @if (jual > 0) { <span class="badge text-bg-warning">@jual</span> }
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model == "ajukas" ? "active" : "")" asp-action="AjuKas">
+            Aju Kas @if (ajuKas > 0) { <span class="badge text-bg-warning">@ajuKas</span> }
+        </a>
+    </li>
+</ul>
