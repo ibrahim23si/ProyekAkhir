@@ -447,6 +447,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Dependensi:** Checkpoint 7 · **Ukuran:** M
 
 ### Tugas 8.2: Grafik Chart.js (versi dipatok)
+- [x] Chart.js **4.4.9** disimpan lokal `wwwroot/lib/chart.js/dist/chart.umd.js` (+ LICENSE.md, MIT) — tidak bergantung internet saat demo; tarball npm diverifikasi dengan hash SHA-512 resmi registry
+- [x] 4 grafik bagian 6: Produksi Raw harian (bar bertumpuk tambang/supplier), penjualan disetujui harian (garis, Rp), saldo stok per material (bar, merah untuk negatif), material keluar per jenis (doughnut); data dari model yang sama dengan kartu, hari kosong diisi 0 (`DashboardService.IsiHarian`)
+**Verifikasi:** 114 unit test lulus (+1 `IsiHarian`). HTTP: 4 canvas + script Chart.js tersaji (200, 206.670 byte, text/javascript). Script inline dijalankan di Node dengan `Chart` tiruan: periode 18–26/10 → Raw tambang 950,5 pada 20/10, supplier 200 pada 21/10, penjualan Rp 12.737.500 pada 25/10, saldo 11 material sama dengan kartu (BSB −20 berwarna merah), keluar 82,25 / 5 / 0; format sumbu Rp dan tooltip ton benar. **Belum dilihat di browser** (dicoba Baim).
 **Dependensi:** 8.1 · **Ukuran:** S
 
 ### Tugas 8.3: Laporan operasional + ekspor CSV

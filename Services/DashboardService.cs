@@ -9,7 +9,10 @@ namespace ProyekAkhir.Services;
 // Target yang mencakup hari ini dan realisasinya (BR-28)
 public record CapaianTarget(Target Target, decimal Realisasi, decimal Persen);
 
-// Isi kartu dashboard untuk satu periode (F-16, bagian 6)
+// Satu titik grafik harian (F-16): produksi Raw dan penjualan disetujui
+public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah);
+
+// Isi kartu dan grafik dashboard untuk satu periode (F-16, bagian 6)
 public record RingkasanDashboard(
     DateOnly Dari,
     DateOnly Sampai,
@@ -26,7 +29,8 @@ public record RingkasanDashboard(
     decimal PiutangNominal,
     int MenungguJual,
     int MenungguAjuKas,
-    IReadOnlyList<SaldoMaterial> Saldo);
+    IReadOnlyList<SaldoMaterial> Saldo,
+    IReadOnlyList<HarianDashboard> Harian);
 
 // Ringkasan dashboard. Saldo stok diambil dari StokService agar sama dengan halaman Stok (BR-33, T084).
 public class DashboardService
@@ -49,6 +53,20 @@ public class DashboardService
     // BR-29: Σ tonase Raw tambang ÷ Σ total jam; null jika belum ada jam kerja
     public static decimal? Produktivitas(decimal tonase, decimal totalJam) =>
         totalJam <= 0 ? null : Math.Round(tonase / totalJam, 2, MidpointRounding.AwayFromZero);
+
+    // Satu titik per hari dari "dari" sampai "sampai"; hari tanpa data bernilai 0
+    public static List<HarianDashboard> IsiHarian(DateOnly dari, DateOnly sampai,
+        IReadOnlyDictionary<DateOnly, decimal> rawTambang, IReadOnlyDictionary<DateOnly, decimal> rawSupplier,
+        IReadOnlyDictionary<DateOnly, decimal> penjualan)
+    {
+        var hasil = new List<HarianDashboard>();
+        for (var t = dari; t <= sampai; t = t.AddDays(1))
+        {
+            hasil.Add(new HarianDashboard(t, rawTambang.GetValueOrDefault(t), rawSupplier.GetValueOrDefault(t), penjualan.GetValueOrDefault(t)));
+        }
+
+        return hasil;
+    }
 
     // ---------- Database ----------
 
@@ -91,6 +109,22 @@ public class DashboardService
         var menungguJual = await _db.JualMaterial.CountAsync(j => j.Status == StatusApproval.Pending);
         var menungguAjuKas = await _db.AjuKas.CountAsync(a => a.Status == StatusApproval.Pending);
 
+        // Grafik harian
+        var rawHarian = await _db.ProduksiRaw
+            .Where(p => p.Tanggal >= dari && p.Tanggal <= sampai)
+            .GroupBy(p => new { p.Tanggal, p.Sumber })
+            .Select(g => new { g.Key.Tanggal, g.Key.Sumber, Tonase = g.Sum(p => p.Tonase) })
+            .ToListAsync();
+        var penjualanHarian = await _db.JualMaterial
+            .Where(j => j.Status == StatusApproval.Approved && j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai)
+            .GroupBy(j => j.Timbangan!.Tanggal)
+            .Select(g => new { Tanggal = g.Key, Rupiah = g.Sum(j => j.TotalHarga) })
+            .ToDictionaryAsync(g => g.Tanggal, g => g.Rupiah);
+        var harian = IsiHarian(dari, sampai,
+            rawHarian.Where(r => r.Sumber == SumberRaw.Tambang).ToDictionary(r => r.Tanggal, r => r.Tonase),
+            rawHarian.Where(r => r.Sumber == SumberRaw.Supplier).ToDictionary(r => r.Tanggal, r => r.Tonase),
+            penjualanHarian);
+
         return new RingkasanDashboard(
             dari,
             sampai,
@@ -107,7 +141,8 @@ public class DashboardService
             piutang?.Nominal ?? 0,
             menungguJual,
             menungguAjuKas,
-            await _stok.HitungSaldoAsync());
+            await _stok.HitungSaldoAsync(),
+            harian);
     }
 
     // BR-28: target yang rentangnya mencakup hari ini (BR-27 menjamin paling banyak satu);
