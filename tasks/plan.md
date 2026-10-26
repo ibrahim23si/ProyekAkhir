@@ -106,7 +106,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] **Checkpoint 7**
 
 ### Fase 8 – Dashboard & laporan
-- [ ] 8.1 Kartu dashboard (M)
+- [x] 8.1 Kartu dashboard (M)
 - [ ] 8.2 Grafik Chart.js (S)
 - [ ] 8.3 Laporan operasional + ekspor CSV (M)
 - [ ] 8.4 Laporan penjualan & keuangan (M)

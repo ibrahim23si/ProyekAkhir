@@ -440,8 +440,10 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 8.1: Kartu dashboard (BR-28, BR-29, BR-33)
 **Kriteria terima:**
-- [ ] Semua kartu di bagian 6; filter periode default bulan berjalan
-- [ ] Saldo memakai `StokService.HitungSaldo` (sama dengan halaman Stok, T084)
+- [x] Semua kartu di bagian 6; filter periode default bulan berjalan
+- [x] Saldo memakai `StokService.HitungSaldo` (sama dengan halaman Stok, T084)
+- [x] Keputusan: penjualan approved masuk periode menurut **tanggal tiket Timbangan**; capaian target memakai rentang target yang mencakup hari ini (bukan filter); piutang & menunggu approval = kondisi saat ini; tanggal filter terbalik ditukar
+**Verifikasi:** 113 unit test lulus (+7 `DashboardTests`: persen capaian 1 desimal, target 0, produktivitas, tanpa jam → null). HTTP: dashboard 200 untuk ketiga role; kartu Oktober sama dengan query langsung DB — Raw tambang 950,50 t, produktivitas 100,05 t/jam (950,50 ÷ 9,50), supplier 200, Tanah 350,25, keluar 87,25 t (jual 82,25 / keluar 5 / UTM 0), penjualan Rp 12.737.500 / 82,25 t, kas debit Rp 4.737.500, piutang 2 / Rp 7.000.000, menunggu 0/0; T084 saldo 11 material di dashboard identik dengan halaman Stok; September → angka periode 0, piutang tetap; tanggal terbalik ditukar; target uji Okt 2.000 t (SA) → capaian 47,5% (950,50 dari 2.000), tetap 47,5% walau filter September, target uji dihapus; tautan "Lihat piutang" hanya kasir, "Periksa sekarang" hanya SA saat ada yang menunggu.
 **Dependensi:** Checkpoint 7 · **Ukuran:** M
 
 ### Tugas 8.2: Grafik Chart.js (versi dipatok)

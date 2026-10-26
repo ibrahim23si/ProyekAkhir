@@ -53,6 +53,7 @@ builder.Services.AddScoped<ApprovalService>();
 builder.Services.AddScoped<PiutangService>();
 builder.Services.AddScoped<AjuKasService>();
 builder.Services.AddScoped<KasService>();
+builder.Services.AddScoped<DashboardService>();
 
 var app = builder.Build();
 

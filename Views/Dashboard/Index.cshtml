@@ -1,10 +1,157 @@
+@using ProyekAkhir.Models.Enums
+@model ProyekAkhir.Services.RingkasanDashboard
 @{
     ViewData["Title"] = "Dashboard";
     var role = User.FindFirstValue(ClaimTypes.Role);
+    var menunggu = Model.MenungguJual + Model.MenungguAjuKas;
 }
 
-<h1 class="h4 mb-3">Dashboard @Roles.NamaTampilan(role)</h1>
-<p>Selamat datang, <strong>@User.Identity!.Name</strong>.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h1 class="h4 m-0">Dashboard @Roles.NamaTampilan(role)</h1>
+        <div class="text-muted">Selamat datang, <strong>@User.Identity!.Name</strong>.</div>
+    </div>
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-end gap-2">
+        <div>
+            <label class="form-label small mb-0" for="dari">Dari</label>
+            <input id="dari" name="dari" type="date" class="form-control form-control-sm" value="@Model.Dari.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label small mb-0" for="sampai">Sampai</label>
+            <input id="sampai" name="sampai" type="date" class="form-control form-control-sm" value="@Model.Sampai.ToString("yyyy-MM-dd")" />
+        </div>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Tampilkan</button>
+    </form>
+</div>
 
-@* Sementara. Kartu ringkasan dan grafik dibuat di Fase 8 (F-16). *@
-<p class="text-muted">Ringkasan produksi, stok, penjualan, dan kas akan ditampilkan di halaman ini.</p>
+<p class="small text-muted mb-3">
+    Periode @Format.Tanggal(Model.Dari) – @Format.Tanggal(Model.Sampai).
+    Capaian target, piutang, dan transaksi menunggu menunjukkan kondisi saat ini.
+</p>
+
+<div class="row g-3 mb-4">
+    @* BR-28 *@
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Capaian target aktif</div>
+                @if (Model.Target is { } c)
+                {
+                    <div class="fs-4 fw-semibold">@c.Persen.ToString("N1", System.Globalization.CultureInfo.GetCultureInfo("id-ID"))%</div>
+                    <div class="progress my-2" role="progressbar" aria-label="Capaian target" aria-valuenow="@Math.Min(c.Persen, 100)" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar @(c.Persen >= 100 ? "bg-success" : "")" style="width: @Math.Min(c.Persen, 100).ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                    <div class="small">
+                        @Format.Angka(c.Realisasi) dari @Format.Angka(c.Target.TonaseTarget) ton Raw tambang
+                        <div class="text-muted">@Format.Tanggal(c.Target.TanggalMulai) – @Format.Tanggal(c.Target.TanggalSelesai)</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted mt-2">Tidak ada target yang berlaku hari ini.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Produksi Raw tambang</div>
+                <div class="fs-4 fw-semibold">@Format.Angka(Model.RawTambang) <span class="fs-6 fw-normal">ton</span></div>
+                @* BR-29 *@
+                <div class="small">Produktivitas: <strong>@(Model.Produktivitas is null ? "-" : Format.Angka(Model.Produktivitas) + " ton/jam")</strong></div>
+                <hr class="my-2" />
+                <div class="small d-flex justify-content-between"><span>Raw dari supplier</span><strong>@Format.Angka(Model.RawSupplier) ton</strong></div>
+                <div class="small d-flex justify-content-between"><span>Produksi Tanah</span><strong>@Format.Angka(Model.Tanah) ton</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Tonase keluar per jenis</div>
+                <div class="fs-4 fw-semibold">@Format.Angka(Model.KeluarPerJenis.Values.Sum()) <span class="fs-6 fw-normal">ton</span></div>
+                @foreach (var (jenis, ton) in Model.KeluarPerJenis)
+                {
+                    <div class="small d-flex justify-content-between"><span>@Label.JenisKeluar(jenis)</span><strong>@Format.Angka(ton) ton</strong></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Penjualan disetujui</div>
+                <div class="fs-4 fw-semibold">@Format.Rupiah(Model.PenjualanRupiah)</div>
+                <div class="small">@Format.Angka(Model.PenjualanTon) ton (menurut tanggal tiket)</div>
+                <hr class="my-2" />
+                <div class="small d-flex justify-content-between"><span>Penerimaan kas (debit)</span><strong>@Format.Rupiah(Model.PenerimaanKas)</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Piutang belum lunas</div>
+                <div class="fs-4 fw-semibold">@Format.Rupiah(Model.PiutangNominal)</div>
+                <div class="small">@Model.PiutangJumlah piutang</div>
+                @if (role == Roles.Kasir)
+                {
+                    <a asp-controller="Piutang" asp-action="Index" class="small">Lihat piutang</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 @(menunggu > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="small text-muted">Transaksi menunggu approval</div>
+                <div class="fs-4 fw-semibold">@menunggu</div>
+                <div class="small d-flex justify-content-between"><span>Jual Material</span><strong>@Model.MenungguJual</strong></div>
+                <div class="small d-flex justify-content-between"><span>Aju Kas</span><strong>@Model.MenungguAjuKas</strong></div>
+                @if (role == Roles.SuperAdmin && menunggu > 0)
+                {
+                    <a asp-controller="Approval" asp-action="@(Model.MenungguJual > 0 ? "Index" : "AjuKas")" class="small">Periksa sekarang</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* BR-33: saldo dari StokService, sama dengan halaman Stok (T084) *@
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 m-0">Saldo stok saat ini</h2>
+    <a asp-controller="Stok" asp-action="Index" class="small">Halaman Stok</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Kelompok</th>
+                <th>Material</th>
+                <th class="text-end">Saldo (ton)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Saldo)
+            {
+                <tr>
+                    <td class="text-muted">@Label.Kelompok(s.Material.Kelompok)</td>
+                    <td>@s.Material.Kode – @s.Material.Nama</td>
+                    <td class="text-end fw-semibold @(s.Negatif ? "text-danger" : "")">
+                        @Format.Angka(s.Saldo)
+                        @if (s.Negatif)
+                        {
+                            <span class="badge text-bg-danger ms-1">Negatif</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

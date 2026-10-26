@@ -1,0 +1,129 @@
+using Microsoft.EntityFrameworkCore;
+using ProyekAkhir.Data;
+using ProyekAkhir.Helpers;
+using ProyekAkhir.Models.Entities;
+using ProyekAkhir.Models.Enums;
+
+namespace ProyekAkhir.Services;
+
+// Target yang mencakup hari ini dan realisasinya (BR-28)
+public record CapaianTarget(Target Target, decimal Realisasi, decimal Persen);
+
+// Isi kartu dashboard untuk satu periode (F-16, bagian 6)
+public record RingkasanDashboard(
+    DateOnly Dari,
+    DateOnly Sampai,
+    CapaianTarget? Target,
+    decimal RawTambang,
+    decimal RawSupplier,
+    decimal Tanah,
+    decimal? Produktivitas,
+    IReadOnlyDictionary<JenisKeluar, decimal> KeluarPerJenis,
+    decimal PenjualanTon,
+    decimal PenjualanRupiah,
+    decimal PenerimaanKas,
+    int PiutangJumlah,
+    decimal PiutangNominal,
+    int MenungguJual,
+    int MenungguAjuKas,
+    IReadOnlyList<SaldoMaterial> Saldo);
+
+// Ringkasan dashboard. Saldo stok diambil dari StokService agar sama dengan halaman Stok (BR-33, T084).
+public class DashboardService
+{
+    private readonly ApplicationDbContext _db;
+    private readonly StokService _stok;
+
+    public DashboardService(ApplicationDbContext db, StokService stok)
+    {
+        _db = db;
+        _stok = stok;
+    }
+
+    // ---------- Kelas murni ----------
+
+    // BR-28: realisasi ÷ target × 100, satu desimal
+    public static decimal PersenCapaian(decimal realisasi, decimal target) =>
+        target <= 0 ? 0 : Math.Round(realisasi / target * 100, 1, MidpointRounding.AwayFromZero);
+
+    // BR-29: Σ tonase Raw tambang ÷ Σ total jam; null jika belum ada jam kerja
+    public static decimal? Produktivitas(decimal tonase, decimal totalJam) =>
+        totalJam <= 0 ? null : Math.Round(tonase / totalJam, 2, MidpointRounding.AwayFromZero);
+
+    // ---------- Database ----------
+
+    public async Task<RingkasanDashboard> HitungAsync(DateOnly dari, DateOnly sampai)
+    {
+        var raw = await _db.ProduksiRaw
+            .Where(p => p.Tanggal >= dari && p.Tanggal <= sampai)
+            .GroupBy(p => p.Sumber)
+            .Select(g => new { Sumber = g.Key, Tonase = g.Sum(p => p.Tonase), Jam = g.Sum(p => p.TotalJam ?? 0) })
+            .ToListAsync();
+        var tambang = raw.FirstOrDefault(r => r.Sumber == SumberRaw.Tambang);
+
+        var tanah = await _db.ProduksiTanah
+            .Where(p => p.Tanggal >= dari && p.Tanggal <= sampai)
+            .SumAsync(p => p.Tonase);
+
+        var keluar = await _db.Timbangan
+            .Where(t => t.Tanggal >= dari && t.Tanggal <= sampai)
+            .GroupBy(t => t.JenisKeluar)
+            .Select(g => new { Jenis = g.Key, Netto = g.Sum(t => t.Netto) })
+            .ToDictionaryAsync(g => g.Jenis, g => g.Netto);
+
+        // Penjualan disetujui, masuk periode menurut tanggal tiket Timbangan (hari material keluar)
+        var penjualan = await _db.JualMaterial
+            .Where(j => j.Status == StatusApproval.Approved && j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai)
+            .GroupBy(_ => 1)
+            .Select(g => new { Ton = g.Sum(j => j.Timbangan!.Netto), Rupiah = g.Sum(j => j.TotalHarga) })
+            .FirstOrDefaultAsync();
+
+        var kasMasuk = await _db.LapKas
+            .Where(k => k.Jenis == JenisKas.Debit && k.Tanggal >= dari && k.Tanggal <= sampai)
+            .SumAsync(k => k.Nominal);
+
+        // Status saat ini, tidak bergantung periode
+        var piutang = await _db.Piutang
+            .Where(p => p.Status == StatusPiutang.BelumLunas)
+            .GroupBy(_ => 1)
+            .Select(g => new { Jumlah = g.Count(), Nominal = g.Sum(p => p.Nominal) })
+            .FirstOrDefaultAsync();
+        var menungguJual = await _db.JualMaterial.CountAsync(j => j.Status == StatusApproval.Pending);
+        var menungguAjuKas = await _db.AjuKas.CountAsync(a => a.Status == StatusApproval.Pending);
+
+        return new RingkasanDashboard(
+            dari,
+            sampai,
+            await CapaianTargetAktifAsync(),
+            tambang?.Tonase ?? 0,
+            raw.FirstOrDefault(r => r.Sumber == SumberRaw.Supplier)?.Tonase ?? 0,
+            tanah,
+            Produktivitas(tambang?.Tonase ?? 0, tambang?.Jam ?? 0),
+            Enum.GetValues<JenisKeluar>().ToDictionary(j => j, j => keluar.GetValueOrDefault(j)),
+            penjualan?.Ton ?? 0,
+            penjualan?.Rupiah ?? 0,
+            kasMasuk,
+            piutang?.Jumlah ?? 0,
+            piutang?.Nominal ?? 0,
+            menungguJual,
+            menungguAjuKas,
+            await _stok.HitungSaldoAsync());
+    }
+
+    // BR-28: target yang rentangnya mencakup hari ini (BR-27 menjamin paling banyak satu);
+    // realisasi = Produksi Raw tambang di dalam rentang target tersebut
+    private async Task<CapaianTarget?> CapaianTargetAktifAsync()
+    {
+        var hariIni = Format.HariIniJakarta();
+        var target = await _db.Targets.FirstOrDefaultAsync(t => t.TanggalMulai <= hariIni && t.TanggalSelesai >= hariIni);
+        if (target is null)
+        {
+            return null;
+        }
+
+        var realisasi = await _db.ProduksiRaw
+            .Where(p => p.Sumber == SumberRaw.Tambang && p.Tanggal >= target.TanggalMulai && p.Tanggal <= target.TanggalSelesai)
+            .SumAsync(p => p.Tonase);
+        return new CapaianTarget(target, realisasi, PersenCapaian(realisasi, target.TonaseTarget));
+    }
+}
