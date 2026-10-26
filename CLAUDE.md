@@ -49,7 +49,7 @@ SDK .NET terpasang di:
 
 Versi SDK yang terkonfirmasi:
 
-`10.0.401`
+`10.0.402` (diperiksa 2026-10-26)
 
 Perintah `dotnet --info` berfungsi. Masalah VS Code yang sebelumnya tidak menemukan `dotnet` sudah diatasi dengan membuka VS Code dari Terminal.
 
@@ -101,27 +101,37 @@ Helper `Helpers/Format.cs` (tampilan id-ID, waktu Asia/Jakarta) dan `Helpers/Rol
 
 Project sudah memakai git (branch `master`).
 
+Repository GitHub (private):
+
+- Aplikasi: https://github.com/ibrahim23si/ProyekAkhir
+- Unit test: https://github.com/ibrahim23si/ProyekAkhir.Tests (folder `~/Developer/CSharp/ProyekAkhir.Tests`, repo git sendiri, di luar folder aplikasi sesuai spesifikasi bagian 7)
+
+Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
+
+Migration yang sudah diterapkan: `InitialSchemaTahap2` (Fase 1) dan `TambahNopolProduksiRaw` (Tugas 4.8).
+
+Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
+
+Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa menyentuh data lain:
+
+- `dotnet run -- demo isi` mengisi data 1 Sep – 25 Okt 2026
+- `dotnet run -- demo hapus` menghapus data demo saja
+
 ## 6. Status terakhir yang terkonfirmasi
 
-Perintah berikut berhasil:
+Per 2026-10-26:
 
-`dotnet build`
-
-Hasil terakhir:
-
-`Build succeeded`
-
-Project berhasil dikompilasi dan menghasilkan `bin/Debug/net10.0/ProyekAkhir.dll`.
-
-Namun, keberhasilan build belum membuktikan bahwa aplikasi berhasil terhubung ke PostgreSQL.
+- Fase 0 s.d. 9 selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) menunggu dijalankan saya dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
+- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 119 test lulus, termasuk whitebox WB-01 s.d. WB-09.
+- Aplikasi terhubung ke PostgreSQL dan diuji lewat HTTP di setiap tugas (rincian di `tasks/todo.md`).
+- Dokumen untuk laporan: `docs/PENGUJIAN_WHITEBOX.md` dan `docs/hasil-whitebox.txt`.
 
 ## 7. Pekerjaan berikutnya
 
-- Ikuti rencana kerja di `docs/SPESIFIKASI_SISTEM.md` bagian 8, mulai dari fase yang belum dicentang.
-- Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan pertanyaan terbuka di `tasks/plan.md`. Centang tugas di sana setelah selesai.
-- Fase 0 selesai (2026-10-21). Berikutnya Fase 1.
+- Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan keputusan di `tasks/plan.md`. Centang tugas di sana setelah selesai.
+- Sisa: tindak lanjut hasil uji manual 10.1 dari saya (tangkapan layar / nomor langkah yang tidak sesuai), lalu tutup Fase 10.
+- Belum dicek di browser/Excel: JavaScript (baris dinamis, netto, total, isian yang muncul/tersembunyi), grafik dashboard, dan CSV di Excel. Jika CSV menumpuk di satu kolom, ganti `CsvLaporan.Pemisah` ke `';'`.
 - Model latihan `Pegawai` **tidak dipakai** karena tidak termasuk ruang lingkup. Jangan membuatnya.
-- Migration belum pernah dibuat. Migration pertama bernama `InitialSchemaTahap2` (Fase 1).
 - Setiap fase selesai: centang checklist dan isi bagian 10 (Log progres) di file spesifikasi.
 
 ## 8. Cara memulai setiap sesi
