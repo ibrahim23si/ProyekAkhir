@@ -11,7 +11,7 @@ using ProyekAkhir.Services;
 namespace ProyekAkhir.Controllers;
 
 // Laporan read-only + ekspor CSV (bagian 6). Akses per kelompok lewat [Authorize] (T013):
-// operasional = super_admin + admin_operasional; penjualan & keuangan menyusul (Tugas 8.4).
+// operasional = super_admin + admin_operasional; penjualan & keuangan = super_admin + kasir.
 public class LaporanController : Controller
 {
     private readonly ApplicationDbContext _db;
@@ -28,6 +28,7 @@ public class LaporanController : Controller
     {
         var role = User.FindFirstValue(ClaimTypes.Role);
         ViewBag.Operasional = role is Roles.SuperAdmin or Roles.AdminOperasional;
+        ViewBag.Keuangan = role is Roles.SuperAdmin or Roles.Kasir;
         return View();
     }
 
@@ -53,14 +54,54 @@ public class LaporanController : Controller
         ViewBag.Jenis = jenis;
         ViewBag.Dari = awal;
         ViewBag.Sampai = akhir;
+        ViewBag.FilterJenisKeluar = jenis == LaporanOperasional.Timbangan;
         ViewBag.JenisKeluar = jenisKeluar;
-        ViewBag.MaterialId = materialId;
         if (jenis == LaporanOperasional.MutasiStok)
         {
             ViewBag.PilihanMaterial = await _db.Materials
                 .OrderBy(m => m.Kelompok).ThenBy(m => m.Kode)
                 .Select(m => new SelectListItem($"{m.Kode} – {m.Nama}", m.Id.ToString(), m.Id == materialId))
                 .ToListAsync();
+        }
+
+        return View("Tabel", tabel);
+    }
+
+    // status untuk Jual Material & Aju Kas, statusPiutang untuk Piutang; Kas tanpa filter status
+    [Authorize(Roles = Roles.SuperAdmin + "," + Roles.Kasir)]
+    public async Task<IActionResult> Keuangan(LaporanKeuangan jenis, DateOnly? dari, DateOnly? sampai,
+        StatusApproval? status, StatusPiutang? statusPiutang, bool csv = false)
+    {
+        // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        var (awal, akhir) = Periode(dari, sampai);
+        var tabel = await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang);
+
+        if (csv)
+        {
+            return File(CsvLaporan.Buat(tabel), "text/csv; charset=utf-8", NamaFile(jenis.ToString(), awal, akhir));
+        }
+
+        ViewBag.Jenis = jenis;
+        ViewBag.Dari = awal;
+        ViewBag.Sampai = akhir;
+        if (jenis is LaporanKeuangan.JualMaterial or LaporanKeuangan.AjuKas)
+        {
+            ViewBag.NamaFilterStatus = "status";
+            ViewBag.FilterStatus = Enum.GetValues<StatusApproval>()
+                .Select(s => new SelectListItem(Label.Status(s), s.ToString(), s == status))
+                .ToList();
+        }
+        else if (jenis == LaporanKeuangan.Piutang)
+        {
+            ViewBag.NamaFilterStatus = "statusPiutang";
+            ViewBag.FilterStatus = Enum.GetValues<StatusPiutang>()
+                .Select(s => new SelectListItem(Label.StatusPiutang(s), s.ToString(), s == statusPiutang))
+                .ToList();
         }
 
         return View("Tabel", tabel);

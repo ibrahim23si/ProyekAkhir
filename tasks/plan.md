@@ -109,8 +109,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 8.1 Kartu dashboard (M)
 - [x] 8.2 Grafik Chart.js (S)
 - [x] 8.3 Laporan operasional + ekspor CSV (M)
-- [ ] 8.4 Laporan penjualan & keuangan (M)
-- [ ] **Checkpoint 8**
+- [x] 8.4 Laporan penjualan & keuangan (M)
+- [x] **Checkpoint 8**
 
 ### Fase 9 – Whitebox testing
 - [ ] 9.1 Project xUnit + WB-01 s.d. WB-09 (M)

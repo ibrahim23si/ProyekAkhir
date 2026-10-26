@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Laporan";
     var operasional = (bool)ViewBag.Operasional;
+    var keuangan = (bool)ViewBag.Keuangan;
 }
 
 <h1 class="h4 mb-3">Laporan</h1>
@@ -17,6 +18,20 @@
                     @foreach (var j in Enum.GetValues<LaporanOperasional>())
                     {
                         <a class="list-group-item list-group-item-action" asp-action="Operasional" asp-route-jenis="@j">@LaporanService.Judul(j)</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    @if (keuangan)
+    {
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">Penjualan dan keuangan</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var j in Enum.GetValues<LaporanKeuangan>())
+                    {
+                        <a class="list-group-item list-group-item-action" asp-action="Keuangan" asp-route-jenis="@j">@LaporanService.Judul(j)</a>
                     }
                 </div>
             </div>

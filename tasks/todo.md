@@ -461,10 +461,13 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 **Dependensi:** 8.1 · **Ukuran:** M
 
 ### Tugas 8.4: Laporan penjualan & keuangan
+- [x] `/Laporan/Keuangan` `[Authorize(SA, kasir)]`: Jual Material (periode tanggal tiket, filter status), Kas (saldo awal + saldo berjalan, sama dengan halaman Laporan Kas), Piutang (periode jatuh tempo, filter status), Aju Kas (filter status, termasuk refund); menu Laporan untuk semua role, daftar sesuai kelompok
+**Verifikasi:** HTTP: admin → AksesDitolak (halaman & CSV), SA & kasir 200; daftar laporan admin 6/0, SA 6/4, kasir 0/4; Oktober tabel = DB = CSV (JM 5, Kas 4 termasuk saldo awal, Piutang 2, Aju Kas 2), BOM; total JM 82,25 t / Rp 12.737.500 (= dashboard), Kas debit 4.737.500 / kredit 2.750.000 / saldo akhir 1.987.500 (= halaman Laporan Kas), Piutang Rp 2.000.000, Aju Kas Rp 3.950.000 / refund 300.000; filter status JM Disetujui 5 / Menunggu 0, Aju Kas Ditolak 1 (ikut ke CSV), Piutang Belum lunas 1, Piutang November 1 (Rp 6.000.000); jenis/status tidak dikenal → 400; regresi operasional (filter jenis keluar tetap, filter status tidak muncul).
 **Dependensi:** 8.3 · **Ukuran:** M
 
 ### Checkpoint 8
-- [ ] Build · commit · centang spesifikasi + log
+- [x] Build · centang spesifikasi + log — T013 (laporan per kelompok role) dan T084 (saldo dashboard = Stok) terbukti
+- [ ] Commit (dijalankan Baim) · Baim cek grafik di browser dan CSV di Excel
 
 ---
 

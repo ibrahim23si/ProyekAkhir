@@ -14,6 +14,15 @@ public enum LaporanOperasional
     MutasiStok,
 }
 
+// Laporan penjualan dan keuangan (F-17), akses super_admin + kasir
+public enum LaporanKeuangan
+{
+    JualMaterial,
+    Kas,
+    Piutang,
+    AjuKas,
+}
+
 // Angka = rata kanan di tabel dan ditulis sebagai angka di CSV
 public record KolomLaporan(string Nama, bool Angka = false);
 
