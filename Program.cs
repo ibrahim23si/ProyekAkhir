@@ -54,6 +54,7 @@ builder.Services.AddScoped<PiutangService>();
 builder.Services.AddScoped<AjuKasService>();
 builder.Services.AddScoped<KasService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<LaporanService>();
 
 var app = builder.Build();
 

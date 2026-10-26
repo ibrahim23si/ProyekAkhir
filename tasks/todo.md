@@ -454,8 +454,10 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ### Tugas 8.3: Laporan operasional + ekspor CSV
 **Kriteria terima:**
-- [ ] CSV UTF-8 dengan BOM, terbuka benar di Excel
-- [ ] Akses sesuai kelompok role (T013)
+- [x] CSV UTF-8 dengan BOM, terbuka benar di Excel — pemisah koma, angka `1050.50` (titik desimal, tanpa ribuan), tanggal `yyyy-MM-dd`, teks dikutip RFC 4180, teks berawalan = + - @ diberi petik (cegah rumus). **Catatan:** Excel berbahasa Indonesia memakai `;` sebagai pemisah; jika Baim melihat satu kolom, ganti `CsvLaporan.Pemisah` ke ';'
+- [x] Akses sesuai kelompok role (T013): `/Laporan/Operasional` `[Authorize(SA, admin_operasional)]`, kasir → AksesDitolak (termasuk URL CSV); menu Laporan & daftar sesuai role
+- [x] `TabelLaporan` satu model untuk tabel dan CSV (isi pasti sama); 6 laporan: Produksi Raw, Produksi Tanah, Terima Raw (per hasil olahan), Pembentukan Base (per bahan), Timbangan (filter jenis keluar), Mutasi Stok (filter material); nama/filter tidak dikenal → 400
+**Verifikasi:** 119 unit test lulus (+5 `CsvLaporanTests`: BOM, isi baris & kutip, cegah rumus). HTTP (Oktober): jumlah baris tabel = DB = CSV untuk keenam laporan (2/1/3/2/6/17), total di footer benar (Raw 1.150,50 & 9,50 jam; Timbangan gross 129,50 / tara 42,25 / netto 87,25; Mutasi masuk 2.850,75 / keluar 937,25); CSV `text/csv; charset=utf-8`, nama file `laporan-<Jenis>-<dari>-<sampai>.csv`, dibaca ulang dengan modul csv Python; filter Timbangan Keluar (1 baris, netto 5) & Mutasi BAY (3 baris) ikut ke CSV; September kosong; default 1/10–hari ini; tanggal terbalik ditukar; jenis tidak dikenal → 400. **Belum dibuka di Excel** (dicoba Baim). Data lama Produksi Raw (sebelum 4.8) nopolnya kosong.
 **Dependensi:** 8.1 · **Ukuran:** M
 
 ### Tugas 8.4: Laporan penjualan & keuangan

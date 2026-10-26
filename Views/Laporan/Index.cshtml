@@ -1,0 +1,25 @@
+@using ProyekAkhir.Services
+@{
+    ViewData["Title"] = "Laporan";
+    var operasional = (bool)ViewBag.Operasional;
+}
+
+<h1 class="h4 mb-3">Laporan</h1>
+<p class="text-muted">Laporan hanya untuk dibaca. Setiap laporan bisa difilter per periode dan diekspor ke CSV (Excel).</p>
+
+<div class="row g-4">
+    @if (operasional)
+    {
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">Operasional</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var j in Enum.GetValues<LaporanOperasional>())
+                    {
+                        <a class="list-group-item list-group-item-action" asp-action="Operasional" asp-route-jenis="@j">@LaporanService.Judul(j)</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
