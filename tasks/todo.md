@@ -487,4 +487,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 - [ ] 10.1 Uji manual alur lengkap per role (dijalankan Baim)
 - [ ] 10.2 Rapikan tampilan
-- [ ] 10.3 Data contoh demo sidang (seed terpisah, bisa dihapus)
+- [x] 10.3 Data contoh demo sidang (seed terpisah, bisa dihapus) — `Data/DemoData.cs`, perintah `dotnet run -- demo isi` / `dotnet run -- demo hapus` (berhenti tanpa menyalakan web)
+  - Keputusan Baim 2026-10-26: **ditambahkan** di atas data uji (tidak menghapus), periode **1 Sep – 25 Okt 2026**, mitra **fiktif** (5 customer, 2 supplier, 2 transporter)
+  - Penanda: nomor tiket `DEMO-`, keterangan `[Demo]`, nama mitra di daftar; mitra dihapus hanya jika tak dipakai data lain
+  - Transaksi stok lewat service aplikasi (ProduksiRaw/Tanah, TerimaRaw, PembentukanBase, Timbangan); keuangan dibuat dengan validator & helper yang sama; tiap langkah dijalankan **atas nama** akun sesuai role (created_by: admin = operasional, kasir = penjualan/kas/aju kas, SA = approval/target); created_at/approved_at/tanggal kas disesuaikan tanggal transaksi; Random seed tetap → hasil selalu sama
+  - Isi: 47 hari kerja; 63 Produksi Raw (tambang harian + supplier Sel/Jum), 23 Tanah, 47 Terima Raw (6 olahan), 23 Pembentukan Base (BSA/BSB), 149 tiket (jual/keluar/UTM), 106 JM (96 disetujui → 78 kas + 18 piutang, 5 ditolak, 5 menunggu), 7 aju kas (5 disetujui, 3 refund, 1 ditolak, 1 menunggu), 4 kas manual, target Sep 10.000 t & Okt 11.000 t
+**Verifikasi:** cadangan `pg_dump` dibuat sebelum mengubah data; saldo total = saldo sebelum + saldo demo untuk 11 material; 0 JM tidak konsisten (approved tanpa kas/piutang atau sebaliknya), nomor JM = tanggal tiket, total = netto × harga; `demo isi` kedua ditolak; `demo hapus` → jumlah baris 16 tabel & saldo stok **identik** dengan sebelum demo (diff kosong); isi ulang menghasilkan data identik; perintah tak dikenal diberi pesan. Aplikasi: dashboard Okt capaian 88,1%, 6 menunggu approval, grafik 56 hari, tidak ada saldo negatif, 8 piutang lewat jatuh tempo tersorot, laporan Kas Sep–Okt 91 baris.

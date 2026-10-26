@@ -690,7 +690,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 - [ ] Uji manual alur lengkap per role.
 - [ ] Rapikan tampilan.
-- [ ] Buat data contoh untuk demo sidang (seed terpisah, bisa dihapus).
+- [x] Buat data contoh untuk demo sidang (seed terpisah, bisa dihapus). `dotnet run -- demo isi` / `dotnet run -- demo hapus` (`Data/DemoData.cs`).
 
 ---
 

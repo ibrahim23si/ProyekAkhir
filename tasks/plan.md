@@ -118,7 +118,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 ### Fase 10 – Perapihan
 - [ ] 10.1 Uji manual alur per role
 - [ ] 10.2 Rapikan tampilan
-- [ ] 10.3 Data contoh demo (seed terpisah, bisa dihapus)
+- [x] 10.3 Data contoh demo (seed terpisah, bisa dihapus)
 
 ## Risiko dan mitigasi
 

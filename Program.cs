@@ -61,6 +61,13 @@ var app = builder.Build();
 // Isi data awal (material dan Super Admin) jika belum ada
 await SeedData.JalankanAsync(app.Services);
 
+// Data demo sidang: "dotnet run -- demo isi" / "dotnet run -- demo hapus", lalu berhenti tanpa menyalakan web
+if (args.Length >= 2 && args[0] == "demo")
+{
+    await DemoData.JalankanAsync(app.Services, args[1]);
+    return;
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
