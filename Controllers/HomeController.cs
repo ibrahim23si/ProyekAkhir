@@ -5,23 +5,23 @@ using ProyekAkhir.Models;
 
 namespace ProyekAkhir.Controllers;
 
+// Halaman galat aplikasi. Halaman awal ada di DashboardController.
 public class HomeController : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
-
     // Halaman error harus bisa tampil walau belum login
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    // Kode status tanpa isi (mis. 404 alamat salah, 400 permintaan tidak valid) diganti halaman ramah
+    [AllowAnonymous]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Status(int kode)
+    {
+        ViewBag.Kode = kode;
+        return View();
     }
 }

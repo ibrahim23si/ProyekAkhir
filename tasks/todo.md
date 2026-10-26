@@ -485,8 +485,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ## Fase 10 – Perapihan
 
-- [ ] 10.1 Uji manual alur lengkap per role (dijalankan Baim)
-- [ ] 10.2 Rapikan tampilan
+- [ ] 10.1 Uji manual alur lengkap per role (dijalankan Baim) — panduan siap: `docs/PANDUAN_UJI_MANUAL.md` (A login/akses 10 langkah, B Super Admin 13, C Admin 19, D Kasir 17, E alur demo lintas role 7; 🖥️ = hanya bisa dicek di browser: JS baris dinamis/netto/total/toggle isian, grafik, CSV di Excel)
+- [x] 10.2 Rapikan tampilan (sisi kode) — penanda menu aktif (item + induk dropdown, JualMaterial dibedakan per action); hapus halaman template `Home/Index` & `Home/Privacy` (Inggris, tak terpakai); halaman Error berbahasa Indonesia tanpa teks developer; halaman status ramah 404/400/403 (`UseStatusCodePagesWithReExecute` → `Home/Status`). Tidak ada teks Inggris tersisa selain tombol "Login"
+**Verifikasi:** HTTP: menu aktif benar di 11 halaman (mis. /Customer → Data Master + Customer, /JualMaterial/TiketTersedia → Penjualan + Tiket Tersedia); /Home/Index, /Home/Privacy, alamat ngawur (login & tamu), data tak ada → 404 "Halaman tidak ditemukan"; laporan jenis ngawur → 400 "Permintaan tidak valid"; /Home/Error tampil berbahasa Indonesia; regresi: redirect login, AksesDitolak, CSV, file statis tetap normal. **Tampilan visual belum dilihat** (masukan Baim lewat tangkapan layar)
 - [x] 10.3 Data contoh demo sidang (seed terpisah, bisa dihapus) — `Data/DemoData.cs`, perintah `dotnet run -- demo isi` / `dotnet run -- demo hapus` (berhenti tanpa menyalakan web)
   - Keputusan Baim 2026-10-26: **ditambahkan** di atas data uji (tidak menghapus), periode **1 Sep – 25 Okt 2026**, mitra **fiktif** (5 customer, 2 supplier, 2 transporter)
   - Penanda: nomor tiket `DEMO-`, keterangan `[Demo]`, nama mitra di daftar; mitra dihapus hanya jika tak dipakai data lain

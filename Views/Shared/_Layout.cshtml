@@ -13,6 +13,13 @@
     @{
         var sudahLogin = User.Identity?.IsAuthenticated == true;
         var role = User.FindFirstValue(ClaimTypes.Role);
+        var controllerAktif = ViewContext.RouteData.Values["controller"] as string;
+        var actionAktif = ViewContext.RouteData.Values["action"] as string;
+
+        // Penanda menu halaman yang sedang dibuka; action diisi jika satu controller punya dua item menu
+        string Aktif(string controller, string? action = null) =>
+            controller == controllerAktif && (action is null || action == actionAktif) ? " active fw-semibold" : "";
+        string AktifSalahSatu(params string[] controllers) => controllers.Contains(controllerAktif) ? " active fw-semibold" : "";
     }
     <header>
         <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom box-shadow mb-3">
@@ -26,77 +33,76 @@
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <div class="collapse navbar-collapse" id="menuUtama">
-                        @* Menu sesuai role (spesifikasi bagian 3). Item ditambahkan saat halamannya dibuat. *@
+                        @* Menu sesuai role (spesifikasi bagian 3) *@
                         <ul class="navbar-nav me-auto">
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                                <a class="nav-link text-dark@(Aktif("Dashboard"))" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Stok" asp-action="Index">Stok</a>
+                                <a class="nav-link text-dark@(Aktif("Stok"))" asp-controller="Stok" asp-action="Index">Stok</a>
                             </li>
                             @* Semua role punya laporan; daftar di halaman Laporan sesuai kelompok role *@
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Laporan" asp-action="Index">Laporan</a>
+                                <a class="nav-link text-dark@(Aktif("Laporan"))" asp-controller="Laporan" asp-action="Index">Laporan</a>
                             </li>
 
                             @if (role is Roles.SuperAdmin or Roles.AdminOperasional)
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Data Master</a>
+                                    <a class="nav-link dropdown-toggle text-dark@(AktifSalahSatu("Material", "Customer", "Supplier", "Transporter"))" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Data Master</a>
                                     <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="Material" asp-action="Index">Material</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Customer" asp-action="Index">Customer</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Supplier" asp-action="Index">Supplier</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Transporter" asp-action="Index">Transporter</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Material"))" asp-controller="Material" asp-action="Index">Material</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Customer"))" asp-controller="Customer" asp-action="Index">Customer</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Supplier"))" asp-controller="Supplier" asp-action="Index">Supplier</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Transporter"))" asp-controller="Transporter" asp-action="Index">Transporter</a></li>
                                     </ul>
                                 </li>
                             }
 
                             @if (role == Roles.SuperAdmin)
                             {
-                                @* Fase 7: approval aju kas ditambahkan ke halaman Approval. *@
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Approval" asp-action="Index">Approval</a>
+                                    <a class="nav-link text-dark@(Aktif("Approval"))" asp-controller="Approval" asp-action="Index">Approval</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Target" asp-action="Index">Target</a>
+                                    <a class="nav-link text-dark@(Aktif("Target"))" asp-controller="Target" asp-action="Index">Target</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Pengguna" asp-action="Index">Pengguna</a>
+                                    <a class="nav-link text-dark@(Aktif("Pengguna"))" asp-controller="Pengguna" asp-action="Index">Pengguna</a>
                                 </li>
                             }
 
                             @if (role == Roles.AdminOperasional)
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Produksi</a>
+                                    <a class="nav-link dropdown-toggle text-dark@(AktifSalahSatu("ProduksiRaw", "ProduksiTanah", "TerimaRaw", "PembentukanBase"))" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Produksi</a>
                                     <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="ProduksiRaw" asp-action="Index">Produksi Raw</a></li>
-                                        <li><a class="dropdown-item" asp-controller="ProduksiTanah" asp-action="Index">Produksi Tanah</a></li>
-                                        <li><a class="dropdown-item" asp-controller="TerimaRaw" asp-action="Index">Terima Raw</a></li>
-                                        <li><a class="dropdown-item" asp-controller="PembentukanBase" asp-action="Index">Pembentukan Base</a></li>
+                                        <li><a class="dropdown-item@(Aktif("ProduksiRaw"))" asp-controller="ProduksiRaw" asp-action="Index">Produksi Raw</a></li>
+                                        <li><a class="dropdown-item@(Aktif("ProduksiTanah"))" asp-controller="ProduksiTanah" asp-action="Index">Produksi Tanah</a></li>
+                                        <li><a class="dropdown-item@(Aktif("TerimaRaw"))" asp-controller="TerimaRaw" asp-action="Index">Terima Raw</a></li>
+                                        <li><a class="dropdown-item@(Aktif("PembentukanBase"))" asp-controller="PembentukanBase" asp-action="Index">Pembentukan Base</a></li>
                                     </ul>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Timbangan" asp-action="Index">Timbangan</a>
+                                    <a class="nav-link text-dark@(Aktif("Timbangan"))" asp-controller="Timbangan" asp-action="Index">Timbangan</a>
                                 </li>
                             }
 
                             @if (role == Roles.Kasir)
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Penjualan</a>
+                                    <a class="nav-link dropdown-toggle text-dark@(AktifSalahSatu("JualMaterial", "Piutang"))" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Penjualan</a>
                                     <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="JualMaterial" asp-action="TiketTersedia">Tiket Tersedia</a></li>
-                                        <li><a class="dropdown-item" asp-controller="JualMaterial" asp-action="Index">Jual Material</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Piutang" asp-action="Index">Piutang</a></li>
+                                        <li><a class="dropdown-item@(Aktif("JualMaterial", "TiketTersedia"))" asp-controller="JualMaterial" asp-action="TiketTersedia">Tiket Tersedia</a></li>
+                                        <li><a class="dropdown-item@(Aktif("JualMaterial", "Index"))" asp-controller="JualMaterial" asp-action="Index">Jual Material</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Piutang"))" asp-controller="Piutang" asp-action="Index">Piutang</a></li>
                                     </ul>
                                 </li>
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kas</a>
+                                    <a class="nav-link dropdown-toggle text-dark@(AktifSalahSatu("Kas", "AjuKas"))" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kas</a>
                                     <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="Kas" asp-action="Index">Laporan Kas</a></li>
-                                        <li><a class="dropdown-item" asp-controller="AjuKas" asp-action="Index">Aju Kas</a></li>
+                                        <li><a class="dropdown-item@(Aktif("Kas"))" asp-controller="Kas" asp-action="Index">Laporan Kas</a></li>
+                                        <li><a class="dropdown-item@(Aktif("AjuKas"))" asp-controller="AjuKas" asp-action="Index">Aju Kas</a></li>
                                     </ul>
                                 </li>
                             }

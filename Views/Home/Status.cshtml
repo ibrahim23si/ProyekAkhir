@@ -1,0 +1,20 @@
+@{
+    var kode = (int)ViewBag.Kode;
+    var (judul, pesan) = kode switch
+    {
+        404 => ("Halaman tidak ditemukan", "Alamat yang dibuka tidak ada atau datanya sudah dihapus."),
+        400 => ("Permintaan tidak valid", "Isian atau alamat yang dikirim tidak dapat diproses."),
+        403 => ("Akses ditolak", "Anda tidak memiliki izin untuk mengakses halaman ini."),
+        _ => ("Terjadi kesalahan", "Permintaan tidak dapat diproses."),
+    };
+    ViewData["Title"] = judul;
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6 text-center">
+        <div class="display-6 text-muted mb-2">@kode</div>
+        <h1 class="h4 mb-3">@judul</h1>
+        <p class="text-muted">@pesan</p>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">Kembali ke Dashboard</a>
+    </div>
+</div>

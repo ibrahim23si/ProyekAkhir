@@ -75,6 +75,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Respons 4xx tanpa isi (404 alamat salah, 400 dari BadRequest) ditampilkan sebagai halaman berbahasa Indonesia
+app.UseStatusCodePagesWithReExecute("/Home/Status", "?kode={0}");
+
 app.UseHttpsRedirection();
 
 // Model binding selalu memakai InvariantCulture (titik = desimal), sesuai input type="number".
