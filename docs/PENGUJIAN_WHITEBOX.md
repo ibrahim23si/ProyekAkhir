@@ -1,0 +1,115 @@
+# Pengujian Whitebox
+
+Sistem Informasi Operasional Produksi dan Penjualan Batu Andesit Berbasis Website
+(Studi Kasus PT. Inti Teknosarana Bangun)
+
+Bukti keluaran asli `dotnet test` tersimpan di [`hasil-whitebox.txt`](hasil-whitebox.txt).
+
+---
+
+## 1. Tujuan dan ruang lingkup
+
+Pengujian whitebox dilakukan untuk memastikan setiap jalur logika pada aturan bisnis yang paling kritis berjalan sesuai rancangan. Aturan tersebut adalah aturan yang menentukan benar atau tidaknya saldo stok. Jalur yang diuji berjumlah sembilan (WB-01 s.d. WB-09) dan mencakup tiga proses:
+
+| Proses | Aturan bisnis | Jalur |
+|---|---|---|
+| Terima Raw dan hasil olahan | BR-06, BR-07 | WB-01, WB-02, WB-03, WB-06, WB-07 |
+| Timbangan (nomor tiket unik) | BR-13 | WB-04, WB-05 |
+| Pembentukan Base | BR-08 s.d. BR-10 | WB-08, WB-09 |
+
+Agar dapat diuji tanpa database, logika tersebut ditulis sebagai **kelas murni** (tidak bergantung pada database maupun antarmuka). Service yang menyimpan data hanya memanggil kelas-kelas ini, sehingga logika yang diuji sama persis dengan logika yang dijalankan aplikasi.
+
+| Kelas dan method yang diuji | Fungsi | File |
+|---|---|---|
+| `TerimaRawValidator.Validasi(tonaseRaw, details)` | Memeriksa hasil olahan Terima Raw, termasuk kesamaan jumlah tonase (BR-06, BR-07) | `Services/TerimaRawValidator.cs` |
+| `TiketValidator.BolehDipakai(nomorTiket, tiketTerpakai)` | Memeriksa nomor tiket Timbangan belum pernah dipakai, setelah dinormalisasi (BR-13) | `Services/TiketValidator.cs` |
+| `MutasiBuilder.UntukTerimaRaw(...)` | Menyusun mutasi stok Terima Raw: Raw keluar, hasil olahan masuk; kosong jika tidak valid | `Services/MutasiBuilder.cs` |
+| `MutasiBuilder.UntukPembentukanBase(...)` | Menyusun mutasi stok Pembentukan Base: bahan keluar, Base masuk; kosong jika tidak valid | `Services/MutasiBuilder.cs` |
+
+## 2. Lingkungan pengujian
+
+| Komponen | Keterangan |
+|---|---|
+| Kerangka uji | xUnit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1 |
+| Project uji | `ProyekAkhir.Tests`, terpisah dari project aplikasi dan mereferensikan `ProyekAkhir.csproj` |
+| Platform | .NET SDK 10.0.402, target `net10.0` |
+| Sistem operasi | macOS 27.0.1, Apple Silicon (arm64) |
+| Versi aplikasi yang diuji | commit `6765a79` |
+| Tanggal pengujian | 26 Oktober 2026 |
+
+## 3. Hasil pengujian jalur WB-01 s.d. WB-09
+
+Satuan tonase adalah ton. Id material mengikuti data awal sistem: RAW = 1, TNH (Tanah) = 2, BAY (Base Ayakan) = 3, ABU (Batu Abu) = 4, SPL (Split) = 7, BSA (Base A) = 9.
+
+| Kode | Unit yang diuji | Skenario jalur | Data uji | Hasil yang diharapkan | Hasil pengujian | Status |
+|---|---|---|---|---|---|---|
+| WB-01 | `TerimaRawValidator.Validasi` | Total hasil olahan sama dengan jumlah Raw | Raw 100; BAY 60, ABU 40 (total 100) | Tidak ada pesan kesalahan (valid) | Tidak ada pesan kesalahan | Lulus |
+| WB-02 | `TerimaRawValidator.Validasi` | Total hasil olahan lebih kecil dari Raw | Raw 100; BAY 60, ABU 39,99 (total 99,99) | Pesan "Total hasil olahan harus sama dengan jumlah Raw yang diproses." | Pesan sesuai, hanya satu kesalahan | Lulus |
+| WB-03 | `TerimaRawValidator.Validasi` | Total hasil olahan lebih besar dari Raw | Raw 100; BAY 60, ABU 40,01 (total 100,01) | Pesan "Total hasil olahan harus sama dengan jumlah Raw yang diproses." | Pesan sesuai, hanya satu kesalahan | Lulus |
+| WB-04 | `TiketValidator.BolehDipakai` | Nomor tiket belum pernah dipakai | Tiket baru TK-003; tiket tersimpan TK-001, TK-002 | `true` (boleh dipakai) | `true` | Lulus |
+| WB-05 | `TiketValidator.BolehDipakai` | Nomor tiket sudah pernah dipakai | Tiket baru TK-001; tiket tersimpan TK-001, TK-002 | `false` (ditolak, "Nomor tiket sudah digunakan.") | `false` | Lulus |
+| WB-06 | `MutasiBuilder.UntukTerimaRaw` | Terima Raw valid memperbarui saldo | 21/10/2026, Raw 100; BAY 60, ABU 25,5, SPL 14,5 | 4 mutasi: RAW keluar 100; BAY masuk 60, ABU masuk 25,5, SPL masuk 14,5; semua bertanggal sama dan bersumber `terima_raw` | 4 mutasi sesuai harapan | Lulus |
+| WB-07 | `MutasiBuilder.UntukTerimaRaw` | Terima Raw tidak valid, saldo tidak berubah | Raw 100; BAY 60, ABU 30 (total 90) | Tidak valid, pesan total tidak sama, **tidak ada mutasi** | Tidak valid, pesan sesuai, 0 mutasi | Lulus |
+| WB-08 | `MutasiBuilder.UntukPembentukanBase` | Jumlah produk akhir sama dengan seluruh bahan | Base A 50; TNH 20, BAY 30 (total 50) | 3 mutasi: TNH keluar 20, BAY keluar 30, BSA masuk 50; semua bersumber `pembentukan_base` | 3 mutasi sesuai harapan | Lulus |
+| WB-09 | `MutasiBuilder.UntukPembentukanBase` | Jumlah produk akhir tidak sama dengan bahan | Base A 50; TNH 20, BAY 25 (total 45) | Tidak valid, pesan "Jumlah produk akhir harus sama dengan jumlah seluruh bahan.", **tidak ada mutasi** | Tidak valid, pesan sesuai, 0 mutasi | Lulus |
+
+Nama method test untuk setiap jalur:
+
+| Kode | Method test (xUnit) | Kelas test |
+|---|---|---|
+| WB-01 | `WB01_TotalOlahanSamaDenganRaw_Valid` | `TerimaRawTests` |
+| WB-02 | `WB02_TotalOlahanLebihKecilDariRaw_Ditolak` | `TerimaRawTests` |
+| WB-03 | `WB03_TotalOlahanLebihBesarDariRaw_Ditolak` | `TerimaRawTests` |
+| WB-04 | `WB04_NomorTiketBelumDipakai_BolehDipakai` | `TimbanganTests` |
+| WB-05 | `WB05_NomorTiketSudahDipakai_Ditolak` | `TimbanganTests` |
+| WB-06 | `WB06_TerimaRawValid_RawBerkurangDanOlahanBertambah` | `TerimaRawTests` |
+| WB-07 | `WB07_TerimaRawTidakValid_SaldoTidakBerubah` | `TerimaRawTests` |
+| WB-08 | `WB08_JumlahProdukSamaDenganBahan_BahanBerkurangBaseBertambah` | `PembentukanBaseTests` |
+| WB-09 | `WB09_JumlahProdukTidakSamaDenganBahan_DitolakSaldoTidakBerubah` | `PembentukanBaseTests` |
+
+**Ringkasan:** 9 dari 9 jalur lulus (100%), tanpa kegagalan.
+
+## 4. Pengujian unit pendukung
+
+Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database juga diuji. Pengujian ini bukan bagian dari Tabel 3.27, tetapi memperkuat keyakinan bahwa aturan di bab perancangan diterapkan dengan benar.
+
+| Kelas test | Jumlah | Aturan yang diuji |
+|---|---:|---|
+| `AjuKasTests` | 17 | Nominal aju kas > 0, ubah/hapus hanya status menunggu, pengembalian dana 0 < refund ≤ nominal (BR-23, BR-25) |
+| `JualMaterialTests` | 14 | Harga > 0, jatuh tempo wajib untuk tempo, total = netto × harga, ubah/hapus hanya menunggu/ditolak (BR-17, BR-19) |
+| `TimbanganTests` | 13 | WB-04, WB-05, normalisasi nomor tiket, customer wajib untuk jual, tara ≤ gross, netto (BR-11 s.d. BR-13) |
+| `ProduksiRawTests` | 11 | Tonase tidak negatif (T017, T018), jam selesai > jam mulai (T016), supplier/jam sesuai sumber, total jam dan produktivitas (BR-01 s.d. BR-03) |
+| `TerimaRawTests` | 10 | WB-01 s.d. WB-03, WB-06, WB-07, material ganda, kategori olahan (BR-06, BR-07) |
+| `PembentukanBaseTests` | 8 | WB-08, WB-09, produk harus Base, bahan minimal Tanah + olahan (BR-08 s.d. BR-10) |
+| `PiutangTests` | 8 | Sorotan jatuh tempo ≤ 7 hari, validasi tanggal lunas (BR-22) |
+| `DashboardTests` | 8 | Persentase capaian target, produktivitas periode, data grafik harian (BR-28, BR-29) |
+| `StokServiceTests` | 7 | Saldo = Σ masuk − Σ keluar, saldo negatif tidak memblokir, ubah transaksi menghapus lalu menulis ulang mutasi, riwayat dengan saldo berjalan (BR-30 s.d. BR-32; memakai database di memori) |
+| `KasTests` | 6 | Saldo berjalan kas, baris otomatis hanya dapat dilihat (BR-26) |
+| `NomorTransaksiTests` | 5 | Nomor `JM/AK-yyyyMMdd-NNNN` urut per hari (BR-18, BR-23) |
+| `NopolTests` | 5 | Perapian nomor polisi kendaraan |
+| `CsvLaporanTests` | 5 | Ekspor CSV: BOM UTF-8, format angka/tanggal, pencegahan rumus Excel |
+| `ProduksiTanahTests` | 2 | Tonase Produksi Tanah tidak negatif (BR-05) |
+| **Total** | **119** | **119 lulus, 0 gagal** |
+
+## 5. Cara menjalankan ulang
+
+Dari folder `~/Developer/CSharp/ProyekAkhir.Tests`:
+
+```bash
+# hanya sembilan jalur WB
+dotnet test --filter "FullyQualifiedName~.WB0" --logger "console;verbosity=normal"
+
+# seluruh unit test
+dotnet test --logger "console;verbosity=normal"
+```
+
+## 6. Kesimpulan
+
+Seluruh jalur whitebox WB-01 s.d. WB-09 lulus. Hasil ini menunjukkan bahwa:
+
+1. Terima Raw hanya diterima jika total hasil olahan sama persis dengan jumlah Raw yang diproses (dibandingkan pada dua desimal). Selisih 0,01 ton ke bawah maupun ke atas tetap ditolak.
+2. Nomor tiket Timbangan yang sudah pernah dipakai ditolak, sehingga satu tiket tidak dapat tercatat dua kali.
+3. Transaksi yang valid menghasilkan mutasi stok dengan arah dan tonase yang benar. Transaksi yang tidak valid **tidak menghasilkan mutasi sama sekali**, sehingga saldo stok tidak berubah.
+4. Pembentukan Base hanya diterima jika jumlah produk akhir sama dengan jumlah seluruh bahan.
+
+Ditambah 110 unit test pendukung, seluruhnya 119 test lulus tanpa kegagalan.

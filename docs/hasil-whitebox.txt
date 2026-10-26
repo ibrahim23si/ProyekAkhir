@@ -1,0 +1,169 @@
+HASIL PENGUJIAN WHITEBOX (WB-01 s.d. WB-09)
+Sistem Informasi Operasional Produksi dan Penjualan Batu Andesit
+PT. Inti Teknosarana Bangun
+
+Waktu uji      : 26/10/2026 12:15 WIB
+Project uji    : ProyekAkhir.Tests (xUnit 2.9.3) -> ../ProyekAkhir/ProyekAkhir.csproj
+Commit aplikasi: 6765a79 (Tugas 8.4: laporan penjualan dan keuangan, tutup Fase 8)
+.NET SDK       : 10.0.402
+Sistem operasi : macOS 27.0.1 (arm64)
+Perintah       : dotnet test --filter "FullyQualifiedName~.WB0" --logger "console;verbosity=normal"
+
+================================================================================
+1. JALUR WHITEBOX WB-01 s.d. WB-09
+================================================================================
+Test run for /Users/ibrahim/Developer/CSharp/ProyekAkhir.Tests/bin/Debug/net10.0/ProyekAkhir.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.13)
+[xUnit.net 00:00:00.04]   Discovering: ProyekAkhir.Tests
+[xUnit.net 00:00:00.07]   Discovered:  ProyekAkhir.Tests
+[xUnit.net 00:00:00.08]   Starting:    ProyekAkhir.Tests
+[xUnit.net 00:00:00.11]   Finished:    ProyekAkhir.Tests
+  Passed ProyekAkhir.Tests.TimbanganTests.WB05_NomorTiketSudahDipakai_Ditolak [3 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.WB04_NomorTiketBelumDipakai_BolehDipakai [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB02_TotalOlahanLebihKecilDariRaw_Ditolak [9 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.WB08_JumlahProdukSamaDenganBahan_BahanBerkurangBaseBertambah [12 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB06_TerimaRawValid_RawBerkurangDanOlahanBertambah [3 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.WB09_JumlahProdukTidakSamaDenganBahan_DitolakSaldoTidakBerubah [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB07_TerimaRawTidakValid_SaldoTidakBerubah [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB01_TotalOlahanSamaDenganRaw_Valid [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB03_TotalOlahanLebihBesarDariRaw_Ditolak [< 1 ms]
+Test Run Successful.
+Total tests: 9
+     Passed: 9
+ Total time: 0.4027 Seconds
+
+================================================================================
+2. SELURUH UNIT TEST (WB + aturan bisnis pendukung)
+   Perintah: dotnet test --logger "console;verbosity=normal"
+================================================================================
+Test run for /Users/ibrahim/Developer/CSharp/ProyekAkhir.Tests/bin/Debug/net10.0/ProyekAkhir.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.13)
+[xUnit.net 00:00:00.03]   Discovering: ProyekAkhir.Tests
+[xUnit.net 00:00:00.06]   Discovered:  ProyekAkhir.Tests
+[xUnit.net 00:00:00.08]   Starting:    ProyekAkhir.Tests
+  Passed ProyekAkhir.Tests.NopolTests.Rapikan_TrimSpasiTunggalHurufBesar(isian: "BM1234AB", hasil: "BM1234AB") [3 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR28_PersenCapaian_SatuDesimal(realisasi: 0, target: 2000, persen: 0) [3 ms]
+  Passed ProyekAkhir.Tests.NomorTransaksiTests.LewatSembilanRibuSembilanRatus_TetapBertambah [4 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR28_PersenCapaian_SatuDesimal(realisasi: 950.5, target: 2000, persen: 47.5) [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR28_PersenCapaian_SatuDesimal(realisasi: 2500, target: 2000, persen: 125) [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR28_PersenCapaian_SatuDesimal(realisasi: 1, target: 3, persen: 33.3) [< 1 ms]
+  Passed ProyekAkhir.Tests.NopolTests.Rapikan_TrimSpasiTunggalHurufBesar(isian: " bm  1234 ab ", hasil: "BM 1234 AB") [< 1 ms]
+  Passed ProyekAkhir.Tests.NopolTests.Rapikan_TrimSpasiTunggalHurufBesar(isian: "bm\t1234\nab", hasil: "BM 1234 AB") [< 1 ms]
+  Passed ProyekAkhir.Tests.NopolTests.Rapikan_KosongJadiStringKosong(isian: "   ") [< 1 ms]
+  Passed ProyekAkhir.Tests.NopolTests.Rapikan_KosongJadiStringKosong(isian: null) [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR29_TanpaJamKerja_Null [< 1 ms]
+  Passed ProyekAkhir.Tests.NomorTransaksiTests.BelumAdaNomor_MulaiDari0001 [< 1 ms]
+  Passed ProyekAkhir.Tests.NomorTransaksiTests.AkhiranBukanAngka_Diabaikan [< 1 ms]
+  Passed ProyekAkhir.Tests.NomorTransaksiTests.NomorHariLainDanPrefixLain_Diabaikan [< 1 ms]
+  Passed ProyekAkhir.Tests.NomorTransaksiTests.LanjutDariNomorTerbesar_WalauTidakUrut [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BelumAdaTiket_BolehDipakai [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.BahanBerkategoriRaw_Ditolak [6 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.TanpaOlahan_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.HargaNolAtauNegatif_Ditolak(harga: 0) [6 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR11_KeluarDanUtmTanpaCustomer_Diterima(jenis: Keluar) [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiTanahTests.T066_TonaseNegatif_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR11_KeluarDanUtmTanpaCustomer_Diterima(jenis: Utm) [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.ProdukBukanBase_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.HargaNolAtauNegatif_Ditolak(harga: -1) [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiTanahTests.TonaseNolDanPositif_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR11_JualTanpaCustomer_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.BahanGanda_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.TempoDenganJatuhTempo_Valid [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR12_GrossDanTaraNegatif_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR12_T023_TaraLebihBesarDariGross_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.TonaseBahanNol_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.IsiHarian_SatuTitikPerHari_HariKosongNol [2 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.NomorTiketBedaSpasiAtauHuruf_TetapDianggapGanda(nomor: "Tk-002") [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR28_TargetNol_PersenNol [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.NomorTiketBedaSpasiAtauHuruf_TetapDianggapGanda(nomor: " tk-001 ") [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.WB05_NomorTiketSudahDipakai_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.TotalDibandingkanPadaDuaDesimal [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR12_NettoGrossDikurangTaraDuaDesimal [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.Normalisasi_TrimDanHurufBesar [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.BR12_T024_TaraSamaDenganGross_NettoNolDiterima [< 1 ms]
+  Passed ProyekAkhir.Tests.TimbanganTests.WB04_NomorTiketBelumDipakai_BolehDipakai [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.MaterialOlahanGanda_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB02_TotalOlahanLebihKecilDariRaw_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.Supplier_JamBolehKosong_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.SelisihKurangDariSatuMenit_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.TonaseRawNol_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.T018_TonaseNegatif_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.DashboardTests.BR29_Produktivitas_TonaseDibagiJam [1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BR19_HanyaPendingDanRejectedBolehDiubah(status: Rejected, boleh: True) [1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BR19_HanyaPendingDanRejectedBolehDiubah(status: Approved, boleh: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BR19_HanyaPendingDanRejectedBolehDiubah(status: Pending, boleh: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.NominalNolAtauNegatif_Ditolak(nominal: -10) [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.JamSelesaiSamaDenganJamMulai_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.NominalNolAtauNegatif_Ditolak(nominal: 0) [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.T016_JamSelesaiSebelumJamMulai_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.ProduktivitasMelebihiBatasKolom_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.SaldoBerjalan_TanpaTransaksi_Kosong [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.Tambang_TanpaJam_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.Tambang_TotalJamDanProduktivitasDibulatkanDuaDesimal [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.T017_TonaseNol_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.Supplier_TanpaSupplier_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.BR26_HanyaBarisTanpaFkYangManual [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.NominalPositif_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.ProduksiRawTests.Tambang_JamValid_TotalJamDanProduktivitasDihitung [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.BelumLunas_DisorotJikaJatuhTempoDalamTujuhHari(tahun: 2026, bulan: 10, hari: 25, sisa: 0, disorot: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.BelumLunas_DisorotJikaJatuhTempoDalamTujuhHari(tahun: 2026, bulan: 10, hari: 20, sisa: -5, disorot: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.BelumLunas_DisorotJikaJatuhTempoDalamTujuhHari(tahun: 2026, bulan: 11, hari: 1, sisa: 7, disorot: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.BelumLunas_DisorotJikaJatuhTempoDalamTujuhHari(tahun: 2026, bulan: 11, hari: 2, sisa: 8, disorot: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.Tempo_JatuhTempoDisimpan [1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.Lunas_TidakDisorot [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.TotalMelebihiNumeric15_2_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.HargaPositifCash_Valid [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BukanTempo_JatuhTempoDikosongkan(metode: Transfer) [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.TanggalLunasBesok_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BukanTempo_JatuhTempoDikosongkan(metode: Deposito) [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.BukanTempo_JatuhTempoDikosongkan(metode: Cash) [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.TempoTanpaJatuhTempo_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.TanggalLunasKosong_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.JualMaterialTests.Total_NettoKaliHarga_DuaDesimal [< 1 ms]
+  Passed ProyekAkhir.Tests.PiutangTests.TanggalLunasHariIniAtauLalu_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundDiLuarBatas_Ditolak(refund: 0, pesan: "Nominal pengembalian harus lebih dari 0.") [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundDiLuarBatas_Ditolak(refund: 2750000.01, pesan: "Nominal pengembalian tidak boleh lebih besar dari "···) [< 1 ms]
+  Passed ProyekAkhir.Tests.KasTests.SaldoBerjalan_DebitTambahKreditKurang [1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundDiLuarBatas_Ditolak(refund: -1, pesan: "Nominal pengembalian harus lebih dari 0.") [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.T061_T063_HanyaPendingBolehDiubah(status: Pending, boleh: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.T061_T063_HanyaPendingBolehDiubah(status: Approved, boleh: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.T061_T063_HanyaPendingBolehDiubah(status: Rejected, boleh: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundHanyaUntukApproved(status: Pending, boleh: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundHanyaUntukApproved(status: Approved, boleh: True) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundHanyaUntukApproved(status: Rejected, boleh: False) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundAntaraNolDanNominal_Diterima(refund: 500000) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundAntaraNolDanNominal_Diterima(refund: 2750000) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundAntaraNolDanNominal_Diterima(refund: 0.01) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.BR25_RefundKosongDanTanggalBesok_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.T060_NominalNolAtauNegatif_Ditolak(nominal: -1000) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.T060_NominalNolAtauNegatif_Ditolak(nominal: 0) [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.NominalMelebihiNumeric15_2_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.AjuKasTests.NominalPositif_Diterima [< 1 ms]
+  Passed ProyekAkhir.Tests.CsvLaporanTests.DiawaliBomUtf8 [2 ms]
+  Passed ProyekAkhir.Tests.CsvLaporanTests.TeksSepertiRumusExcel_DiberiPetik(masuk: "biasa", keluar: "biasa") [< 1 ms]
+  Passed ProyekAkhir.Tests.CsvLaporanTests.TeksSepertiRumusExcel_DiberiPetik(masuk: "=SUM(A1)", keluar: "'=SUM(A1)") [< 1 ms]
+  Passed ProyekAkhir.Tests.CsvLaporanTests.TeksSepertiRumusExcel_DiberiPetik(masuk: "+62", keluar: "'+62") [< 1 ms]
+  Passed ProyekAkhir.Tests.CsvLaporanTests.IsiBaris_TanggalIso_AngkaTitikDesimal_TeksDikutip [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.WB08_JumlahProdukSamaDenganBahan_BahanBerkurangBaseBertambah [6 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB06_TerimaRawValid_RawBerkurangDanOlahanBertambah [5 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.TanpaHasilOlahan_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB07_TerimaRawTidakValid_SaldoTidakBerubah [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.WB09_JumlahProdukTidakSamaDenganBahan_DitolakSaldoTidakBerubah [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB01_TotalOlahanSamaDenganRaw_Valid [< 1 ms]
+  Passed ProyekAkhir.Tests.PembentukanBaseTests.TanpaTanah_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.HasilBukanMaterialOlahan_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.TerimaRawTests.WB03_TotalOlahanLebihBesarDariRaw_Ditolak [< 1 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.UbahTransaksi_HapusLaluTulisUlang_SaldoMengikutiNilaiBaru [428 ms]
+[xUnit.net 00:00:00.57]   Finished:    ProyekAkhir.Tests
+  Passed ProyekAkhir.Tests.StokServiceTests.HitungSaldo_MasukDikurangiKeluar_MaterialTanpaMutasiBersaldoNol [19 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.HitungSaldo_MaterialTanpaMutasi_TetapMunculBersaldoNol [7 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.TulisMutasi_MengisiSumberId [1 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.HitungSaldo_BolehNegatif_DitandaiTanpaMemblokir [1 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.HapusMutasi_HanyaMilikTransaksiItu [3 ms]
+  Passed ProyekAkhir.Tests.StokServiceTests.RiwayatMutasi_SaldoAwalDanSaldoBerjalan [9 ms]
+Test Run Successful.
+Total tests: 119
+     Passed: 119
+ Total time: 0.8254 Seconds

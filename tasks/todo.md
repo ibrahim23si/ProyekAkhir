@@ -476,8 +476,9 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 ### Tugas 9.1: Project xUnit + WB-01 s.d. WB-09
 **Kriteria terima:**
 - [x] Project di `~/Developer/CSharp/ProyekAkhir.Tests` (di luar folder project utama) — dimajukan ke 4.1
-- [ ] Satu test per jalur WB, nama jelas (mis. `WB01_TotalOlahanSamaDenganRaw_Valid`)
-- [ ] `dotnet test` lulus; output disimpan ke `docs/hasil-whitebox.txt`
+- [x] Satu test per jalur WB, nama jelas (mis. `WB01_TotalOlahanSamaDenganRaw_Valid`) — WB01–WB03, WB06, WB07 di `TerimaRawTests`; WB04, WB05 di `TimbanganTests`; WB08, WB09 di `PembentukanBaseTests`
+- [x] `dotnet test` lulus; output disimpan ke `docs/hasil-whitebox.txt` (WB 9/9, seluruh 119/119, beserta lingkungan & commit)
+- [x] Atas permintaan Baim: `docs/PENGUJIAN_WHITEBOX.md` siap salin ke Bab 4 — tujuan, unit yang diuji, lingkungan, tabel WB-01–WB-09 (data uji, harapan, hasil, status), nama method test, 110 test pendukung per kelas, cara menjalankan ulang, kesimpulan. Uraian jalur dicocokkan Baim dengan Tabel 3.27 di laporan (isi tabel itu tidak ada di repo)
 **Dependensi:** 4.1, 5.1 · **Ukuran:** M
 
 ---

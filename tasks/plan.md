@@ -113,7 +113,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] **Checkpoint 8**
 
 ### Fase 9 – Whitebox testing
-- [ ] 9.1 Project xUnit + WB-01 s.d. WB-09 (M)
+- [x] 9.1 Project xUnit + WB-01 s.d. WB-09 (M)
 
 ### Fase 10 – Perapihan
 - [ ] 10.1 Uji manual alur per role
