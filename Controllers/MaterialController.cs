@@ -17,6 +17,11 @@ public class MaterialController : Controller
     // Kategori yang boleh dipilih untuk material baru (Raw dan Tanah dikunci)
     public static readonly KategoriMaterial[] KategoriBaru = { KategoriMaterial.Olahan, KategoriMaterial.Base };
 
+    // Material bawaan yang tidak bisa dinonaktifkan: Raw dan Tanah (dibutuhkan Produksi Raw/Tanah dan
+    // Pembentukan Base), serta Batu Kotor (draf 23). Kode, kelompok, dan kategori material mana pun tidak bisa diubah.
+    public static bool Dikunci(KategoriMaterial kategori) =>
+        kategori is KategoriMaterial.Raw or KategoriMaterial.Tanah or KategoriMaterial.BatuKotor;
+
     private readonly ApplicationDbContext _db;
 
     public MaterialController(ApplicationDbContext db)
@@ -148,8 +153,7 @@ public class MaterialController : Controller
             return NotFound();
         }
 
-        // Raw dan Tanah dibutuhkan Produksi Raw, Produksi Tanah, dan Pembentukan Base
-        if (material.Kategori is KategoriMaterial.Raw or KategoriMaterial.Tanah)
+        if (Dikunci(material.Kategori))
         {
             TempData["Error"] = $"Material {material.Kode} tidak dapat dinonaktifkan.";
             return RedirectToAction(nameof(Index));

@@ -9,6 +9,7 @@ public static class Label
     {
         KelompokMaterial.Main => "Main Stok",
         KelompokMaterial.Sub => "Sub Stok",
+        KelompokMaterial.NonStok => "Non-stok",
         _ => "-",
     };
 
@@ -18,6 +19,7 @@ public static class Label
         KategoriMaterial.Tanah => "Tanah",
         KategoriMaterial.Olahan => "Olahan",
         KategoriMaterial.Base => "Base",
+        KategoriMaterial.BatuKotor => "Batu Kotor",
         _ => "-",
     };
 

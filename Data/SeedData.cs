@@ -21,6 +21,8 @@ public static class SeedData
         ("RHL", "Raw Halus", KelompokMaterial.Sub, KategoriMaterial.Olahan),
         ("BSA", "Base A", KelompokMaterial.Sub, KategoriMaterial.Base),
         ("BSB", "Base B", KelompokMaterial.Sub, KategoriMaterial.Base),
+        // Draf 23: dijual lewat Timbangan tanpa stok (BR-34)
+        ("BTK", "Batu Kotor", KelompokMaterial.NonStok, KategoriMaterial.BatuKotor),
     };
 
     public static async Task JalankanAsync(IServiceProvider services)

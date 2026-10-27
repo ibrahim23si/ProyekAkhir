@@ -1,4 +1,4 @@
-@using ProyekAkhir.Models.Enums
+@using ProyekAkhir.Controllers
 @model List<ProyekAkhir.Models.Entities.Material>
 @{
     ViewData["Title"] = "Material";
@@ -37,7 +37,7 @@
             }
             @foreach (var material in Model)
             {
-                var dikunci = material.Kategori is KategoriMaterial.Raw or KategoriMaterial.Tanah;
+                var dikunci = MaterialController.Dikunci(material.Kategori);
                 <tr>
                     <td>@material.Kode</td>
                     <td>@material.Nama</td>

@@ -511,12 +511,12 @@ Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagia
 
 ### Tugas 11.2: Material Batu Kotor (`non_stok`)
 **Kriteria terima:**
-- [ ] `KelompokMaterial.NonStok` → `non_stok`, `KategoriMaterial.BatuKotor` → `batu_kotor` (converter snake_case yang sudah ada)
-- [ ] `dotnet ef migrations add` hanya jika model berubah; jika migration kosong, jangan ditambahkan (hapus dengan `migrations remove`)
-- [ ] Seeder startup menambah BTK "Batu Kotor" (non_stok, batu_kotor) bila belum ada; tidak mengubah data lain
-- [ ] `MaterialController`: BTK dikunci seperti Raw/Tanah (tidak bisa ubah kategori/kelompok, tidak bisa dinonaktifkan); material baru tetap hanya olahan/base
-- [ ] Tampilan kelompok "Non-stok" di daftar material
-**Verifikasi:** `psql ... -c "select kode,kelompok,kategori from materials where kode='BTK'"`; halaman Material menampilkan BTK terkunci.
+- [x] `KelompokMaterial.NonStok` → `non_stok`, `KategoriMaterial.BatuKotor` → `batu_kotor` (converter snake_case yang sudah ada)
+- [x] `dotnet ef migrations add` hanya jika model berubah; jika migration kosong, jangan ditambahkan (hapus dengan `migrations remove`) — migration uji `CekEnumDraf23` ber-`Up()` kosong → dihapus; snapshot dikembalikan ke versi commit; `has-pending-model-changes`: tidak ada perubahan (kolom varchar(20) tanpa check constraint)
+- [x] Seeder startup menambah BTK "Batu Kotor" (non_stok, batu_kotor) bila belum ada; tidak mengubah data lain
+- [x] `MaterialController`: BTK dikunci seperti Raw/Tanah (tidak bisa ubah kategori/kelompok, tidak bisa dinonaktifkan); material baru tetap hanya olahan/base — `MaterialController.Dikunci(kategori)` dipakai controller & view
+- [x] Tampilan kelompok "Non-stok" di daftar material (`Label.Kelompok`, `Label.Kategori` "Batu Kotor")
+**Verifikasi:** psql: `BTK|Batu Kotor|non_stok|batu_kotor|true`; aplikasi dinyalakan 2× → tetap 1 BTK; halaman Material (SA): BTK di kelompok Non-stok tanpa tombol Nonaktifkan; POST paksa UbahStatus → "Material BTK tidak dapat dinonaktifkan.", is_active tetap true; form ubah BTK kategori read-only; pilihan kategori material baru tetap Olahan/Base. **Sementara (sampai 11.3/11.4):** BTK sudah muncul di pilihan material Timbangan dan masih akan membuat mutasi; saldo BTK (0) masih ikut di tabel/grafik saldo dashboard.
 **Dependensi:** – · **Ukuran:** S
 
 ### Tugas 11.3: Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34)
