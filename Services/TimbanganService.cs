@@ -8,6 +8,7 @@ using ProyekAkhir.Models.Enums;
 namespace ProyekAkhir.Services;
 
 // Simpan, ubah, hapus tiket Timbangan beserta mutasi keluarnya (BR-11 s.d. BR-15, BR-30, BR-31).
+// Tiket Batu Kotor (non_stok) dicatat dengan aturan yang sama tetapi tanpa mutasi (BR-34).
 // Setiap perubahan dibungkus satu database transaction (NF-03).
 public class TimbanganService
 {
@@ -97,6 +98,7 @@ public class TimbanganService
         data.Gross = PembulatanTonase.Bulatkan(data.Gross);
         data.Tara = PembulatanTonase.Bulatkan(data.Tara);
         data.Netto = TiketValidator.HitungNetto(data.Gross, data.Tara);
+        var kelompok = await _db.Materials.Where(m => m.Id == data.MaterialId).Select(m => m.Kelompok).SingleAsync();
 
         await using var trx = await _db.Database.BeginTransactionAsync();
         try
@@ -108,12 +110,12 @@ public class TimbanganService
             }
             else
             {
-                // BR-31: mutasi lama dihapus lalu dibuat ulang
+                // BR-31: mutasi lama dihapus lalu dibuat ulang; ini juga menangani ganti material stok ↔ non_stok
                 await _stok.HapusMutasiAsync(SumberTipe.Timbangan, data.Id);
             }
 
-            // BR-15: keluar sebesar netto untuk ketiga jenis keluar (T082)
-            _stok.TulisMutasi(new[] { MutasiBuilder.Satu(data.Tanggal, data.MaterialId, ArahMutasi.Keluar, data.Netto, SumberTipe.Timbangan) }, data.Id);
+            // BR-15 / BR-34: keluar sebesar netto, kecuali Batu Kotor (non_stok) tanpa mutasi
+            _stok.TulisMutasi(MutasiBuilder.UntukTimbangan(data.Tanggal, data.MaterialId, kelompok, data.Netto), data.Id);
             await _db.SaveChangesAsync();
             await trx.CommitAsync();
             return true;

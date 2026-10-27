@@ -521,12 +521,12 @@ Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagia
 
 ### Tugas 11.3: Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34)
 **Kriteria terima:**
-- [ ] Simpan tiket BTK (jenis `jual`, `keluar`, atau `utm`) → tidak ada baris `mutasi_stok`
-- [ ] Ubah material tiket stok → BTK: mutasi lama dihapus; BTK → stok: mutasi keluar dibuat; semuanya dalam satu DB transaction (BR-31)
-- [ ] Hapus tiket BTK berjalan normal (BR-14 tetap: tiket yang sudah punya jual_material tidak bisa dihapus)
-- [ ] Tiket BTK jenis `jual` tampil di Tiket Tersedia Kasir dan bisa diproses sampai approval (kas atau piutang)
-- [ ] Logika "material ini membuat mutasi atau tidak" dibuat di kelas murni agar bisa diuji (mis. `MutasiBuilder.UntukTimbangan(...)` mengembalikan daftar kosong untuk non_stok)
-**Verifikasi:** query `mutasi_stok where sumber_tipe='timbangan' and sumber_id=<id>` kosong untuk tiket BTK; saldo halaman Stok sebelum = sesudah.
+- [x] Simpan tiket BTK (jenis `jual`, `keluar`, atau `utm`) → tidak ada baris `mutasi_stok`
+- [x] Ubah material tiket stok → BTK: mutasi lama dihapus; BTK → stok: mutasi keluar dibuat; semuanya dalam satu DB transaction (BR-31) — memakai alur hapus-lalu-tulis-ulang `TimbanganService.SimpanAsync` yang sudah ada
+- [x] Hapus tiket BTK berjalan normal (BR-14 tetap: tiket yang sudah punya jual_material tidak bisa dihapus)
+- [x] Tiket BTK jenis `jual` tampil di Tiket Tersedia Kasir dan bisa diproses sampai approval (kas atau piutang)
+- [x] Logika "material ini membuat mutasi atau tidak" dibuat di kelas murni agar bisa diuji — `MutasiBuilder.UntukTimbangan(tanggal, materialId, kelompok, netto)`
+**Verifikasi:** 123 unit test lulus (+4 `BatuKotorTests`: Main/Sub keluar sebesar netto, T085 non_stok tanpa mutasi, netto 0). HTTP (port 5299): BTK ada di pilihan material Timbangan; tiket UJI-BTK-J/K/U (jual/keluar/UTM, netto 18,40) → 0 mutasi, saldo 13 material identik; tiket K BTK→BAY → 1 mutasi (BAY keluar 18,40), BAY→BTK → 0 mutasi, saldo kembali identik; UJI-BTK-J tampil di Tiket Tersedia → JM-20261027-0001 cash 60.000 × 18,40 = Rp 1.104.000 → disetujui SA → lap_kas debit, saldo tetap; BR-14: ganti material tiket yang sudah diproses ditolak, hapus ditolak; tiket K & U (belum diproses) terhapus. **Data uji tersisa:** UJI-BTK-J + JM-20261027-0001 (disetujui) + kas Rp 1.104.000 — bisa jadi contoh Batu Kotor saat demo.
 **Dependensi:** 11.2 · **Ukuran:** S
 
 ### Tugas 11.4: `non_stok` dilarang di modul stok, disembunyikan dari Stok (BR-32, BR-34)
