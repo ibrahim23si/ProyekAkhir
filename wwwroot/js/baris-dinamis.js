@@ -2,7 +2,8 @@
 // Hanya membantu tampilan: tambah/hapus baris dan total berjalan. Validasi final tetap di server.
 //
 // Pemakaian di view:
-//   <div data-baris-dinamis data-prefix="Detail" data-target="TonaseRaw" data-total="total-olahan" data-selisih="selisih-olahan">
+//   <div data-baris-dinamis data-prefix="Detail" data-target="TonaseRaw" data-total="total-olahan" data-selisih="selisih-olahan"
+//        data-teks-kurang="Belum dibagi" data-teks-lebih="Kelebihan">
 //     <tbody data-baris-wadah> ... baris dengan input data-field="MaterialId" / data-field="Tonase" ... </tbody>
 //     <template data-baris-template> ... satu baris kosong ... </template>
 //     <button type="button" data-baris-tambah>Tambah baris</button>
@@ -47,8 +48,17 @@
             const beda = Math.round((jumlah - angka(target)) * 100) / 100;
 
             total.textContent = formatAngka.format(jumlah);
-            selisih.textContent = beda === 0 ? 'Sesuai' : 'Selisih ' + formatAngka.format(beda);
-            selisih.className = beda === 0 ? 'badge text-bg-success' : 'badge text-bg-warning';
+            // Tugas 12.2: tulis apa yang harus dilakukan, bukan angka selisih bertanda
+            if (angka(target) === 0 && jumlah === 0) {
+                selisih.textContent = '';
+                selisih.className = '';
+            } else if (beda === 0) {
+                selisih.textContent = 'Sudah sesuai';
+                selisih.className = 'badge text-bg-success';
+            } else {
+                selisih.textContent = (beda < 0 ? blok.dataset.teksKurang : blok.dataset.teksLebih) + ' ' + formatAngka.format(Math.abs(beda)) + ' ton';
+                selisih.className = 'badge text-bg-warning';
+            }
         }
 
         blok.querySelector('[data-baris-tambah]').addEventListener('click', function () {

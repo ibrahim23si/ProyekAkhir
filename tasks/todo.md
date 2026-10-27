@@ -598,9 +598,10 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 
 ### Tugas 12.2: Petunjuk Terima Raw yang jelas
 **Kriteria terima:**
-- [ ] Tulisan "Selisih" diganti "Belum dibagi X ton" / "Kelebihan X ton" / "Sudah sesuai"
-- [ ] Ada petunjuk singkat di form: jumlah Raw harus habis dibagi ke hasil olahan
-- [ ] Berlaku juga di Pembentukan Base (memakai skrip yang sama)
+- [x] Tulisan "Selisih" diganti "Belum dibagi X ton" / "Kelebihan X ton" / "Sudah sesuai" — teks diatur `data-teks-kurang`/`data-teks-lebih` di `wwwroot/js/baris-dinamis.js`; form kosong tanpa badge
+- [x] Ada petunjuk singkat di form: jumlah Raw harus habis dibagi ke hasil olahan (dengan contoh angka)
+- [x] Berlaku juga di Pembentukan Base (memakai skrip yang sama) — "Bahan kurang X ton" / "Bahan lebih X ton"
+**Hasil:** halaman asli (port 5299) dijalankan di jsdom: Raw 100 → "Belum dibagi 100,00 ton"; +60 → "Belum dibagi 40,00 ton"; +45,5 → "Kelebihan 5,50 ton"; 40 → "Sudah sesuai" (hijau). Base sama dengan teks "Bahan kurang/lebih". Validasi server tidak berubah. Panduan uji C6/C8 disesuaikan. **Belum dilihat di browser asli.**
 **Ukuran:** XS
 
 ### Tugas 12.3: Kolom pencarian di Laporan, Stok, Approval

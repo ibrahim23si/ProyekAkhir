@@ -33,9 +33,13 @@
     </div>
 
     <h2 class="h6 mt-2">Bahan</h2>
-    <p class="form-text mt-0">Minimal satu material Tanah dan satu material olahan.</p>
+    <p class="form-text mt-0">
+        Minimal satu material Tanah dan satu material olahan. Contoh: Base A 50 ton ← Tanah 20 ton + Base Ayakan 30 ton.
+        Total bahan harus <strong>sama persis</strong> dengan jumlah produk akhir.
+    </p>
     @* Baris dinamis: lihat wwwroot/js/baris-dinamis.js *@
-    <div data-baris-dinamis data-prefix="Detail" data-target="TonaseHasil" data-total="total-bahan" data-selisih="selisih-bahan">
+    <div data-baris-dinamis data-prefix="Detail" data-target="TonaseHasil" data-total="total-bahan" data-selisih="selisih-bahan"
+         data-teks-kurang="Bahan kurang" data-teks-lebih="Bahan lebih">
         <div class="table-responsive">
             <table class="table align-middle">
                 <thead>

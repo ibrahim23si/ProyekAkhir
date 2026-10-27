@@ -68,9 +68,9 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | C3 | Simpan Tambang 400 ton, 07:00–16:00, nopol "bm 1234 ab" (T014) | Tersimpan; total jam 9,00; produktivitas 44,44 ton/jam; nopol jadi "BM 1234 AB" | [ ] | |
 | C4 | Tonase negatif (T018) / tonase 0 (T017) | Negatif ditolak, 0 diterima | [ ] | |
 | C5 | Cek menu Stok setelah C3 | Saldo RAW bertambah 400 | [ ] | |
-| C6 🖥️ | Produksi → Terima Raw → Tambah; isi Raw 100, tambah baris BAY 60 dan ABU 30 | Total berjalan 90,00 dengan badge "Selisih" | [ ] | |
+| C6 🖥️ | Produksi → Terima Raw → Tambah; isi Raw 100, tambah baris BAY 60 dan ABU 30 | Total berjalan 90,00 dengan badge kuning "Belum dibagi 10,00 ton" | [ ] | |
 | C7 | Simpan C6 apa adanya (T029/T030) | "Total hasil olahan harus sama dengan jumlah Raw yang diproses." | [ ] | |
-| C8 🖥️ | Ubah ABU jadi 40 lalu simpan (T028) | Badge "Sesuai", tersimpan; Stok: RAW −100, BAY +60, ABU +40 | [ ] | |
+| C8 🖥️ | Ubah ABU jadi 40 lalu simpan (T028) | Badge hijau "Sudah sesuai", tersimpan; Stok: RAW −100, BAY +60, ABU +40 | [ ] | |
 | C9 🖥️ | Tombol Hapus baris di form Terima Raw | Baris hilang, nomor baris dan total diperbarui | [ ] | |
 | C10 | Pembentukan Base: BSA 50 = TNH 20 + BAY 25 (T071) | "Jumlah produk akhir harus sama dengan jumlah seluruh bahan." | [ ] | |
 | C11 | Pembentukan Base tanpa Tanah (T072) | Ditolak: minimal satu Tanah dan satu olahan | [ ] | |
