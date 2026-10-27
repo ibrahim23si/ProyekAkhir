@@ -126,7 +126,9 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 11.3 Timbangan Batu Kotor tanpa mutasi (BR-34)
 - [x] 11.4 `non_stok` dilarang di Terima Raw/Base/saldo awal, disembunyikan dari Stok
 - [x] 11.5 Dashboard & laporan Jual Material memisahkan Batu Kotor
-- [ ] 11.6 Unit test T085 + regresi, panduan uji manual, data demo
+- [x] 11.6 Unit test T085 + regresi, panduan uji manual, data demo
+- [x] 11.7 Dashboard: kartu saldo per material (otomatis untuk material baru)
+- [x] 11.8 Dashboard: grafik Batu Kotor harian
 
 ## Risiko dan mitigasi
 

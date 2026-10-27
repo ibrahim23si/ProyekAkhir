@@ -9,8 +9,9 @@ namespace ProyekAkhir.Services;
 // Target yang mencakup hari ini dan realisasinya (BR-28)
 public record CapaianTarget(Target Target, decimal Realisasi, decimal Persen);
 
-// Satu titik grafik harian (F-16): produksi Raw dan penjualan disetujui
-public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah);
+// Satu titik grafik harian (F-16): produksi Raw, penjualan disetujui, dan Batu Kotor keluar per jenis (11.8)
+public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah,
+    decimal BatuKotorJual = 0, decimal BatuKotorKeluar = 0, decimal BatuKotorUtm = 0);
 
 // Penjualan disetujui dalam satu periode (ton dan rupiah)
 public record PenjualanDashboard(decimal Ton, decimal Rupiah);
@@ -58,15 +59,30 @@ public class DashboardService
     public static decimal? Produktivitas(decimal tonase, decimal totalJam) =>
         totalJam <= 0 ? null : Math.Round(tonase / totalJam, 2, MidpointRounding.AwayFromZero);
 
+    // Saldo yang tampil di kartu dan grafik dashboard (11.7): kelompok Main lalu Sub, tiap kelompok urut kategori
+    // lalu nama; material nonaktif hanya tampil bila saldonya bukan 0. Masukan dari StokService.HitungSaldoAsync
+    // (sudah tanpa non_stok), jadi material baru otomatis ikut tanpa mengubah kode.
+    public static List<SaldoMaterial> SaldoTampil(IEnumerable<SaldoMaterial> saldo) =>
+        saldo.Where(s => s.Material.IsActive || s.Saldo != 0)
+            .OrderBy(s => s.Material.Kelompok)
+            .ThenBy(s => s.Material.Kategori)
+            .ThenBy(s => s.Material.Nama)
+            .ToList();
+
     // Satu titik per hari dari "dari" sampai "sampai"; hari tanpa data bernilai 0
+    // batuKotor: netto tiket non_stok per (tanggal, jenis keluar)
     public static List<HarianDashboard> IsiHarian(DateOnly dari, DateOnly sampai,
         IReadOnlyDictionary<DateOnly, decimal> rawTambang, IReadOnlyDictionary<DateOnly, decimal> rawSupplier,
-        IReadOnlyDictionary<DateOnly, decimal> penjualan)
+        IReadOnlyDictionary<DateOnly, decimal> penjualan, IReadOnlyDictionary<(DateOnly, JenisKeluar), decimal>? batuKotor = null)
     {
+        batuKotor ??= new Dictionary<(DateOnly, JenisKeluar), decimal>();
         var hasil = new List<HarianDashboard>();
         for (var t = dari; t <= sampai; t = t.AddDays(1))
         {
-            hasil.Add(new HarianDashboard(t, rawTambang.GetValueOrDefault(t), rawSupplier.GetValueOrDefault(t), penjualan.GetValueOrDefault(t)));
+            hasil.Add(new HarianDashboard(t, rawTambang.GetValueOrDefault(t), rawSupplier.GetValueOrDefault(t), penjualan.GetValueOrDefault(t),
+                batuKotor.GetValueOrDefault((t, JenisKeluar.Jual)),
+                batuKotor.GetValueOrDefault((t, JenisKeluar.Keluar)),
+                batuKotor.GetValueOrDefault((t, JenisKeluar.Utm))));
         }
 
         return hasil;
@@ -127,10 +143,16 @@ public class DashboardService
             .GroupBy(j => j.Timbangan!.Tanggal)
             .Select(g => new { Tanggal = g.Key, Rupiah = g.Sum(j => j.TotalHarga) })
             .ToDictionaryAsync(g => g.Tanggal, g => g.Rupiah);
+        // 11.8: Batu Kotor tidak punya saldo, yang dipantau tonase keluarnya per hari dan jenis
+        var batuKotorHarian = await _db.Timbangan
+            .Where(t => t.Material!.Kelompok == KelompokMaterial.NonStok && t.Tanggal >= dari && t.Tanggal <= sampai)
+            .GroupBy(t => new { t.Tanggal, t.JenisKeluar })
+            .Select(g => new { g.Key.Tanggal, g.Key.JenisKeluar, Netto = g.Sum(t => t.Netto) })
+            .ToDictionaryAsync(g => (g.Tanggal, g.JenisKeluar), g => g.Netto);
         var harian = IsiHarian(dari, sampai,
             rawHarian.Where(r => r.Sumber == SumberRaw.Tambang).ToDictionary(r => r.Tanggal, r => r.Tonase),
             rawHarian.Where(r => r.Sumber == SumberRaw.Supplier).ToDictionary(r => r.Tanggal, r => r.Tonase),
-            penjualanHarian);
+            penjualanHarian, batuKotorHarian);
 
         return new RingkasanDashboard(
             dari,

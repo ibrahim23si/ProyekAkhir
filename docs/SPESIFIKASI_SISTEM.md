@@ -577,6 +577,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 - Produktivitas (ton/jam)
 - Tonase keluar per jenis
 - Penjualan approved (ton dan rupiah), dipisah: material stok dan **Batu Kotor** *(draf 23)*
+- **Kartu saldo per material** *(keputusan Baim 2026-10-27)*: satu kartu untuk setiap material main/sub (Raw, Tanah, setiap olahan, Base A, Base B), dikelompokkan Main Stok dan Sub Stok, berisi saldo (ton) dan badge negatif. Kartu dibentuk dari data `materials`, sehingga material baru yang ditambahkan Super Admin otomatis mendapat kartu tanpa ubah kode. Material nonaktif yang saldonya 0 tidak ditampilkan; yang saldonya bukan 0 tetap ditampilkan agar selisih tidak tersembunyi. Angka sama dengan halaman Stok (BR-33)
 - Penerimaan kas
 - Piutang belum lunas (jumlah dan nominal)
 - Transaksi menunggu approval
@@ -586,6 +587,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 - Saldo stok per material (bar, warna berbeda untuk negatif)
 - Penjualan harian
 - Material keluar per jenis
+- **Batu Kotor harian (ton)** *(keputusan Baim 2026-10-27)*: grafik batang bertumpuk per jenis keluar (jual, keluar, UTM) dari tiket Timbangan material `non_stok` pada periode filter. Ini pengganti grafik saldo, karena Batu Kotor tidak memiliki saldo (hanya dicatat sisi keluar)
 
 ### Laporan
 
@@ -729,8 +731,10 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 - [x] Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34), termasuk ubah material stok ↔ non_stok.
 - [x] Larang `non_stok` di Terima Raw, Pembentukan Base, saldo awal; sembunyikan dari halaman Stok, grafik saldo, dan laporan Mutasi (BR-32).
 - [x] Dashboard: penjualan approved dipisah material stok dan Batu Kotor; laporan Jual Material filter kelompok.
-- [ ] Unit test BR-34/T085 dan regresi WB-01 s.d. WB-09; perbarui `docs/hasil-whitebox.txt` bila jumlah test berubah.
-- [ ] Perbarui `docs/PANDUAN_UJI_MANUAL.md` (langkah admin tidak lagi bisa membuka Data Master; langkah Batu Kotor) dan data demo bila perlu.
+- [x] Unit test BR-34/T085 dan regresi WB-01 s.d. WB-09; perbarui `docs/hasil-whitebox.txt` bila jumlah test berubah.
+- [x] Perbarui `docs/PANDUAN_UJI_MANUAL.md` (langkah admin tidak lagi bisa membuka Data Master; langkah Batu Kotor) dan data demo bila perlu.
+- [x] Dashboard: kartu saldo per material (otomatis untuk material baru) menggantikan tabel saldo.
+- [x] Dashboard: grafik Batu Kotor harian per jenis keluar.
 
 **Selesai jika:** perilaku T085 tercapai, admin_operasional → AksesDitolak di halaman master, saldo dashboard tetap sama dengan halaman Stok (T084), semua unit test lulus.
 
@@ -759,4 +763,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-25 | 7 – Kas dan aju kas | Aju Kas Kasir (nomor AK, ubah/hapus hanya pending), approval aju kas di halaman Approval (navigasi Penjualan / Aju Kas + jumlah menunggu, lap_kas kredit dalam satu transaction), pengembalian dana tanpa lap_kas, Laporan Kas (`KasController`: filter periode, saldo awal, saldo berjalan, ringkasan debit/kredit, baris otomatis read-only + tautan sumber, CRUD baris manual) | 106 unit test lulus. Aju kas rejected tidak bisa diajukan ulang (BR-23 hanya pending). Tambahan (bukan spesifikasi): tanggal refund tidak melewati hari ini, refund boleh dikoreksi. Data uji kas: 2 debit penjualan + 1 kredit aju kas, saldo Rp 1.987.500 |
 | 2026-10-26 | 8 – Dashboard dan laporan | Dashboard semua role: kartu bagian 6 (capaian target aktif BR-28, Raw tambang/supplier, Tanah, produktivitas BR-29, keluar per jenis, penjualan approved, kas masuk, piutang, menunggu approval) + saldo stok dari `StokService` (BR-33, T084) + 4 grafik Chart.js 4.4.9 lokal; Laporan read-only `TabelLaporan` (satu model untuk tabel & CSV): 6 operasional (SA + admin) dan 4 penjualan & keuangan (SA + kasir), filter periode/jenis/material/status, ekspor CSV UTF-8 BOM | 119 unit test lulus. Keputusan: penjualan masuk periode menurut tanggal tiket; piutang di laporan menurut jatuh tempo; capaian target memakai rentang target yang mencakup hari ini. CSV pemisah koma — ganti `CsvLaporan.Pemisah` ke ";" bila Excel Baim berbahasa Indonesia. Grafik & CSV belum dicek visual di browser/Excel |
 | 2026-10-27 | Spesifikasi | Diselaraskan dengan draf 23: data master hanya Super Admin, Batu Kotor (`non_stok`, BR-34, T085), pemetaan kasus uji baru di bagian 7, Fase 11 ditambahkan | Diperbarui oleh Claude atas permintaan Baim; kode belum diubah. Laporan masih perlu: kolom `nopol` di Lampiran B `produksi_raw`, skenario 4 Kelola Data Master menjadi nonaktifkan |
+| 2026-10-27 | 11 – Penyesuaian draf 23 | Data master hanya Super Admin; material BTK Batu Kotor (`non_stok`/`batu_kotor`, seed, dikunci, tanpa migration); Timbangan BTK tanpa mutasi (`MutasiBuilder.UntukTimbangan`, BR-34, T085) termasuk ganti material stok ↔ BTK; BTK dilarang di Terima Raw/Base/saldo awal dan disembunyikan dari Stok, saldo dashboard, Riwayat & laporan Mutasi; kartu penjualan dipisah material stok / Batu Kotor; laporan Jual Material filter + kolom Kelompok; kartu saldo per material (otomatis untuk material baru); grafik Batu Kotor keluar per hari; data demo + 21 tiket BTK & customer "Umum" | 126 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan baru (dilaporkan ke Baim): label kelompok "Non-stok"; BTK juga disembunyikan dari pilihan Riwayat Mutasi; pesan saldo awal BTK; kartu penjualan = total + rincian; kolom "Kelompok" di laporan Jual Material; grafik penjualan harian tetap total; harga demo BTK Rp 60.000/ton. Uji HTTP memakai salinan di port 5299 dan uji data demo di salinan database agar data Baim tidak tersentuh. Sisa uji: material UJK nonaktif, tiket UJI-BTK-J + JM-20261027-0001 |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |

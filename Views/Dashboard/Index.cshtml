@@ -4,6 +4,8 @@
     ViewData["Title"] = "Dashboard";
     var role = User.FindFirstValue(ClaimTypes.Role);
     var menunggu = Model.MenungguJual + Model.MenungguAjuKas;
+    // Kartu dan grafik saldo memakai daftar yang sama (11.7)
+    var saldoTampil = ProyekAkhir.Services.DashboardService.SaldoTampil(Model.Saldo);
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
@@ -155,38 +157,49 @@
     </div>
 </div>
 
+@* 11.8: Batu Kotor tidak punya saldo, jadi yang dipantau tonase keluarnya per hari *@
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h6">Batu Kotor keluar per hari (ton)</h2>
+        <canvas id="grafik-batu-kotor" height="90" role="img" aria-label="Grafik Batu Kotor keluar per hari, bertumpuk per jenis keluar"></canvas>
+    </div>
+</div>
+
 @* BR-33: saldo dari StokService, sama dengan halaman Stok (T084) *@
 <div class="d-flex justify-content-between align-items-center mb-2">
     <h2 class="h5 m-0">Saldo stok saat ini</h2>
     <a asp-controller="Stok" asp-action="Index" class="small">Halaman Stok</a>
 </div>
-<div class="table-responsive">
-    <table class="table table-sm align-middle">
-        <thead>
-            <tr>
-                <th>Kelompok</th>
-                <th>Material</th>
-                <th class="text-end">Saldo (ton)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in Model.Saldo)
-            {
-                <tr>
-                    <td class="text-muted">@Label.Kelompok(s.Material.Kelompok)</td>
-                    <td>@s.Material.Kode – @s.Material.Nama</td>
-                    <td class="text-end fw-semibold @(s.Negatif ? "text-danger" : "")">
-                        @Format.Angka(s.Saldo)
+@* 11.7: satu kartu per material Main/Sub, dibentuk dari data (material baru otomatis muncul) *@
+@foreach (var kelompok in saldoTampil.GroupBy(s => s.Material.Kelompok))
+{
+    <h3 class="h6 text-muted mt-3">@Label.Kelompok(kelompok.Key)</h3>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach (var s in kelompok)
+        {
+            <div class="col">
+                <div class="card h-100 @(s.Negatif ? "border-danger" : "")">
+                    <div class="card-body py-2">
+                        <div class="small text-muted text-truncate" title="@s.Material.Nama">
+                            @s.Material.Kode · @s.Material.Nama
+                            @if (!s.Material.IsActive)
+                            {
+                                <span class="badge text-bg-secondary ms-1">Nonaktif</span>
+                            }
+                        </div>
+                        <div class="fs-5 fw-semibold @(s.Negatif ? "text-danger" : "")">
+                            @Format.Angka(s.Saldo) <span class="fs-6 fw-normal">ton</span>
+                        </div>
                         @if (s.Negatif)
                         {
-                            <span class="badge text-bg-danger ms-1">Negatif</span>
+                            <span class="badge text-bg-danger">Negatif</span>
                         }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
 
 @section Scripts {
     <script src="~/lib/chart.js/dist/chart.umd.js"></script>
@@ -198,8 +211,11 @@
             rawTambang = Model.Harian.Select(h => h.RawTambang),
             rawSupplier = Model.Harian.Select(h => h.RawSupplier),
             penjualan = Model.Harian.Select(h => h.PenjualanRupiah),
-            material = Model.Saldo.Select(s => s.Material.Kode),
-            saldo = Model.Saldo.Select(s => s.Saldo),
+            btkJual = Model.Harian.Select(h => h.BatuKotorJual),
+            btkKeluar = Model.Harian.Select(h => h.BatuKotorKeluar),
+            btkUtm = Model.Harian.Select(h => h.BatuKotorUtm),
+            material = saldoTampil.Select(s => s.Material.Kode),
+            saldo = saldoTampil.Select(s => s.Saldo),
             jenis = Model.KeluarPerJenis.Keys.Select(Label.JenisKeluar),
             keluar = Model.KeluarPerJenis.Values,
         });
@@ -254,6 +270,23 @@
                     datasets: [{ data: data.keluar, backgroundColor: [hijau, abu, oranye] }],
                 },
                 options: { plugins: { tooltip: tooltip(v => angka.format(v) + ' ton') } },
+            });
+
+            // 11.8: Batu Kotor keluar per hari, bertumpuk per jenis keluar (warna sama dengan donat)
+            new Chart(document.getElementById('grafik-batu-kotor'), {
+                type: 'bar',
+                data: {
+                    labels: data.hari,
+                    datasets: [
+                        { label: 'Jual Material', data: data.btkJual, backgroundColor: hijau },
+                        { label: 'Keluar Material', data: data.btkKeluar, backgroundColor: abu },
+                        { label: 'Keluar UTM', data: data.btkUtm, backgroundColor: oranye },
+                    ],
+                },
+                options: {
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+                    plugins: { tooltip: tooltip(v => angka.format(v) + ' ton') },
+                },
             });
         })();
     </script>

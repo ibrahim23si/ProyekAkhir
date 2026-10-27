@@ -547,13 +547,39 @@ Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagia
 
 ### Tugas 11.6: Test, panduan, demo
 **Kriteria terima:**
-- [ ] Unit test BR-34/T085 (tiket non_stok → tanpa mutasi; ganti material stok ↔ non_stok) + seluruh test lama lulus (WB-01 s.d. WB-09 tidak berubah)
-- [ ] `docs/hasil-whitebox.txt` diperbarui bila jumlah test berubah
-- [ ] `docs/PANDUAN_UJI_MANUAL.md`: langkah admin membuka Data Master kini → AksesDitolak; tambah langkah Batu Kotor (timbang, cek saldo tidak berubah, proses jual)
-- [ ] Data demo (opsional, tanya Baim): beberapa tiket BTK
+- [x] Unit test BR-34/T085 (tiket non_stok → tanpa mutasi; ganti material stok ↔ non_stok) + seluruh test lama lulus (WB-01 s.d. WB-09 tidak berubah) — `BatuKotorTests` (4), `StokServiceTests` +1, `DashboardTests` +2; ganti material stok ↔ non_stok diuji lewat HTTP di 11.3 (logika ada di service EF)
+- [x] `docs/hasil-whitebox.txt` diperbarui bila jumlah test berubah — WB 9/9, seluruh 126/126; `docs/PENGUJIAN_WHITEBOX.md` ikut diperbarui (tabel pendukung, total 126, tanggal 27/10)
+- [x] `docs/PANDUAN_UJI_MANUAL.md`: langkah admin membuka Data Master kini → AksesDitolak; tambah langkah Batu Kotor (timbang, cek saldo tidak berubah, proses jual) — A5, A7a, B2, B4/B4a/B4b, B14, B15, bagian baru **E. Batu Kotor** (E1–E11); alur lintas role menjadi F
+- [x] Data demo (opsional, tanya Baim): beberapa tiket BTK — **Baim setuju (27/10)**: Rabu & Sabtu 1–2 tiket `DEMO-yyMMdd-B{n}`, jual 80% (70% ke customer "Umum"), keluar 10%, UTM 10%, Rp 60.000/ton; pengacak terpisah (`_acakBtk`) → data demo lama tetap identik
+**Verifikasi:** 126 unit test lulus. Data demo diuji di salinan database `proyekakhir_uji` (database utama Baim tidak disentuh, lalu salinan dihapus): demo hapus + isi → 7 kelompok data demo lama (timbangan, JM, Produksi Raw, Terima Raw, Pembentukan Base, aju kas, saldo mutasi) **identik** (md5) dengan versi sebelumnya; 21 tiket BTK (19 jual, 2 UTM, 11 ke "Umum") dengan 0 mutasi; JM BTK 16 disetujui (15 kas + 1 piutang), 2 menunggu, 1 ditolak; `demo hapus` membersihkan BTK dan "Umum", tiket BTK non-demo tetap. **Database utama belum diisi BTK demo** — Baim menjalankan `demo hapus` lalu `demo isi` bila mau.
 **Dependensi:** 11.1–11.5 · **Ukuran:** S
 
+### Tugas 11.7: Kartu saldo per material di dashboard (keputusan Baim 2026-10-27)
+**Deskripsi:** Tabel "Saldo stok saat ini" di dashboard diganti kartu: satu kartu per material main/sub, supaya pimpinan langsung melihat stok setiap jenis batu.
+**Kriteria terima:**
+- [x] Kartu dibentuk dari hasil `StokService.HitungSaldoAsync()` (tetap sumber yang sama, BR-33/T084); **tidak ada daftar material yang ditulis tetap di kode** — disaring & diurutkan kelas murni `DashboardService.SaldoTampil(...)`
+- [x] Dua kelompok berjudul "Main Stok" dan "Sub Stok"; urutan mengikuti kategori lalu nama
+- [x] Isi kartu: nama + kode material, saldo (ton, format id-ID), badge "Negatif" dan warna merah bila saldo < 0 (BR-32)
+- [x] Material nonaktif dengan saldo 0 disembunyikan; nonaktif dengan saldo ≠ 0 tetap tampil dengan label "Nonaktif"
+- [x] BTK (non_stok) tidak pernah muncul
+- [x] Responsif (Bootstrap grid `row-cols-2 row-cols-md-3 row-cols-lg-4`); tautan "Halaman Stok" tetap ada
+- [x] Grafik "Saldo stok per material" tetap ada dan angkanya sama dengan kartu (grafik memakai daftar `SaldoTampil` yang sama)
+**Verifikasi:** tambah material olahan baru lewat Data Master (SA) → kartu baru muncul dengan saldo 0 tanpa ubah kode, lalu catat Terima Raw dengan material itu → saldo kartu berubah; angka setiap kartu = halaman Stok; material uji dinonaktifkan/dirapikan setelah dicek.
+**Hasil:** unit test `SaldoTampil_UrutMainLaluSub_KategoriLaluNama_NonaktifNolDisembunyikan`. HTTP (port 5299): 12 kartu [Main Stok] RAW, TNH · [Sub Stok] BAY, ABU, BRJ, KLS, RHL, SPL, SP12, SP21, BSA, BSB; setiap kartu = halaman Stok; grafik saldo = kartu (urutan & isi); BTK tidak muncul; tabel lama hilang; tautan Halaman Stok ada. SA tambah olahan UJK → kartu UJK 0,00 + ada di grafik tanpa ubah kode; Terima Raw 10 t → kartu UJK 10,00 = Stok; dirapikan: Terima Raw uji dihapus (mutasi UJK 0), UJK dinonaktifkan → kartu disembunyikan. **Sisa:** material UJK "Uji Kartu" nonaktif tetap ada (master tidak bisa dihapus).
+**Dependensi:** 11.4 · **File:** `Views/Dashboard/Index.cshtml`, `Services/DashboardService.cs` · **Ukuran:** S
+
+### Tugas 11.8: Grafik Batu Kotor harian (keputusan Baim 2026-10-27)
+**Deskripsi:** Batu Kotor tidak punya saldo (hanya dicatat sisi keluar), jadi yang dipantau adalah tonase keluarnya per hari.
+**Kriteria terima:**
+- [x] Grafik batang bertumpuk Chart.js: sumbu x tanggal periode filter (hari kosong = 0, pakai `DashboardService.IsiHarian`), dataset jual / keluar / UTM, satuan ton — `HarianDashboard` + `BatuKotorJual/Keluar/Utm` (default 0), parameter opsional `batuKotor` di `IsiHarian`
+- [x] Sumber: tiket Timbangan dengan material berkelompok `non_stok` pada periode filter
+- [x] Judul "Batu Kotor keluar per hari (ton)"; jika tidak ada data, tetap tampil dengan nilai 0
+- [x] Total grafik = total tonase Batu Kotor pada laporan Timbangan dengan periode yang sama
+**Verifikasi:** unit test agregasi harian (jika ditaruh di kelas murni); HTTP: angka grafik = query langsung DB.
+**Hasil:** 126 unit test lulus (+2 dashboard: `SaldoTampil_…`, `IsiHarian_BatuKotorPerJenis_HariKosongNol`). HTTP (port 5299): Oktober 31 titik dan Sep–Okt 61 titik, total grafik 18,40 t = DB = laporan Timbangan (baris BTK); Agustus 31 titik semua nol; judul tampil. Warna jenis sama dengan donat (jual hijau, keluar abu, UTM oranye). **Visual belum dilihat di browser.**
+**Dependensi:** 11.3, 11.5 · **Ukuran:** S
+
 ### Checkpoint 11
-- [ ] Build · semua test lulus · centang Fase 11 di spesifikasi + log progres
+- [x] Build · semua test lulus · centang Fase 11 di spesifikasi + log progres — T085 tercapai, admin → AksesDitolak di master, T084 tetap, 126 test lulus
 - [ ] Commit (dijalankan Baim)
 

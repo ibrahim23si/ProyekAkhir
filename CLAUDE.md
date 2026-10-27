@@ -119,10 +119,12 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 ## 6. Status terakhir yang terkonfirmasi
 
-Per 2026-10-26:
+Per 2026-10-27:
 
-- Fase 0 s.d. 9 selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) menunggu dijalankan saya dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
-- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 119 test lulus, termasuk whitebox WB-01 s.d. WB-09.
+- Fase 0 s.d. 9 dan Fase 11 (penyesuaian draf 23: data master hanya Super Admin, Batu Kotor `non_stok`, kartu saldo & grafik Batu Kotor di dashboard) selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) menunggu dijalankan saya dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
+- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 126 test lulus, termasuk whitebox WB-01 s.d. WB-09 dan T085.
+- Saat menguji lewat HTTP, agent memakai salinan aplikasi di port 5299 (bukan 5215 milik saya) dan mematikannya lagi; uji yang mengubah data massal memakai salinan database, bukan database utama.
+- Setiap keputusan baru agent dilaporkan di bagian "Keputusan baru untuk laporan" agar laporan bisa disesuaikan.
 - Aplikasi terhubung ke PostgreSQL dan diuji lewat HTTP di setiap tugas (rincian di `tasks/todo.md`).
 - Dokumen untuk laporan: `docs/PENGUJIAN_WHITEBOX.md` dan `docs/hasil-whitebox.txt`.
 
