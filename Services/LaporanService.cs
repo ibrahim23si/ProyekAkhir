@@ -35,11 +35,18 @@ public class LaporanService
         _ => "-",
     };
 
-    // status untuk Jual Material dan Aju Kas, statusPiutang untuk Piutang
-    public Task<TabelLaporan> KeuanganAsync(LaporanKeuangan jenis, DateOnly dari, DateOnly sampai,
-        StatusApproval? status = null, StatusPiutang? statusPiutang = null) => jenis switch
+    public static string Judul(KelompokPenjualan kelompok) => kelompok switch
     {
-        LaporanKeuangan.JualMaterial => JualMaterialAsync(dari, sampai, status),
+        KelompokPenjualan.MaterialStok => "Material stok",
+        KelompokPenjualan.BatuKotor => "Batu Kotor",
+        _ => "-",
+    };
+
+    // status untuk Jual Material dan Aju Kas, statusPiutang untuk Piutang, kelompok hanya Jual Material
+    public Task<TabelLaporan> KeuanganAsync(LaporanKeuangan jenis, DateOnly dari, DateOnly sampai,
+        StatusApproval? status = null, StatusPiutang? statusPiutang = null, KelompokPenjualan? kelompok = null) => jenis switch
+    {
+        LaporanKeuangan.JualMaterial => JualMaterialAsync(dari, sampai, status, kelompok),
         LaporanKeuangan.Kas => KasAsync(dari, sampai),
         LaporanKeuangan.Piutang => PiutangAsync(dari, sampai, statusPiutang),
         LaporanKeuangan.AjuKas => AjuKasAsync(dari, sampai, status),
@@ -170,35 +177,41 @@ public class LaporanService
 
     // ---------- Penjualan dan keuangan ----------
 
-    // Periode menurut tanggal tiket Timbangan, sama dengan dashboard
-    private async Task<TabelLaporan> JualMaterialAsync(DateOnly dari, DateOnly sampai, StatusApproval? status)
+    // Periode menurut tanggal tiket Timbangan, sama dengan dashboard.
+    // kelompok: material stok (Main/Sub) atau Batu Kotor (non_stok, draf 23); null = semua
+    private async Task<TabelLaporan> JualMaterialAsync(DateOnly dari, DateOnly sampai, StatusApproval? status, KelompokPenjualan? kelompok)
     {
+        var batuKotor = kelompok == KelompokPenjualan.BatuKotor;
         var data = await _db.JualMaterial
             .Include(j => j.Timbangan).ThenInclude(t => t!.Customer)
             .Include(j => j.Timbangan).ThenInclude(t => t!.Material)
             .Include(j => j.Penyetuju)
             .Where(j => j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai)
             .Where(j => status == null || j.Status == status)
+            .Where(j => kelompok == null || (j.Timbangan!.Material!.Kelompok == KelompokMaterial.NonStok) == batuKotor)
             .OrderBy(j => j.Timbangan!.Tanggal).ThenBy(j => j.NomorTransaksi)
             .ToListAsync();
 
+        var keterangan = new[] { kelompok is null ? null : Judul(kelompok.Value), status is null ? null : Label.Status(status.Value) }
+            .Where(k => k is not null);
         return new TabelLaporan(
-            Judul(LaporanKeuangan.JualMaterial) + (status is null ? "" : $" ({Label.Status(status.Value)})"),
+            Judul(LaporanKeuangan.JualMaterial) + (keterangan.Any() ? $" ({string.Join(", ", keterangan)})" : ""),
             new KolomLaporan[]
             {
-                new("No. transaksi"), new("Tanggal tiket"), new("No. tiket"), new("Customer"), new("Material"),
+                new("No. transaksi"), new("Tanggal tiket"), new("No. tiket"), new("Customer"), new("Material"), new("Kelompok"),
                 new("Netto (ton)", true), new("Harga satuan (Rp)", true), new("Total (Rp)", true), new("Metode bayar"),
                 new("Jatuh tempo"), new("Status"), new("Diputuskan oleh"), new("Catatan penolakan"),
             },
             data.Select(j => new object?[]
             {
                 j.NomorTransaksi, j.Timbangan!.Tanggal, j.Timbangan.NomorTiket, j.Timbangan.Customer?.Nama, j.Timbangan.Material!.Kode,
+                Judul(j.Timbangan.Material.Kelompok == KelompokMaterial.NonStok ? KelompokPenjualan.BatuKotor : KelompokPenjualan.MaterialStok),
                 j.Timbangan.Netto, j.HargaSatuan, j.TotalHarga, Label.MetodeBayar(j.MetodeBayar),
                 j.TanggalJatuhTempo, Label.Status(j.Status), j.Penyetuju?.Name, j.CatatanReject,
             }).ToList(),
             new object?[]
             {
-                "Total", null, null, null, null, data.Sum(j => j.Timbangan!.Netto), null, data.Sum(j => j.TotalHarga),
+                "Total", null, null, null, null, null, data.Sum(j => j.Timbangan!.Netto), null, data.Sum(j => j.TotalHarga),
                 null, null, null, null, null,
             });
     }

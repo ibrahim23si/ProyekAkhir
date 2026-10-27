@@ -23,6 +23,13 @@ public enum LaporanKeuangan
     AjuKas,
 }
 
+// Filter kelompok laporan Jual Material (draf 23): material stok (Main/Sub) atau Batu Kotor (non_stok)
+public enum KelompokPenjualan
+{
+    MaterialStok,
+    BatuKotor,
+}
+
 // Angka = rata kanan di tabel dan ditulis sebagai angka di CSV
 public record KolomLaporan(string Nama, bool Angka = false);
 

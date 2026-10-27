@@ -58,7 +58,9 @@ public class LaporanController : Controller
         ViewBag.JenisKeluar = jenisKeluar;
         if (jenis == LaporanOperasional.MutasiStok)
         {
+            // Batu Kotor (non_stok) tidak punya mutasi (BR-34)
             ViewBag.PilihanMaterial = await _db.Materials
+                .Where(m => m.Kelompok != KelompokMaterial.NonStok)
                 .OrderBy(m => m.Kelompok).ThenBy(m => m.Kode)
                 .Select(m => new SelectListItem($"{m.Kode} – {m.Nama}", m.Id.ToString(), m.Id == materialId))
                 .ToListAsync();
@@ -67,10 +69,10 @@ public class LaporanController : Controller
         return View("Tabel", tabel);
     }
 
-    // status untuk Jual Material & Aju Kas, statusPiutang untuk Piutang; Kas tanpa filter status
+    // status untuk Jual Material & Aju Kas, statusPiutang untuk Piutang, kelompok untuk Jual Material; Kas tanpa filter
     [Authorize(Roles = Roles.SuperAdmin + "," + Roles.Kasir)]
     public async Task<IActionResult> Keuangan(LaporanKeuangan jenis, DateOnly? dari, DateOnly? sampai,
-        StatusApproval? status, StatusPiutang? statusPiutang, bool csv = false)
+        StatusApproval? status, StatusPiutang? statusPiutang, KelompokPenjualan? kelompok, bool csv = false)
     {
         // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
         if (!ModelState.IsValid)
@@ -79,7 +81,7 @@ public class LaporanController : Controller
         }
 
         var (awal, akhir) = Periode(dari, sampai);
-        var tabel = await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang);
+        var tabel = await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang, kelompok);
 
         if (csv)
         {
@@ -101,6 +103,14 @@ public class LaporanController : Controller
             ViewBag.NamaFilterStatus = "statusPiutang";
             ViewBag.FilterStatus = Enum.GetValues<StatusPiutang>()
                 .Select(s => new SelectListItem(Label.StatusPiutang(s), s.ToString(), s == statusPiutang))
+                .ToList();
+        }
+
+        // Draf 23: pisahkan penjualan material stok dan Batu Kotor
+        if (jenis == LaporanKeuangan.JualMaterial)
+        {
+            ViewBag.FilterKelompok = Enum.GetValues<KelompokPenjualan>()
+                .Select(k => new SelectListItem(LaporanService.Judul(k), k.ToString(), k == kelompok))
                 .ToList();
         }
 

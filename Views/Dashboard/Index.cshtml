@@ -84,9 +84,13 @@
     <div class="col-md-6 col-xl-4">
         <div class="card h-100">
             <div class="card-body">
+                @{ var stok = Model.PenjualanStok; var btk = Model.PenjualanBatuKotor; }
                 <div class="small text-muted">Penjualan disetujui</div>
-                <div class="fs-4 fw-semibold">@Format.Rupiah(Model.PenjualanRupiah)</div>
-                <div class="small">@Format.Angka(Model.PenjualanTon) ton (menurut tanggal tiket)</div>
+                <div class="fs-4 fw-semibold">@Format.Rupiah(stok.Rupiah + btk.Rupiah)</div>
+                <div class="small">@Format.Angka(stok.Ton + btk.Ton) ton (menurut tanggal tiket)</div>
+                @* Draf 23: Batu Kotor dipisah dari material stok *@
+                <div class="small d-flex justify-content-between mt-1"><span>Material stok</span><strong>@Format.Rupiah(stok.Rupiah) · @Format.Angka(stok.Ton) t</strong></div>
+                <div class="small d-flex justify-content-between"><span>Batu Kotor</span><strong>@Format.Rupiah(btk.Rupiah) · @Format.Angka(btk.Ton) t</strong></div>
                 <hr class="my-2" />
                 <div class="small d-flex justify-content-between"><span>Penerimaan kas (debit)</span><strong>@Format.Rupiah(Model.PenerimaanKas)</strong></div>
             </div>

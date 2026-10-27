@@ -12,6 +12,7 @@
     var pilihanMaterial = ViewBag.PilihanMaterial as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
     var filterStatus = ViewBag.FilterStatus as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
     var namaFilterStatus = ViewBag.NamaFilterStatus as string;
+    var filterKelompok = ViewBag.FilterKelompok as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
 
     // Query string yang sama untuk tombol Ekspor CSV
     var query = Context.Request.Query.Where(q => q.Key != "csv").ToDictionary(q => q.Key, q => q.Value.ToString());
@@ -50,6 +51,15 @@
         <label class="form-label" for="sampai">Sampai</label>
         <input id="sampai" name="sampai" type="date" class="form-control" value="@sampai.ToString("yyyy-MM-dd")" />
     </div>
+    @if (filterKelompok is not null)
+    {
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label" for="kelompok">Kelompok</label>
+            <select id="kelompok" name="kelompok" class="form-select" asp-items="filterKelompok">
+                <option value="">Semua</option>
+            </select>
+        </div>
+    }
     @if (filterStatus is not null)
     {
         <div class="col-sm-6 col-md-2">

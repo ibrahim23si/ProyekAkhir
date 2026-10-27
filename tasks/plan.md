@@ -124,8 +124,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 11.1 Data master hanya Super Admin
 - [x] 11.2 Material Batu Kotor (`non_stok`): enum, seed, kunci
 - [x] 11.3 Timbangan Batu Kotor tanpa mutasi (BR-34)
-- [ ] 11.4 `non_stok` dilarang di Terima Raw/Base/saldo awal, disembunyikan dari Stok
-- [ ] 11.5 Dashboard & laporan Jual Material memisahkan Batu Kotor
+- [x] 11.4 `non_stok` dilarang di Terima Raw/Base/saldo awal, disembunyikan dari Stok
+- [x] 11.5 Dashboard & laporan Jual Material memisahkan Batu Kotor
 - [ ] 11.6 Unit test T085 + regresi, panduan uji manual, data demo
 
 ## Risiko dan mitigasi

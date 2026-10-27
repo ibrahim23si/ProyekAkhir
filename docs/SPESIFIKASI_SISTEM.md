@@ -727,8 +727,8 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 - [x] Data master hanya Super Admin: `[Authorize]` empat controller master, menu Data Master di `_Layout`.
 - [x] Enum `KelompokMaterial.NonStok` dan `KategoriMaterial.BatuKotor` (tanpa ubah kolom; cek migration kosong/tidak perlu), seed material BTK, kunci BTK di `MaterialController`.
 - [x] Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34), termasuk ubah material stok ↔ non_stok.
-- [ ] Larang `non_stok` di Terima Raw, Pembentukan Base, saldo awal; sembunyikan dari halaman Stok, grafik saldo, dan laporan Mutasi (BR-32).
-- [ ] Dashboard: penjualan approved dipisah material stok dan Batu Kotor; laporan Jual Material filter kelompok.
+- [x] Larang `non_stok` di Terima Raw, Pembentukan Base, saldo awal; sembunyikan dari halaman Stok, grafik saldo, dan laporan Mutasi (BR-32).
+- [x] Dashboard: penjualan approved dipisah material stok dan Batu Kotor; laporan Jual Material filter kelompok.
 - [ ] Unit test BR-34/T085 dan regresi WB-01 s.d. WB-09; perbarui `docs/hasil-whitebox.txt` bila jumlah test berubah.
 - [ ] Perbarui `docs/PANDUAN_UJI_MANUAL.md` (langkah admin tidak lagi bisa membuka Data Master; langkah Batu Kotor) dan data demo bila perlu.
 

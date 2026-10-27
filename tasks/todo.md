@@ -531,18 +531,18 @@ Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagia
 
 ### Tugas 11.4: `non_stok` dilarang di modul stok, disembunyikan dari Stok (BR-32, BR-34)
 **Kriteria terima:**
-- [ ] Terima Raw (detail hanya olahan) dan Pembentukan Base (bahan olahan/Tanah) menolak BTK — pastikan dropdown dan validasi server
-- [ ] Saldo awal menolak material non_stok
-- [ ] `StokService.HitungSaldo`, halaman Stok, grafik saldo dashboard, laporan Mutasi Stok hanya material main/sub
-**Verifikasi:** POST paksa BTK ke Terima Raw/Base/saldo awal → ditolak dengan pesan; T084 tetap (saldo dashboard = Stok).
+- [x] Terima Raw (detail hanya olahan) dan Pembentukan Base (bahan olahan/Tanah) menolak BTK — pastikan dropdown dan validasi server (sudah tertolak oleh filter kategori & validator BR-06/BR-08/BR-09 yang ada; tidak perlu kode baru)
+- [x] Saldo awal menolak material non_stok — pesan "Batu Kotor tidak termasuk stok sehingga tidak memiliki saldo awal."
+- [x] `StokService.HitungSaldo`, halaman Stok, grafik saldo dashboard, laporan Mutasi Stok hanya material main/sub — filter `Kelompok != NonStok` di `HitungSaldoAsync`, pilihan material `StokController` (Riwayat Mutasi & Saldo Awal) dan laporan Mutasi Stok
+**Verifikasi:** 124 unit test lulus (+1 `BR32_HitungSaldo_BatuKotorNonStokTidakIkut`). HTTP (port 5299): BTK tidak ada di halaman Stok, tabel & grafik saldo dashboard (12 material), pilihan Riwayat Mutasi, Saldo Awal, laporan Mutasi Stok, Terima Raw, Pembentukan Base; BTK tetap ada di halaman Material dan pilihan Timbangan; T084 12 material dashboard = Stok; POST paksa BTK → Saldo Awal, Terima Raw ("Hasil olahan harus material berkategori olahan."), Pembentukan Base sebagai bahan ("Bahan hanya boleh material Tanah atau material olahan.") dan sebagai produk ("Produk akhir harus Base A atau Base B.") ditolak; mutasi BTK tetap 0.
 **Dependensi:** 11.2 · **Ukuran:** S
 
 ### Tugas 11.5: Dashboard & laporan memisahkan Batu Kotor
 **Kriteria terima:**
-- [ ] Kartu penjualan approved dipisah: material stok vs Batu Kotor (ton dan rupiah); total tetap bisa dilihat
-- [ ] Kartu tonase keluar per jenis tetap menghitung semua tiket (termasuk BTK)
-- [ ] Laporan Jual Material: filter kelompok Semua / Material stok / Batu Kotor, ikut ke CSV
-**Verifikasi:** angka kartu = query langsung DB; CSV sama dengan tabel.
+- [x] Kartu penjualan approved dipisah: material stok vs Batu Kotor (ton dan rupiah); total tetap bisa dilihat — `RingkasanDashboard.PenjualanStok` / `PenjualanBatuKotor` (`PenjualanDashboard(Ton, Rupiah)`), total = jumlah keduanya
+- [x] Kartu tonase keluar per jenis tetap menghitung semua tiket (termasuk BTK)
+- [x] Laporan Jual Material: filter kelompok Semua / Material stok / Batu Kotor, ikut ke CSV — enum `KelompokPenjualan`, kolom baru "Kelompok", judul memuat filter (mis. "Jual Material (Batu Kotor, Disetujui)")
+**Verifikasi:** 124 unit test lulus. HTTP (port 5299, Oktober): kartu = DB — total Rp 123.691.770 / 929,97 t = material stok Rp 122.587.770 / 911,57 t + Batu Kotor Rp 1.104.000 / 18,40 t; keluar per jenis jual 1.097,98 (termasuk BTK) / keluar 190,12 / UTM 208,18; laporan Jual Material Semua / Material stok / Batu Kotor = 52 / 51 / 1 baris (tabel = DB = CSV), kolom Kelompok di CSV sesuai filter, filter terpilih tetap terpilih, gabungan Batu Kotor + Disetujui 1 baris; filter kelompok tidak muncul di Kas & Aju Kas; kelompok tak dikenal → 400. Grafik penjualan harian tetap total (tidak dipisah).
 **Dependensi:** 11.3 · **Ukuran:** S
 
 ### Tugas 11.6: Test, panduan, demo

@@ -12,7 +12,11 @@ public record CapaianTarget(Target Target, decimal Realisasi, decimal Persen);
 // Satu titik grafik harian (F-16): produksi Raw dan penjualan disetujui
 public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah);
 
-// Isi kartu dan grafik dashboard untuk satu periode (F-16, bagian 6)
+// Penjualan disetujui dalam satu periode (ton dan rupiah)
+public record PenjualanDashboard(decimal Ton, decimal Rupiah);
+
+// Isi kartu dan grafik dashboard untuk satu periode (F-16, bagian 6).
+// Penjualan dipisah: material stok (Main/Sub) dan Batu Kotor (non_stok, draf 23).
 public record RingkasanDashboard(
     DateOnly Dari,
     DateOnly Sampai,
@@ -22,8 +26,8 @@ public record RingkasanDashboard(
     decimal Tanah,
     decimal? Produktivitas,
     IReadOnlyDictionary<JenisKeluar, decimal> KeluarPerJenis,
-    decimal PenjualanTon,
-    decimal PenjualanRupiah,
+    PenjualanDashboard PenjualanStok,
+    PenjualanDashboard PenjualanBatuKotor,
     decimal PenerimaanKas,
     int PiutangJumlah,
     decimal PiutangNominal,
@@ -89,12 +93,15 @@ public class DashboardService
             .Select(g => new { Jenis = g.Key, Netto = g.Sum(t => t.Netto) })
             .ToDictionaryAsync(g => g.Jenis, g => g.Netto);
 
-        // Penjualan disetujui, masuk periode menurut tanggal tiket Timbangan (hari material keluar)
+        // Penjualan disetujui, masuk periode menurut tanggal tiket Timbangan (hari material keluar),
+        // dikelompokkan material stok vs Batu Kotor (non_stok)
         var penjualan = await _db.JualMaterial
             .Where(j => j.Status == StatusApproval.Approved && j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai)
-            .GroupBy(_ => 1)
-            .Select(g => new { Ton = g.Sum(j => j.Timbangan!.Netto), Rupiah = g.Sum(j => j.TotalHarga) })
-            .FirstOrDefaultAsync();
+            .GroupBy(j => j.Timbangan!.Material!.Kelompok == KelompokMaterial.NonStok)
+            .Select(g => new { BatuKotor = g.Key, Ton = g.Sum(j => j.Timbangan!.Netto), Rupiah = g.Sum(j => j.TotalHarga) })
+            .ToListAsync();
+        PenjualanDashboard Penjualan(bool batuKotor) =>
+            penjualan.FirstOrDefault(p => p.BatuKotor == batuKotor) is { } p ? new(p.Ton, p.Rupiah) : new(0, 0);
 
         var kasMasuk = await _db.LapKas
             .Where(k => k.Jenis == JenisKas.Debit && k.Tanggal >= dari && k.Tanggal <= sampai)
@@ -134,8 +141,8 @@ public class DashboardService
             tanah,
             Produktivitas(tambang?.Tonase ?? 0, tambang?.Jam ?? 0),
             Enum.GetValues<JenisKeluar>().ToDictionary(j => j, j => keluar.GetValueOrDefault(j)),
-            penjualan?.Ton ?? 0,
-            penjualan?.Rupiah ?? 0,
+            Penjualan(batuKotor: false),
+            Penjualan(batuKotor: true),
             kasMasuk,
             piutang?.Jumlah ?? 0,
             piutang?.Nominal ?? 0,

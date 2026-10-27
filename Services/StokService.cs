@@ -54,11 +54,12 @@ public class StokService
         _db.MutasiStok.RemoveRange(lama);
     }
 
-    // BR-32: saldo = jumlah masuk - jumlah keluar, untuk semua material (atau satu material).
-    // Material tanpa mutasi tetap muncul dengan saldo 0.
+    // BR-32: saldo = jumlah masuk - jumlah keluar, untuk semua material Main/Sub (atau satu material).
+    // Material tanpa mutasi tetap muncul dengan saldo 0. Batu Kotor (non_stok) tidak punya saldo (BR-34).
     public async Task<List<SaldoMaterial>> HitungSaldoAsync(long? materialId = null)
     {
         var materials = await _db.Materials
+            .Where(m => m.Kelompok != KelompokMaterial.NonStok)
             .Where(m => materialId == null || m.Id == materialId)
             .ToListAsync();
 
