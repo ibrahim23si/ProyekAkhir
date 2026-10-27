@@ -583,3 +583,57 @@ Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagia
 - [x] Build · semua test lulus · centang Fase 11 di spesifikasi + log progres — T085 tercapai, admin → AksesDitolak di master, T084 tetap, 126 test lulus
 - [ ] Commit (dijalankan Baim)
 
+
+## Fase 12 – Perbaikan hasil uji manual Baim (2026-10-27)
+
+Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim 27/10: ekspor diganti **Excel .xlsx**; nomor tiket Timbangan **otomatis dan tidak bisa diubah**; gross/tara/netto di **Produksi Raw dan Produksi Tanah**; Terima Raw membingungkan karena tulisan "selisih".
+
+### Tugas 12.1: Pemisah ribuan pada isian rupiah
+**Kriteria terima:**
+- [x] Isian Harga per ton (Jual Material), Nominal (Kas, Aju Kas), dan Nominal pengembalian (Aju Kas) menampilkan titik ribuan saat diketik (contoh `1.250.000`) — atribut `data-rupiah`, skrip di `wwwroot/js/site.js`; koma = desimal (maks. 2 angka)
+- [x] Nilai yang dikirim ke server tetap angka biasa, jadi validasi server tidak berubah — isian asli menjadi `hidden` dan tetap bernama sama
+- [x] Tanpa JavaScript, isian tetap bisa dipakai
+**Hasil:** jsdom: `1250000` → tampil `1.250.000` kirim `1250000`; `1.250.000,5` → kirim `1250000.5`; `00075000` → `75.000`; huruf diabaikan; nilai awal dari server `1500.50` → `1.500,50`. HTTP (port 5299): keempat halaman memuat `data-rupiah`; halaman Ubah JM-240 dijalankan di jsdom → awal `185.000`, ketik `200.000` → total Rp 4.540.000,00 (netto 22,70 t). **Belum dilihat di browser asli.**
+**Ukuran:** S
+
+### Tugas 12.2: Petunjuk Terima Raw yang jelas
+**Kriteria terima:**
+- [ ] Tulisan "Selisih" diganti "Belum dibagi X ton" / "Kelebihan X ton" / "Sudah sesuai"
+- [ ] Ada petunjuk singkat di form: jumlah Raw harus habis dibagi ke hasil olahan
+- [ ] Berlaku juga di Pembentukan Base (memakai skrip yang sama)
+**Ukuran:** XS
+
+### Tugas 12.3: Kolom pencarian di Laporan, Stok, Approval
+**Kriteria terima:**
+- [ ] Laporan: isian "Cari" menyaring baris yang memuat kata kunci (semua kolom teks); hasil ekspor ikut tersaring
+- [ ] Stok: cari kode/nama material
+- [ ] Approval: cari nomor transaksi, customer, material, atau keterangan
+**Ukuran:** S
+
+### Tugas 12.4: Ekspor Excel .xlsx menggantikan CSV
+**Kriteria terima:**
+- [ ] Paket ClosedXML; tombol "Ekspor Excel" di semua laporan operasional, penjualan, dan keuangan
+- [ ] Judul dan periode di atas tabel, header tebal, lebar kolom pas, angka format ribuan `#,##0.00`, tanggal `dd/MM/yyyy`, baris total tebal
+- [ ] Isi sama dengan tabel di layar (satu `TabelLaporan`); teks berawalan `= + - @` tetap aman
+- [ ] Unit test `CsvLaporanTests` diganti test ekspor Excel
+**Ukuran:** M
+
+### Tugas 12.5: Nomor tiket Timbangan otomatis
+**Kriteria terima:**
+- [ ] Nomor tiket diisi sistem: angka urut 4 digit (`0001`, `0002`, …), lanjut dari nomor angka terbesar yang sudah ada; tidak dipakai ulang setelah dihapus
+- [ ] Admin tidak bisa mengetik/mengubah nomor tiket (ditampilkan read-only); nomor bentrok saat simpan bersamaan diulang otomatis
+- [ ] BR-13 (unik) tetap berlaku; tiket lama dan data demo tidak berubah
+- [ ] Spesifikasi BR-11/BR-13 disesuaikan (dilaporkan ke Baim untuk laporan)
+**Ukuran:** S
+
+### Tugas 12.6: Gross, tara, netto di Produksi Raw dan Produksi Tanah
+**Kriteria terima:**
+- [ ] Migration `TambahGrossTaraProduksi`: kolom `gross`, `tara` NUMERIC(12,2) di `produksi_raw` dan `produksi_tanah`; data lama diisi gross = tonase, tara = 0
+- [ ] Form: isi gross dan tara, netto tampil otomatis; server menghitung tonase = gross − tara (tara ≤ gross, tidak negatif), mutasi stok memakai netto
+- [ ] Tampilan daftar, laporan, dan data demo ikut gross/tara/netto
+- [ ] Spesifikasi bagian 5 (Lampiran B) dan BR-01/BR-05 disesuaikan
+**Ukuran:** M
+
+### Checkpoint 12
+- [ ] Build · semua test lulus · panduan uji manual diperbarui · log progres
+- [ ] Commit (dijalankan Baim)

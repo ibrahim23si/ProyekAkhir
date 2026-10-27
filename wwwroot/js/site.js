@@ -1,4 +1,61 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// Isian rupiah dengan titik ribuan (Tugas 12.1).
+// Pemakaian di view: <input ... type="number" data-rupiah />
+// Isian asli disembunyikan dan tetap dikirim ke server sebagai angka biasa (1250000.50);
+// yang diketik pengguna adalah isian teks bertitik ribuan (1.250.000,50). Tanpa JavaScript isian asli tetap dipakai.
+(function () {
+    // "1250000.5" -> "1.250.000,5"
+    function tampil(bulat, desimal) {
+        const ribuan = bulat.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return desimal === null ? ribuan : ribuan + ',' + desimal;
+    }
 
-// Write your JavaScript code.
+    // Teks yang diketik -> { bulat, desimal }: titik diabaikan, koma = desimal (maks. 2 angka)
+    function urai(teks) {
+        const koma = teks.indexOf(',');
+        const bulat = (koma < 0 ? teks : teks.slice(0, koma)).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        const desimal = koma < 0 ? null : teks.slice(koma + 1).replace(/\D/g, '').slice(0, 2);
+        return { bulat: bulat, desimal: desimal };
+    }
+
+    document.querySelectorAll('input[data-rupiah]').forEach(function (asli) {
+        const teks = document.createElement('input');
+        teks.type = 'text';
+        teks.inputMode = 'decimal';
+        teks.autocomplete = 'off';
+        teks.className = asli.className;
+        teks.readOnly = asli.readOnly;
+        teks.placeholder = 'contoh: 1.250.000';
+
+        // Nilai awal dari server memakai titik desimal (InvariantCulture)
+        if (asli.value !== '') {
+            const [b, d] = asli.value.split('.');
+            teks.value = tampil(b, d && Number(d) !== 0 ? d : null);
+        }
+
+        // Label tetap mengarah ke isian yang diketik
+        teks.id = asli.id + '-tampil';
+        document.querySelectorAll('label[for="' + asli.id + '"]').forEach(function (l) { l.htmlFor = teks.id; });
+
+        asli.type = 'hidden';
+        asli.insertAdjacentElement('afterend', teks);
+
+        teks.addEventListener('input', function () {
+            // Posisi kursor dihitung dari jumlah angka/koma di sebelah kirinya
+            const kiri = teks.value.slice(0, teks.selectionStart).replace(/[^\d,]/g, '').length;
+            const u = urai(teks.value);
+            teks.value = u.bulat === '' && u.desimal === null ? '' : tampil(u.bulat || '0', u.desimal);
+
+            let pos = 0;
+            for (let hitung = 0; pos < teks.value.length && hitung < kiri; pos++) {
+                if (/[\d,]/.test(teks.value[pos])) {
+                    hitung++;
+                }
+            }
+            teks.setSelectionRange(pos, pos);
+
+            asli.value = u.bulat === '' && u.desimal === null ? '' : (u.bulat || '0') + (u.desimal ? '.' + u.desimal : '');
+            // Skrip halaman (mis. total Jual Material) mendengarkan isian asli
+            asli.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+})();
