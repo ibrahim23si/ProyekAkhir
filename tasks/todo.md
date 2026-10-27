@@ -494,3 +494,66 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
   - Transaksi stok lewat service aplikasi (ProduksiRaw/Tanah, TerimaRaw, PembentukanBase, Timbangan); keuangan dibuat dengan validator & helper yang sama; tiap langkah dijalankan **atas nama** akun sesuai role (created_by: admin = operasional, kasir = penjualan/kas/aju kas, SA = approval/target); created_at/approved_at/tanggal kas disesuaikan tanggal transaksi; Random seed tetap → hasil selalu sama
   - Isi: 47 hari kerja; 63 Produksi Raw (tambang harian + supplier Sel/Jum), 23 Tanah, 47 Terima Raw (6 olahan), 23 Pembentukan Base (BSA/BSB), 149 tiket (jual/keluar/UTM), 106 JM (96 disetujui → 78 kas + 18 piutang, 5 ditolak, 5 menunggu), 7 aju kas (5 disetujui, 3 refund, 1 ditolak, 1 menunggu), 4 kas manual, target Sep 10.000 t & Okt 11.000 t
 **Verifikasi:** cadangan `pg_dump` dibuat sebelum mengubah data; saldo total = saldo sebelum + saldo demo untuk 11 material; 0 JM tidak konsisten (approved tanpa kas/piutang atau sebaliknya), nomor JM = tanggal tiket, total = netto × harga; `demo isi` kedua ditolak; `demo hapus` → jumlah baris 16 tabel & saldo stok **identik** dengan sebelum demo (diff kosong); isi ulang menghasilkan data identik; perintah tak dikenal diberi pesan. Aplikasi: dashboard Okt capaian 88,1%, 6 menunggu approval, grafik 56 hari, tidak ada saldo negatif, 8 piutang lewat jatuh tempo tersorot, laporan Kas Sep–Okt 91 baris.
+
+---
+
+## Fase 11 – Penyesuaian draf 23 (2026-10-27)
+
+Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagian 1.1, 3, BR-15, BR-32, **BR-34**, bagian 7 (T085). Jangan ubah kolom tabel; nilai enum baru disimpan di kolom varchar yang sudah ada.
+
+### Tugas 11.1: Data master hanya Super Admin (F-02, Tabel 3.12)
+**Kriteria terima:**
+- [x] `MaterialController`, `CustomerController`, `SupplierController`, `TransporterController` → `[Authorize(Roles = Roles.SuperAdmin)]`
+- [x] Menu Data Master di `_Layout` hanya tampil untuk super_admin
+- [x] Dropdown master di form transaksi admin (Produksi Raw, Timbangan, dll.) tetap terisi (hanya halaman kelola yang dibatasi)
+**Verifikasi:** HTTP (salinan uji di port 5299 agar tidak bentrok dengan aplikasi Baim di 5215): admin_operasional ke /Material, /Customer, /Supplier, /Transporter, /Material/Create, /Customer/Edit/1 → AksesDitolak; SA 200; menu Data Master tidak tampil untuk admin, tampil untuk SA; form Timbangan admin tetap memuat customer & material, form Produksi Raw tetap memuat supplier.
+**Dependensi:** – · **File:** 4 controller master, `Views/Shared/_Layout.cshtml` · **Ukuran:** XS
+
+### Tugas 11.2: Material Batu Kotor (`non_stok`)
+**Kriteria terima:**
+- [ ] `KelompokMaterial.NonStok` → `non_stok`, `KategoriMaterial.BatuKotor` → `batu_kotor` (converter snake_case yang sudah ada)
+- [ ] `dotnet ef migrations add` hanya jika model berubah; jika migration kosong, jangan ditambahkan (hapus dengan `migrations remove`)
+- [ ] Seeder startup menambah BTK "Batu Kotor" (non_stok, batu_kotor) bila belum ada; tidak mengubah data lain
+- [ ] `MaterialController`: BTK dikunci seperti Raw/Tanah (tidak bisa ubah kategori/kelompok, tidak bisa dinonaktifkan); material baru tetap hanya olahan/base
+- [ ] Tampilan kelompok "Non-stok" di daftar material
+**Verifikasi:** `psql ... -c "select kode,kelompok,kategori from materials where kode='BTK'"`; halaman Material menampilkan BTK terkunci.
+**Dependensi:** – · **Ukuran:** S
+
+### Tugas 11.3: Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34)
+**Kriteria terima:**
+- [ ] Simpan tiket BTK (jenis `jual`, `keluar`, atau `utm`) → tidak ada baris `mutasi_stok`
+- [ ] Ubah material tiket stok → BTK: mutasi lama dihapus; BTK → stok: mutasi keluar dibuat; semuanya dalam satu DB transaction (BR-31)
+- [ ] Hapus tiket BTK berjalan normal (BR-14 tetap: tiket yang sudah punya jual_material tidak bisa dihapus)
+- [ ] Tiket BTK jenis `jual` tampil di Tiket Tersedia Kasir dan bisa diproses sampai approval (kas atau piutang)
+- [ ] Logika "material ini membuat mutasi atau tidak" dibuat di kelas murni agar bisa diuji (mis. `MutasiBuilder.UntukTimbangan(...)` mengembalikan daftar kosong untuk non_stok)
+**Verifikasi:** query `mutasi_stok where sumber_tipe='timbangan' and sumber_id=<id>` kosong untuk tiket BTK; saldo halaman Stok sebelum = sesudah.
+**Dependensi:** 11.2 · **Ukuran:** S
+
+### Tugas 11.4: `non_stok` dilarang di modul stok, disembunyikan dari Stok (BR-32, BR-34)
+**Kriteria terima:**
+- [ ] Terima Raw (detail hanya olahan) dan Pembentukan Base (bahan olahan/Tanah) menolak BTK — pastikan dropdown dan validasi server
+- [ ] Saldo awal menolak material non_stok
+- [ ] `StokService.HitungSaldo`, halaman Stok, grafik saldo dashboard, laporan Mutasi Stok hanya material main/sub
+**Verifikasi:** POST paksa BTK ke Terima Raw/Base/saldo awal → ditolak dengan pesan; T084 tetap (saldo dashboard = Stok).
+**Dependensi:** 11.2 · **Ukuran:** S
+
+### Tugas 11.5: Dashboard & laporan memisahkan Batu Kotor
+**Kriteria terima:**
+- [ ] Kartu penjualan approved dipisah: material stok vs Batu Kotor (ton dan rupiah); total tetap bisa dilihat
+- [ ] Kartu tonase keluar per jenis tetap menghitung semua tiket (termasuk BTK)
+- [ ] Laporan Jual Material: filter kelompok Semua / Material stok / Batu Kotor, ikut ke CSV
+**Verifikasi:** angka kartu = query langsung DB; CSV sama dengan tabel.
+**Dependensi:** 11.3 · **Ukuran:** S
+
+### Tugas 11.6: Test, panduan, demo
+**Kriteria terima:**
+- [ ] Unit test BR-34/T085 (tiket non_stok → tanpa mutasi; ganti material stok ↔ non_stok) + seluruh test lama lulus (WB-01 s.d. WB-09 tidak berubah)
+- [ ] `docs/hasil-whitebox.txt` diperbarui bila jumlah test berubah
+- [ ] `docs/PANDUAN_UJI_MANUAL.md`: langkah admin membuka Data Master kini → AksesDitolak; tambah langkah Batu Kotor (timbang, cek saldo tidak berubah, proses jual)
+- [ ] Data demo (opsional, tanya Baim): beberapa tiket BTK
+**Dependensi:** 11.1–11.5 · **Ukuran:** S
+
+### Checkpoint 11
+- [ ] Build · semua test lulus · centang Fase 11 di spesifikasi + log progres
+- [ ] Commit (dijalankan Baim)
+

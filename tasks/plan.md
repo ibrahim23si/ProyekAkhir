@@ -6,7 +6,7 @@ Membangun aplikasi ASP.NET Core MVC + PostgreSQL sesuai `docs/SPESIFIKASI_SISTEM
 Rencana ini memecah 11 fase di spesifikasi bagian 8 menjadi tugas kecil (ukuran XS–M) yang masing-masing
 bisa dikerjakan, di-build, dan diverifikasi dalam satu langkah. Rincian tugas ada di `tasks/todo.md`.
 
-**Sumber kebenaran:** `docs/SPESIFIKASI_SISTEM.md` (dan Laporan Akhir PA draf 21).
+**Sumber kebenaran:** `docs/SPESIFIKASI_SISTEM.md` (dan Laporan Akhir PA draf 23; sebelumnya draf 21).
 Checklist fase di spesifikasi bagian 8 tetap dicentang setelah satu fase selesai; `tasks/todo.md` adalah rincian per tugas.
 
 ## Kondisi awal (diperiksa 2026-10-21)
@@ -119,6 +119,14 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [ ] 10.1 Uji manual alur per role
 - [x] 10.2 Rapikan tampilan (sisi kode; visual menunggu masukan Baim)
 - [x] 10.3 Data contoh demo (seed terpisah, bisa dihapus)
+
+### Fase 11 – Penyesuaian draf 23 (2026-10-27)
+- [x] 11.1 Data master hanya Super Admin
+- [ ] 11.2 Material Batu Kotor (`non_stok`): enum, seed, kunci
+- [ ] 11.3 Timbangan Batu Kotor tanpa mutasi (BR-34)
+- [ ] 11.4 `non_stok` dilarang di Terima Raw/Base/saldo awal, disembunyikan dari Stok
+- [ ] 11.5 Dashboard & laporan Jual Material memisahkan Batu Kotor
+- [ ] 11.6 Unit test T085 + regresi, panduan uji manual, data demo
 
 ## Risiko dan mitigasi
 

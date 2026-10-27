@@ -9,7 +9,8 @@ using ProyekAkhir.ViewModels;
 namespace ProyekAkhir.Controllers;
 
 // Data master Customer. Tidak ada hapus: customer dinonaktifkan saja.
-[Authorize(Roles = Roles.SuperAdmin + "," + Roles.AdminOperasional)]
+// Hanya Super Admin (draf 23: F-02, Tabel 3.12)
+[Authorize(Roles = Roles.SuperAdmin)]
 public class CustomerController : Controller
 {
     private readonly ApplicationDbContext _db;

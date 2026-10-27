@@ -10,7 +10,8 @@ namespace ProyekAkhir.Controllers;
 
 // Data master Supplier, asal Raw dari luar (Produksi Raw sumber supplier, BR-02).
 // Tidak ada hapus: supplier dinonaktifkan saja.
-[Authorize(Roles = Roles.SuperAdmin + "," + Roles.AdminOperasional)]
+// Hanya Super Admin (draf 23: F-02, Tabel 3.12)
+[Authorize(Roles = Roles.SuperAdmin)]
 public class SupplierController : Controller
 {
     private readonly ApplicationDbContext _db;

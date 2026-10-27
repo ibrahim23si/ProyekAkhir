@@ -10,7 +10,8 @@ using ProyekAkhir.ViewModels;
 namespace ProyekAkhir.Controllers;
 
 // Data master Material. Tidak ada hapus: material dinonaktifkan saja.
-[Authorize(Roles = Roles.SuperAdmin + "," + Roles.AdminOperasional)]
+// Hanya Super Admin (draf 23: F-02, Tabel 3.12)
+[Authorize(Roles = Roles.SuperAdmin)]
 public class MaterialController : Controller
 {
     // Kategori yang boleh dipilih untuk material baru (Raw dan Tanah dikunci)

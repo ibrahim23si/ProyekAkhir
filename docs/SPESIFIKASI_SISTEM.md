@@ -2,7 +2,7 @@
 
 Sistem Informasi Operasional Produksi dan Penjualan Batu Andesit – PT. Inti Teknosarana Bangun (RAD Tahap 2)
 
-Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To-Be), 3.2.4 (Penyesuaian Rancangan RAD Tahap 2), Lampiran A (use case scenario), Lampiran B (kamus data), dan subbab 3.4 (rancangan pengujian). Jika file ini bertentangan dengan laporan, **berhenti dan tanyakan ke Baim**. Jangan memilih sendiri.
+Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 2026-10-27), terutama subbab 3.1.5 (proses To-Be), 3.2.4 (Penyesuaian Rancangan RAD Tahap 2), Lampiran A (use case scenario), Lampiran B (kamus data), dan subbab 3.4 (rancangan pengujian). Jika file ini bertentangan dengan laporan, **berhenti dan tanyakan ke Baim**. Jangan memilih sendiri.
 
 ---
 
@@ -43,6 +43,13 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
   - `jual`: Jual Material
   - `keluar`: Keluar Material untuk kebutuhan nonpenjualan
   - `utm`: Keluar Material UTM, pengiriman ke PT UTM
+  - Tujuan spesifik setiap pengeluaran dicatat di kolom `keterangan` tiket.
+- **Batu Kotor** *(draf 23, keputusan Baim 2026-10-27)*:
+  - Material yang dijual dan dipantau pimpinan, tetapi **tidak termasuk Main Stok maupun Sub Stok**.
+  - Sebelumnya dicatat per rit tanpa timbangan. Pada sistem (To-Be) **wajib ditimbang** dan harganya **per ton**.
+  - Boleh keluar dengan ketiga jenis (`jual`, `keluar`, `utm`), sama seperti material lain.
+  - Tidak pernah membuat mutasi stok, sehingga tidak memengaruhi saldo.
+- **Harga satuan Jual Material ditetapkan pimpinan.** Kasir hanya mencatat harga tersebut, lalu Super Admin memeriksanya saat approval (tidak ada perubahan kode, BR-17 dan BR-20 tetap).
 
 ---
 
@@ -100,7 +107,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
 - Terima Raw dan hasil olahan
 - Pembentukan Base
 - Saldo awal stok, saldo stok dan mutasi
-- Timbangan dan material keluar
+- Timbangan dan material keluar (termasuk Batu Kotor, tanpa stok)
 - Jual Material dan approval
 - Piutang (status saja), laporan kas, aju kas dan approval
 - Dashboard, laporan dan ekspor
@@ -117,7 +124,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
 | Login, dashboard monitoring | ✓ | ✓ | ✓ |
 | Saldo Main Stok dan Sub Stok (lihat) | ✓ | ✓ | ✓ |
 | Saldo awal stok (kelola) | | ✓ | |
-| Data master (kelola) | ✓ | ✓ | |
+| Data master (kelola) | ✓ | | |
 | Target produksi (kelola) | ✓ | | |
 | Pengguna (kelola) | ✓ | | |
 | Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base | | ✓ | |
@@ -127,6 +134,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
 | Laporan kas, piutang, aju kas | | | ✓ |
 | Laporan (lihat dan ekspor, sesuai kelompok) | ✓ semua | ✓ operasional | ✓ penjualan dan keuangan |
 
+- **Data master hanya Super Admin** *(draf 23: F-02, Tabel 3.12, Lampiran A, UAT-05; keputusan Baim 2026-10-27)*. Sebelumnya admin_operasional juga boleh.
 - Gunakan konstanta `Roles.SuperAdmin = "super_admin"` dan seterusnya, lalu `[Authorize(Roles = ...)]` di controller atau action.
 - Akses tanpa izin diarahkan ke halaman `/Akun/AksesDitolak` yang berisi pesan **"Anda tidak memiliki izin untuk mengakses halaman ini."** (T011, T012).
 - Menu di `_Layout` hanya menampilkan item sesuai role.
@@ -183,7 +191,16 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
   - Tiket ganda ditolak dengan pesan **"Nomor tiket sudah digunakan."** (T025, T074–T077, WB-04, WB-05).
   - Pemeriksaan dilakukan di service **dan** dijaga dengan unique index.
 - **BR-14:** Timbangan yang sudah memiliki data `jual_material` (status apa pun) **tidak dapat dihapus**, data fisiknya (material, gross, tara, jenis) tidak dapat diubah, dan jenisnya tidak dapat diganti dari `jual`.
-- **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar.
+- **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar. **Kecuali** material berkelompok `non_stok` (Batu Kotor): tidak ada mutasi sama sekali (BR-34).
+
+### Batu Kotor (draf 23, T085)
+
+- **BR-34:**
+  - Material berkelompok `non_stok` dicatat lewat Timbangan seperti material lain (BR-11 s.d. BR-14 tetap berlaku) dan boleh memakai ketiga jenis keluar.
+  - Simpan, ubah, atau hapus tiket `non_stok` **tidak** menulis mutasi. Jika material tiket diubah dari material stok ke `non_stok` (atau sebaliknya), mutasi lama dihapus lalu dibuat ulang sesuai material baru (BR-31).
+  - Tiket `non_stok` berjenis `jual` diproses Kasir lewat Jual Material dan approval seperti biasa (BR-16 s.d. BR-21). Harga per ton.
+  - Pembeli perorangan dicatat memakai customer **"Umum"** yang dibuat Super Admin lewat data master (seperti "UMUM" pada rekap Excel perusahaan). Tidak perlu seed.
+  - Material `non_stok` **tidak** boleh dipakai di Terima Raw, Pembentukan Base, maupun saldo awal.
 
 ### Jual Material dan approval (F-12, F-13, F-14)
 
@@ -260,7 +277,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 21**, terutama subbab 3.1.5 (proses To
   - Saat transaksi **dihapus**, mutasinya ikut dihapus.
   - Semua langkah ini berada dalam satu database transaction.
 - **BR-32:**
-  - Saldo per material = Σ masuk − Σ keluar.
+  - Saldo per material = Σ masuk − Σ keluar. Hanya material berkelompok `main` dan `sub` yang dihitung dan ditampilkan; material `non_stok` tidak muncul di halaman Stok maupun grafik saldo.
   - Saldo negatif **tetap disimpan dan ditampilkan** dengan badge peringatan **"Saldo negatif – periksa kembali data"**.
   - **Tidak pernah memblokir penyimpanan.**
 - **BR-33:** saldo pada dashboard harus sama dengan saldo hasil perhitungan dari mutasi (T084).
@@ -291,8 +308,8 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 | `id` | |
 | `kode` | VARCHAR(20), UQ |
 | `nama` | VARCHAR(100) |
-| `kelompok` | VARCHAR(20), nilai `main` \| `sub` |
-| `kategori` | VARCHAR(20), nilai `raw` \| `tanah` \| `olahan` \| `base` |
+| `kelompok` | VARCHAR(20), nilai `main` \| `sub` \| `non_stok` *(non_stok ditambah draf 23)* |
+| `kategori` | VARCHAR(20), nilai `raw` \| `tanah` \| `olahan` \| `base` \| `batu_kotor` *(batu_kotor ditambah draf 23)* |
 | `is_active` | BOOLEAN |
 
 ### Tabel `customers` dan `suppliers`
@@ -518,6 +535,9 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 | RHL | Raw Halus | sub | olahan |
 | BSA | Base A | sub | base |
 | BSB | Base B | sub | base |
+| BTK | Batu Kotor | non_stok | batu_kotor |
+
+BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok tidak bisa diubah, dan tidak bisa dinonaktifkan.
 
 **Super Admin awal:**
 - Email dan password diambil dari konfigurasi `Seed:SuperAdminEmail` dan `Seed:SuperAdminPassword` (simpan dengan `dotnet user-secrets`, **jangan ditulis di kode**).
@@ -538,7 +558,7 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 | `TerimaRawController` | Index, Create, Edit, Delete, Detail. Form memakai baris dinamis (tambah atau hapus baris material olahan) dengan total berjalan yang dihitung JS. **Validasi final tetap di server** |
 | `PembentukanBaseController` | sama seperti Terima Raw. Bahan bisa material olahan atau Tanah |
 | `TimbanganController` | Index (filter jenis keluar dan tanggal; tab Jual / Keluar / UTM), Create, Edit, Delete, Detail. Netto tampil otomatis via JS dan dihitung ulang di server |
-| `StokController` | Index (saldo semua material dikelompokkan Main/Sub, dengan badge negatif), Mutasi (riwayat per material dan periode), SaldoAwal (kelola, khusus admin_operasional) |
+| `StokController` | Index (saldo material Main/Sub saja, tanpa `non_stok`, dengan badge negatif), Mutasi (riwayat per material dan periode), SaldoAwal (kelola, khusus admin_operasional) |
 | `JualMaterialController` | Index (status), TiketTersedia, Create(timbanganId), Edit, Delete, Detail |
 | `ApprovalController` | Penjualan (daftar pending, detail, setujui/tolak dengan catatan), AjuKas (sama) |
 | `KasController` | Index (saldo berjalan, filter periode), Create/Edit/Delete untuk baris manual |
@@ -556,7 +576,7 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 - Produksi Tanah
 - Produktivitas (ton/jam)
 - Tonase keluar per jenis
-- Penjualan approved (ton dan rupiah)
+- Penjualan approved (ton dan rupiah), dipisah: material stok dan **Batu Kotor** *(draf 23)*
 - Penerimaan kas
 - Piutang belum lunas (jumlah dan nominal)
 - Transaksi menunggu approval
@@ -572,7 +592,7 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 | Kelompok | Laporan |
 |---|---|
 | Operasional | Produksi Raw, Produksi Tanah, Terima Raw (dengan detail), Pembentukan Base (dengan detail), Timbangan / material keluar per jenis, Mutasi stok |
-| Penjualan dan keuangan | Jual Material, Kas, Piutang, Aju kas |
+| Penjualan dan keuangan | Jual Material (dengan filter kelompok: Semua / Material stok / Batu Kotor), Kas, Piutang, Aju kas |
 
 ---
 
@@ -591,7 +611,17 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
   Service EF hanya memanggil kelas-kelas tersebut.
 - Satu method test untuk setiap jalur WB, dengan nama yang jelas, misalnya `WB01_TotalOlahanSamaDenganRaw_Valid`.
 - **Black Box (T001–T084)** dan **UAT** dijalankan manual oleh Baim. Agent hanya memastikan perilaku sesuai bagian 4.
-- Catatan: kasus T034–T041 (form Keluar Material terpisah) serta T046–T048 dan T053–T054 (jenis bayar invoice) **akan direvisi di laporan** mengikuti desain tahap 2: jenis keluar dipilih di form Timbangan, dan metode `tempo` menggantikan invoice. Ikuti bagian 4, bukan teks lama tersebut.
+- **Kasus uji draf 23** (perilakunya sudah ada kecuali T085):
+
+  | Kasus uji | Aturan |
+  |---|---|
+  | T034–T037 (jenis keluar dipilih di form Timbangan, tiket jual tampil di daftar Kasir, jenis wajib) | BR-11, BR-15, BR-16 |
+  | T038–T041 (ubah jenis/gross/tara sebelum diproses, kunci setelah diproses, hapus mengembalikan stok) | BR-14, BR-31 |
+  | T046–T048, T053–T054 (metode `tempo` menggantikan invoice) | BR-17, BR-20 |
+  | T060 (nominal 0 atau negatif ditolak) | BR-23 |
+  | T074–T075 (nomor tiket unik) | BR-13 |
+  | T076–T077 (tiket sudah diproses atau non-jual tidak bisa diproses Kasir) | BR-16 |
+  | **T085** (tiket Batu Kotor tersimpan sebagai Jual Material tanpa mengubah saldo) | **BR-34 (baru)** |
 
 ---
 
@@ -692,6 +722,18 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 - [x] Rapikan tampilan (sisi kode: menu aktif, halaman template dihapus, halaman Error & 404/400 berbahasa Indonesia).
 - [x] Buat data contoh untuk demo sidang (seed terpisah, bisa dihapus). `dotnet run -- demo isi` / `dotnet run -- demo hapus` (`Data/DemoData.cs`).
 
+### Fase 11 – Penyesuaian draf 23 (2026-10-27)
+
+- [x] Data master hanya Super Admin: `[Authorize]` empat controller master, menu Data Master di `_Layout`.
+- [ ] Enum `KelompokMaterial.NonStok` dan `KategoriMaterial.BatuKotor` (tanpa ubah kolom; cek migration kosong/tidak perlu), seed material BTK, kunci BTK di `MaterialController`.
+- [ ] Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34), termasuk ubah material stok ↔ non_stok.
+- [ ] Larang `non_stok` di Terima Raw, Pembentukan Base, saldo awal; sembunyikan dari halaman Stok, grafik saldo, dan laporan Mutasi (BR-32).
+- [ ] Dashboard: penjualan approved dipisah material stok dan Batu Kotor; laporan Jual Material filter kelompok.
+- [ ] Unit test BR-34/T085 dan regresi WB-01 s.d. WB-09; perbarui `docs/hasil-whitebox.txt` bila jumlah test berubah.
+- [ ] Perbarui `docs/PANDUAN_UJI_MANUAL.md` (langkah admin tidak lagi bisa membuka Data Master; langkah Batu Kotor) dan data demo bila perlu.
+
+**Selesai jika:** perilaku T085 tercapai, admin_operasional → AksesDitolak di halaman master, saldo dashboard tetap sama dengan halaman Stok (T084), semua unit test lulus.
+
 ---
 
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
@@ -716,4 +758,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-25 | 6 – Jual Material, approval, piutang | Nomor transaksi `JM/AK-yyyyMMdd-NNNN` (kelas murni + service), Tiket Tersedia + proses Jual Material (data fisik read-only, total di server, jatuh tempo hanya tempo), ubah/hapus/ajukan ulang (BR-19), Approval Super Admin (lap_kas debit atau piutang dalam satu transaction, tolak wajib catatan), Piutang (tab status, sorot ≤ 7 hari & lewat, Tandai Lunas tanpa kas) | 83 unit test lulus. Keputusan & pengaman: keputusan approval dan pelunasan memakai update bersyarat (tidak bisa ganda, T057); nomor bentrok diulang otomatis; nomor yang dihapus tidak dipakai ulang; tanggal lunas tidak boleh melewati hari ini (tambahan, bukan dari spesifikasi). BR-14 terbukti dengan jual_material nyata. Data uji: 6 JM, 2 lap_kas, 3 piutang (1 lunas) |
 | 2026-10-25 | 7 – Kas dan aju kas | Aju Kas Kasir (nomor AK, ubah/hapus hanya pending), approval aju kas di halaman Approval (navigasi Penjualan / Aju Kas + jumlah menunggu, lap_kas kredit dalam satu transaction), pengembalian dana tanpa lap_kas, Laporan Kas (`KasController`: filter periode, saldo awal, saldo berjalan, ringkasan debit/kredit, baris otomatis read-only + tautan sumber, CRUD baris manual) | 106 unit test lulus. Aju kas rejected tidak bisa diajukan ulang (BR-23 hanya pending). Tambahan (bukan spesifikasi): tanggal refund tidak melewati hari ini, refund boleh dikoreksi. Data uji kas: 2 debit penjualan + 1 kredit aju kas, saldo Rp 1.987.500 |
 | 2026-10-26 | 8 – Dashboard dan laporan | Dashboard semua role: kartu bagian 6 (capaian target aktif BR-28, Raw tambang/supplier, Tanah, produktivitas BR-29, keluar per jenis, penjualan approved, kas masuk, piutang, menunggu approval) + saldo stok dari `StokService` (BR-33, T084) + 4 grafik Chart.js 4.4.9 lokal; Laporan read-only `TabelLaporan` (satu model untuk tabel & CSV): 6 operasional (SA + admin) dan 4 penjualan & keuangan (SA + kasir), filter periode/jenis/material/status, ekspor CSV UTF-8 BOM | 119 unit test lulus. Keputusan: penjualan masuk periode menurut tanggal tiket; piutang di laporan menurut jatuh tempo; capaian target memakai rentang target yang mencakup hari ini. CSV pemisah koma — ganti `CsvLaporan.Pemisah` ke ";" bila Excel Baim berbahasa Indonesia. Grafik & CSV belum dicek visual di browser/Excel |
+| 2026-10-27 | Spesifikasi | Diselaraskan dengan draf 23: data master hanya Super Admin, Batu Kotor (`non_stok`, BR-34, T085), pemetaan kasus uji baru di bagian 7, Fase 11 ditambahkan | Diperbarui oleh Claude atas permintaan Baim; kode belum diubah. Laporan masih perlu: kolom `nopol` di Lampiran B `produksi_raw`, skenario 4 Kelola Data Master menjadi nonaktifkan |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |
