@@ -4,6 +4,7 @@
     ViewData["Title"] = "Saldo Stok";
     var kelompok = new[] { KelompokMaterial.Main, KelompokMaterial.Sub };
     var role = User.FindFirstValue(ClaimTypes.Role);
+    var cari = ViewBag.Cari as string;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -18,6 +19,22 @@
 </div>
 
 <p class="text-muted">Saldo = jumlah masuk − jumlah keluar dari seluruh mutasi stok (ton).</p>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-2">
+    <div class="col-sm-8 col-md-5">
+        <label class="form-label" for="cari">Cari material</label>
+        <input id="cari" name="cari" type="search" class="form-control" value="@cari" placeholder="Kode, nama, atau kategori" />
+    </div>
+    <div class="col-sm-4 col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100">Cari</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(cari))
+    {
+        <div class="col-sm-4 col-md-2">
+            <a asp-action="Index" class="btn btn-link w-100">Tampilkan semua</a>
+        </div>
+    }
+</form>
 
 @foreach (var k in kelompok)
 {
@@ -36,6 +53,10 @@
                 </tr>
             </thead>
             <tbody>
+                @if (!Model.Any(s => s.Material.Kelompok == k))
+                {
+                    <tr><td colspan="7" class="text-center text-muted">Tidak ada material yang cocok.</td></tr>
+                }
                 @foreach (var s in Model.Where(s => s.Material.Kelompok == k))
                 {
                     <tr>

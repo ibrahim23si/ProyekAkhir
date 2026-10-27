@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Approval Aju Kas";
     var status = (StatusApproval?)ViewBag.Status;
+    var cari = ViewBag.Cari as string;
 }
 
 <h1 class="h4 mb-3">Approval Aju Kas</h1>
@@ -13,10 +14,21 @@
     @foreach (var s in Enum.GetValues<StatusApproval>())
     {
         <li class="nav-item">
-            <a class="nav-link @(status == s ? "active" : "")" asp-action="AjuKas" asp-route-status="@s">@Label.Status(s)</a>
+            <a class="nav-link @(status == s ? "active" : "")" asp-action="AjuKas" asp-route-status="@s" asp-route-cari="@cari">@Label.Status(s)</a>
         </li>
     }
 </ul>
+
+<form asp-action="AjuKas" method="get" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="status" value="@status" />
+    <div class="col-sm-8 col-md-5">
+        <label class="form-label" for="cari">Cari</label>
+        <input id="cari" name="cari" type="search" class="form-control" value="@cari" placeholder="No. pengajuan, keperluan, pengaju…" />
+    </div>
+    <div class="col-sm-4 col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100">Cari</button>
+    </div>
+</form>
 
 <div class="table-responsive">
     <table class="table table-striped align-middle">

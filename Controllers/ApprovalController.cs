@@ -25,8 +25,9 @@ public class ApprovalController : Controller
         _service = service;
     }
 
-    // Tab status; default menunggu approval, yang terlama di atas
-    public async Task<IActionResult> Index(StatusApproval? status = StatusApproval.Pending)
+    // Tab status; default menunggu approval, yang terlama di atas.
+    // cari (Tugas 12.3): nomor transaksi, nomor tiket, customer, material, metode, atau nama pengaju.
+    public async Task<IActionResult> Index(StatusApproval? status = StatusApproval.Pending, string? cari = null)
     {
         var query = _db.JualMaterial
             .Include(j => j.Timbangan).ThenInclude(t => t!.Customer)
@@ -39,7 +40,11 @@ public class ApprovalController : Controller
             : await query.OrderByDescending(j => j.ApprovedAt ?? j.CreatedAt).ToListAsync();
 
         ViewBag.Status = status;
-        return View(daftar);
+        ViewBag.Cari = cari;
+        return View(daftar
+            .Where(j => Cari.Cocok(cari, j.NomorTransaksi, j.Timbangan!.NomorTiket, j.Timbangan.Customer?.Nama,
+                j.Timbangan.Material!.Kode, j.Timbangan.Material.Nama, Label.MetodeBayar(j.MetodeBayar), j.Pembuat?.Name))
+            .ToList());
     }
 
     public async Task<IActionResult> Detail(long id)
@@ -106,7 +111,8 @@ public class ApprovalController : Controller
 
     // ---------- Aju Kas (BR-24) ----------
 
-    public async Task<IActionResult> AjuKas(StatusApproval? status = StatusApproval.Pending)
+    // cari (Tugas 12.3): nomor pengajuan, keperluan, atau nama pengaju
+    public async Task<IActionResult> AjuKas(StatusApproval? status = StatusApproval.Pending, string? cari = null)
     {
         var query = _db.AjuKas
             .Include(a => a.Pembuat)
@@ -117,7 +123,8 @@ public class ApprovalController : Controller
             : await query.OrderByDescending(a => a.ApprovedAt ?? a.CreatedAt).ToListAsync();
 
         ViewBag.Status = status;
-        return View(daftar);
+        ViewBag.Cari = cari;
+        return View(daftar.Where(a => Cari.Cocok(cari, a.NomorPengajuan, a.Keterangan, a.Pembuat?.Name)).ToList());
     }
 
     public async Task<IActionResult> DetailAjuKas(long id)

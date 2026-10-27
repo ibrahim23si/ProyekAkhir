@@ -30,8 +30,9 @@ public enum KelompokPenjualan
     BatuKotor,
 }
 
-// Angka = rata kanan di tabel dan ditulis sebagai angka di CSV
-public record KolomLaporan(string Nama, bool Angka = false);
+// Angka = rata kanan di tabel dan ditulis sebagai angka di CSV.
+// Dijumlah = total kolom adalah jumlah nilai barisnya, sehingga bisa dihitung ulang setelah pencarian.
+public record KolomLaporan(string Nama, bool Angka = false, bool Dijumlah = true);
 
 // Isi satu laporan: dipakai tampilan tabel dan ekspor CSV agar isinya selalu sama.
 // Sel bertipe DateOnly, TimeOnly, decimal, int, string, atau null.
@@ -40,6 +41,45 @@ public record TabelLaporan(
     IReadOnlyList<KolomLaporan> Kolom,
     IReadOnlyList<object?[]> Baris,
     object?[]? Total = null);
+
+// Pencarian laporan (Tugas 12.3): baris disimpan bila setiap kata kunci muncul di salah satu sel teks/tanggal.
+// Total kolom yang Dijumlah dihitung ulang dari baris tersisa; total kolom lain dikosongkan.
+public static class SaringLaporan
+{
+    public static TabelLaporan Cari(TabelLaporan tabel, string? kataKunci)
+    {
+        if (Helpers.Cari.Kata(kataKunci).Length == 0)
+        {
+            return tabel;
+        }
+
+        var baris = tabel.Baris
+            .Where(b => Helpers.Cari.Cocok(kataKunci, b.Select(Teks).ToArray()))
+            .ToList();
+
+        object?[]? total = null;
+        if (tabel.Total is not null)
+        {
+            total = new object?[tabel.Total.Length];
+            for (var i = 0; i < total.Length; i++)
+            {
+                total[i] = tabel.Total[i] is not decimal
+                    ? tabel.Total[i]
+                    : tabel.Kolom[i].Dijumlah ? baris.Sum(b => b[i] as decimal? ?? 0) : null;
+            }
+        }
+
+        return tabel with { Baris = baris, Total = total };
+    }
+
+    // Angka tidak ikut dicari; tanggal dicocokkan dengan format tampilan (dd/MM/yyyy)
+    private static string? Teks(object? sel) => sel switch
+    {
+        string t => t,
+        DateOnly d => Helpers.Format.Tanggal(d),
+        _ => null,
+    };
+}
 
 // Ekspor CSV untuk Excel (bagian 6): UTF-8 dengan BOM, pemisah koma, angka tanpa pemisah ribuan
 // dengan titik desimal, tanggal yyyy-MM-dd. Kelas murni tanpa database.

@@ -32,10 +32,10 @@ public class LaporanController : Controller
         return View();
     }
 
-    // csv = true mengunduh isi yang sama sebagai file CSV
+    // cari menyaring baris (Tugas 12.3); csv = true mengunduh isi yang sama sebagai file CSV
     [Authorize(Roles = Roles.SuperAdmin + "," + Roles.AdminOperasional)]
     public async Task<IActionResult> Operasional(LaporanOperasional jenis, DateOnly? dari, DateOnly? sampai,
-        JenisKeluar? jenisKeluar, long? materialId, bool csv = false)
+        JenisKeluar? jenisKeluar, long? materialId, string? cari, bool csv = false)
     {
         // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
         if (!ModelState.IsValid)
@@ -44,7 +44,7 @@ public class LaporanController : Controller
         }
 
         var (awal, akhir) = Periode(dari, sampai);
-        var tabel = await _service.OperasionalAsync(jenis, awal, akhir, jenisKeluar, materialId);
+        var tabel = SaringLaporan.Cari(await _service.OperasionalAsync(jenis, awal, akhir, jenisKeluar, materialId), cari);
 
         if (csv)
         {
@@ -52,6 +52,7 @@ public class LaporanController : Controller
         }
 
         ViewBag.Jenis = jenis;
+        ViewBag.Cari = cari;
         ViewBag.Dari = awal;
         ViewBag.Sampai = akhir;
         ViewBag.FilterJenisKeluar = jenis == LaporanOperasional.Timbangan;
@@ -72,7 +73,7 @@ public class LaporanController : Controller
     // status untuk Jual Material & Aju Kas, statusPiutang untuk Piutang, kelompok untuk Jual Material; Kas tanpa filter
     [Authorize(Roles = Roles.SuperAdmin + "," + Roles.Kasir)]
     public async Task<IActionResult> Keuangan(LaporanKeuangan jenis, DateOnly? dari, DateOnly? sampai,
-        StatusApproval? status, StatusPiutang? statusPiutang, KelompokPenjualan? kelompok, bool csv = false)
+        StatusApproval? status, StatusPiutang? statusPiutang, KelompokPenjualan? kelompok, string? cari, bool csv = false)
     {
         // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
         if (!ModelState.IsValid)
@@ -81,7 +82,7 @@ public class LaporanController : Controller
         }
 
         var (awal, akhir) = Periode(dari, sampai);
-        var tabel = await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang, kelompok);
+        var tabel = SaringLaporan.Cari(await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang, kelompok), cari);
 
         if (csv)
         {
@@ -89,6 +90,7 @@ public class LaporanController : Controller
         }
 
         ViewBag.Jenis = jenis;
+        ViewBag.Cari = cari;
         ViewBag.Dari = awal;
         ViewBag.Sampai = akhir;
         if (jenis is LaporanKeuangan.JualMaterial or LaporanKeuangan.AjuKas)

@@ -606,9 +606,10 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 
 ### Tugas 12.3: Kolom pencarian di Laporan, Stok, Approval
 **Kriteria terima:**
-- [ ] Laporan: isian "Cari" menyaring baris yang memuat kata kunci (semua kolom teks); hasil ekspor ikut tersaring
-- [ ] Stok: cari kode/nama material
-- [ ] Approval: cari nomor transaksi, customer, material, atau keterangan
+- [x] Laporan: isian "Cari" menyaring baris yang memuat kata kunci (semua kolom teks); hasil ekspor ikut tersaring — kelas murni `SaringLaporan.Cari`; sel teks dan tanggal (dd/MM/yyyy) dicari, angka tidak; total dihitung ulang, kolom `Dijumlah: false` (Raw diolah, Tonase hasil Base, Saldo Kas) dikosongkan saat mencari
+- [x] Stok: cari kode/nama material — juga kategori
+- [x] Approval: cari nomor transaksi, customer, material, atau keterangan — Penjualan: no. transaksi, no. tiket, customer, material, metode, pengaju; Aju Kas: no. pengajuan, keperluan, pengaju; kata kunci terbawa saat pindah tab
+**Hasil:** helper `Helpers/Cari.cs` (setiap kata harus muncul, tanpa beda huruf besar/kecil). 136 unit test lulus (+10 `CariTests`). HTTP (port 5299), periode Sep–Okt: Timbangan `btk` 180 → 22 baris, total netto 425,47 = DB; Terima Raw `base ayakan` 285 → 48, total Raw diolah kosong; Jual Material `umum` 132 → 11; Kas `JM-2026` 108 → 96; CSV = jumlah baris layar; tak cocok → "Tidak ada data yang cocok dengan pencarian."; Stok `split` → SP12 SP21 SPL, `olahan` → 9, kasir `tanah` → TNH, tak cocok → pesan di Main & Sub; Approval disetujui 118 → `umum` 9, Aju Kas 6 → `solar` 3; admin tetap AksesDitolak. Panduan uji B16–B20. **Belum dilihat di browser asli.**
 **Ukuran:** S
 
 ### Tugas 12.4: Ekspor Excel .xlsx menggantikan CSV

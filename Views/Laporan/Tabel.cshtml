@@ -13,6 +13,8 @@
     var filterStatus = ViewBag.FilterStatus as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
     var namaFilterStatus = ViewBag.NamaFilterStatus as string;
     var filterKelompok = ViewBag.FilterKelompok as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+    var cari = ViewBag.Cari as string;
+    var adaCari = ProyekAkhir.Helpers.Cari.Kata(cari).Length > 0;
 
     // Query string yang sama untuk tombol Ekspor CSV
     var query = Context.Request.Query.Where(q => q.Key != "csv").ToDictionary(q => q.Key, q => q.Value.ToString());
@@ -91,12 +93,22 @@
             </select>
         </div>
     }
+    <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="cari">Cari</label>
+        <input id="cari" name="cari" type="search" class="form-control" value="@cari" placeholder="Nama, kode, nopol, keterangan…" />
+    </div>
     <div class="col-sm-6 col-md-2">
         <button type="submit" class="btn btn-outline-secondary w-100">Tampilkan</button>
     </div>
 </form>
 
-<p class="small text-muted">Periode @Format.Tanggal(dari) – @Format.Tanggal(sampai) · @Model.Baris.Count baris</p>
+<p class="small text-muted">
+    Periode @Format.Tanggal(dari) – @Format.Tanggal(sampai) · @Model.Baris.Count baris
+    @if (adaCari)
+    {
+        <text>· cari "@cari" · ekspor ikut tersaring · total kolom yang bukan jumlah biasa dikosongkan</text>
+    }
+</p>
 
 <div class="table-responsive">
     <table class="table table-sm table-striped align-middle">
@@ -111,7 +123,7 @@
         <tbody>
             @if (Model.Baris.Count == 0)
             {
-                <tr><td colspan="@Model.Kolom.Count" class="text-center text-muted">Tidak ada data pada periode ini.</td></tr>
+                <tr><td colspan="@Model.Kolom.Count" class="text-center text-muted">@(adaCari ? "Tidak ada data yang cocok dengan pencarian." : "Tidak ada data pada periode ini.")</td></tr>
             }
             @foreach (var baris in Model.Baris)
             {

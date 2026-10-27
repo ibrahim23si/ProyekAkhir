@@ -116,7 +116,7 @@ public class LaporanService
             Judul(LaporanOperasional.TerimaRaw),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Raw diolah (ton)", true), new("Hasil olahan"), new("Tonase hasil (ton)", true), new("Keterangan"),
+                new("Tanggal"), new("Raw diolah (ton)", true, Dijumlah: false), new("Hasil olahan"), new("Tonase hasil (ton)", true), new("Keterangan"),
             },
             data.SelectMany(t => t.Detail.OrderBy(d => d.Material!.Kode).Select(d => new object?[]
             {
@@ -139,7 +139,7 @@ public class LaporanService
             Judul(LaporanOperasional.PembentukanBase),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Produk akhir"), new("Tonase hasil (ton)", true), new("Bahan"), new("Tonase bahan (ton)", true), new("Keterangan"),
+                new("Tanggal"), new("Produk akhir"), new("Tonase hasil (ton)", true, Dijumlah: false), new("Bahan"), new("Tonase bahan (ton)", true), new("Keterangan"),
             },
             data.SelectMany(p => p.Detail.OrderBy(d => d.Material!.Kategori).ThenBy(d => d.Material!.Kode).Select(d => new object?[]
             {
@@ -246,7 +246,7 @@ public class LaporanService
             Judul(LaporanKeuangan.Kas),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Keterangan"), new("Sumber"), new("Debit (Rp)", true), new("Kredit (Rp)", true), new("Saldo (Rp)", true),
+                new("Tanggal"), new("Keterangan"), new("Sumber"), new("Debit (Rp)", true), new("Kredit (Rp)", true), new("Saldo (Rp)", true, Dijumlah: false),
             },
             baris,
             new object?[] { "Total", null, null, debit, kredit, saldoAwal + debit - kredit });

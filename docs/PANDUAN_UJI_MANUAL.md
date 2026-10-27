@@ -58,6 +58,11 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | B13 | Laporan | Ada 6 laporan operasional dan 4 laporan keuangan | [ ] | |
 | B14 | Data Master → Material | BTK "Batu Kotor" berkelompok Non-stok, tanpa tombol Nonaktifkan (seperti RAW dan TNH) | [ ] | |
 | B15 | Data Master → Material → tambah material olahan baru, lalu buka Dashboard | Kartu saldo material baru muncul otomatis dengan saldo 0,00 (nonaktifkan lagi setelah dicek; kartu nonaktif bersaldo 0 akan hilang) | [ ] | |
+| B16 | Laporan → Timbangan, periode 01/09/2026 – 31/10/2026, isi **Cari** `btk` lalu Tampilkan | Hanya baris Batu Kotor; total gross/tara/netto dihitung ulang dari baris yang tampil | [ ] | |
+| B17 | Klik ekspor pada laporan B16 | File hanya berisi baris hasil pencarian | [ ] | |
+| B18 | Laporan → Terima Raw, cari `base ayakan` | Hanya baris BAY; total "Raw diolah" kosong (tidak bisa dijumlah per baris), total "Tonase hasil" terisi | [ ] | |
+| B19 | Stok → cari `split` | Hanya material Split (SPL, SP12, SP21); bagian Main Stok "Tidak ada material yang cocok." | [ ] | |
+| B20 | Approval → tab Disetujui → cari `umum`, lalu pindah ke tab Ditolak | Hanya penjualan ke customer Umum; kata kunci tetap terbawa saat pindah tab | [ ] | |
 
 ## C. Admin Operasional
 

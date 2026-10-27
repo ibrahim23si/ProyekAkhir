@@ -23,9 +23,13 @@ public class StokController : Controller
         _stok = stok;
     }
 
-    public async Task<IActionResult> Index()
+    // cari: kode, nama, atau kategori material (Tugas 12.3)
+    public async Task<IActionResult> Index(string? cari)
     {
-        return View(await _stok.HitungSaldoAsync());
+        ViewBag.Cari = cari;
+        return View((await _stok.HitungSaldoAsync())
+            .Where(s => Cari.Cocok(cari, s.Material.Kode, s.Material.Nama, Label.Kategori(s.Material.Kategori)))
+            .ToList());
     }
 
     // Riwayat mutasi satu material; periode default bulan berjalan (Asia/Jakarta)
