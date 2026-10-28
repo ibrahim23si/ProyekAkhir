@@ -10,6 +10,11 @@ public static class TiketValidator
 {
     public const string PesanTiketGanda = "Nomor tiket sudah digunakan.";
 
+    // Tugas 12.5: nomor tiket dibuat sistem dari sequence PostgreSQL, 4 digit (0001, 0002, …; lewat 9999 menjadi 5 digit)
+    public const string NamaUrutan = "nomor_tiket_seq";
+
+    public static string NomorOtomatis(long urut) => urut.ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
+
     // BR-13: trim dan huruf besar sebelum disimpan maupun dibandingkan
     public static string Normalisasi(string? nomorTiket) => (nomorTiket ?? string.Empty).Trim().ToUpperInvariant();
 

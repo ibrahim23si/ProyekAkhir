@@ -108,7 +108,7 @@ Repository GitHub (private):
 
 Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
 
-Migration yang sudah diterapkan: `InitialSchemaTahap2` (Fase 1) dan `TambahNopolProduksiRaw` (Tugas 4.8).
+Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), dan `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
 
 Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
 

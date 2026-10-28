@@ -22,6 +22,8 @@ namespace ProyekAkhir.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("nomor_tiket_seq");
+
             modelBuilder.Entity("ProyekAkhir.Models.Entities.AjuKas", b =>
                 {
                     b.Property<long>("Id")

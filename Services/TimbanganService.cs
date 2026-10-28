@@ -29,24 +29,12 @@ public class TimbanganService
     public Task<bool> SudahDiprosesAsync(long timbanganId) =>
         _db.JualMaterial.AnyAsync(j => j.TimbanganId == timbanganId);
 
-    // Validasi lengkap: aturan murni + tiket ganda + master di database + kunci BR-14.
+    // Validasi lengkap: aturan murni + master di database + kunci BR-14.
+    // Nomor tiket tidak divalidasi di sini karena dibuat sistem (NomorBerikutnyaAsync, Tugas 12.5).
     // lama: data tersimpan saat ubah (null saat tambah). Master lama boleh tetap dipakai walau kini nonaktif.
-    public async Task<List<ErrorIsian>> ValidasiAsync(string nomorTiket, long materialId, long? transporterId,
-        InputTimbangan input, Timbangan? lama)
+    public async Task<List<ErrorIsian>> ValidasiAsync(long materialId, long? transporterId, InputTimbangan input, Timbangan? lama)
     {
         var error = TiketValidator.Validasi(input);
-
-        // BR-13: yang dibandingkan hanya tiket bernomor sama, selain tiket ini sendiri
-        var nomor = TiketValidator.Normalisasi(nomorTiket);
-        var idSendiri = lama?.Id ?? 0;
-        var terpakai = await _db.Timbangan
-            .Where(t => t.NomorTiket == nomor && t.Id != idSendiri)
-            .Select(t => t.NomorTiket)
-            .ToListAsync();
-        if (!TiketValidator.BolehDipakai(nomor, terpakai))
-        {
-            error.Add(new("NomorTiket", TiketValidator.PesanTiketGanda));
-        }
 
         var material = await _db.Materials.FindAsync(materialId);
         if (material is null || (!material.IsActive && materialId != lama?.MaterialId))
@@ -88,12 +76,36 @@ public class TimbanganService
         return error;
     }
 
+    // Tugas 12.5: angka berikutnya dari sequence; nomor yang sudah dipakai tiket lama (mis. diketik manual
+    // sebelum penomoran otomatis) dilewati agar BR-13 tetap terpenuhi. Angka yang sudah diambil tidak pernah dipakai ulang,
+    // termasuk setelah tiketnya dihapus.
+    public async Task<string> NomorBerikutnyaAsync()
+    {
+        while (true)
+        {
+            var urut = await _db.Database
+                .SqlQueryRaw<long>($"SELECT nextval('{TiketValidator.NamaUrutan}') AS \"Value\"")
+                .SingleAsync();
+            var nomor = TiketValidator.NomorOtomatis(urut);
+            var terpakai = await _db.Timbangan.Where(t => t.NomorTiket == nomor).Select(t => t.NomorTiket).ToListAsync();
+            if (TiketValidator.BolehDipakai(nomor, terpakai))
+            {
+                return nomor;
+            }
+        }
+    }
+
     // Merapikan isian, menghitung netto, lalu menyimpan tiket + mutasi keluar dalam satu transaction.
-    // data.Id == 0 berarti data baru. Panggil hanya setelah ValidasiAsync tanpa error.
+    // data.Id == 0 berarti data baru dan nomor tiketnya dibuat sistem; saat ubah nomor tiket tidak berubah.
+    // Panggil hanya setelah ValidasiAsync tanpa error.
     // Mengembalikan false jika nomor tiket ternyata sudah dipakai (unique index, BR-13).
     public async Task<bool> SimpanAsync(Timbangan data)
     {
-        data.NomorTiket = TiketValidator.Normalisasi(data.NomorTiket);
+        if (data.Id == 0)
+        {
+            data.NomorTiket = await NomorBerikutnyaAsync();
+        }
+
         data.Nopol = Nopol.Rapikan(data.Nopol);
         data.Gross = PembulatanTonase.Bulatkan(data.Gross);
         data.Tara = PembulatanTonase.Bulatkan(data.Tara);

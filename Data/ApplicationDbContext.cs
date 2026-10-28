@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ProyekAkhir.Models.Entities;
+using ProyekAkhir.Services;
 using ProyekAkhir.Models.Enums;
 
 namespace ProyekAkhir.Data;
@@ -53,6 +54,9 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<Material>().HasIndex(m => m.Kode).IsUnique();
         modelBuilder.Entity<Timbangan>().HasIndex(t => t.NomorTiket).IsUnique();
+
+        // Penghitung nomor tiket otomatis (Tugas 12.5): tidak pernah mengulang angka, aman untuk simpan bersamaan
+        modelBuilder.HasSequence<long>(TiketValidator.NamaUrutan);
         modelBuilder.Entity<JualMaterial>().HasIndex(j => j.NomorTransaksi).IsUnique();
         modelBuilder.Entity<AjuKas>().HasIndex(a => a.NomorPengajuan).IsUnique();
         modelBuilder.Entity<TerimaRawDetail>().HasIndex(d => new { d.TerimaRawId, d.MaterialId }).IsUnique();

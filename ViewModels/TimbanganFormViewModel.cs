@@ -9,8 +9,7 @@ public class TimbanganFormViewModel
     // Null = tambah, terisi = ubah
     public long? Id { get; set; }
 
-    [Required(ErrorMessage = "Nomor tiket wajib diisi.")]
-    [StringLength(50, ErrorMessage = "Nomor tiket maksimal 50 karakter.")]
+    // Hanya untuk ditampilkan saat ubah: nomor dibuat sistem dan tidak bisa diubah (Tugas 12.5)
     [Display(Name = "Nomor tiket")]
     public string? NomorTiket { get; set; }
 

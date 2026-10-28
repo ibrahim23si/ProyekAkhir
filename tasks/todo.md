@@ -623,10 +623,11 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 
 ### Tugas 12.5: Nomor tiket Timbangan otomatis
 **Kriteria terima:**
-- [ ] Nomor tiket diisi sistem: angka urut 4 digit (`0001`, `0002`, …), lanjut dari nomor angka terbesar yang sudah ada; tidak dipakai ulang setelah dihapus
-- [ ] Admin tidak bisa mengetik/mengubah nomor tiket (ditampilkan read-only); nomor bentrok saat simpan bersamaan diulang otomatis
-- [ ] BR-13 (unik) tetap berlaku; tiket lama dan data demo tidak berubah
-- [ ] Spesifikasi BR-11/BR-13 disesuaikan (dilaporkan ke Baim untuk laporan)
+- [x] Nomor tiket diisi sistem: angka urut 4 digit (`0001`, `0002`, …); tidak dipakai ulang setelah dihapus — **diubah:** dimulai dari 0001 (bukan lanjut dari angka terbesar, karena di database ada tiket uji manual `123456` dan `6436`), nomor yang sudah dipakai tiket lama dilewati. Sumber angka: sequence PostgreSQL `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`, hanya `CREATE SEQUENCE`)
+- [x] Admin tidak bisa mengetik/mengubah nomor tiket (ditampilkan read-only); nomor bentrok saat simpan bersamaan diulang otomatis — isian tanpa `name`, `Salin` tidak menyalin nomor; sequence membuat simpan bersamaan tidak bentrok
+- [x] BR-13 (unik) tetap berlaku; tiket lama dan data demo tidak berubah — `TiketValidator.BolehDipakai` (WB-04/05) dipakai saat memilih nomor; unique index tetap
+- [x] Spesifikasi BR-11/BR-13 disesuaikan (dilaporkan ke Baim untuk laporan) — juga bagian 5 (`nomor_tiket`), panduan C16/C16a/C16b, CLAUDE.md (daftar migration)
+**Hasil:** 141 unit test lulus (+5: `NomorOtomatis_EmpatDigit` ×4, `NomorOtomatis_BentrokTiketLama_TidakBolehDipakai`). Migration diuji di salinan `proyekakhir_uji` (database utama tidak disentuh, salinan dihapus). HTTP (port 5299 → salinan): form tambah "Otomatis saat disimpan" tanpa `name`; kirim `NomorTiket=HACK-99` → tersimpan **0001**; berikutnya 0002; tiket manual lama `0004` disisipkan → 0003 lalu **0005** (0004 dilewati); hapus 0005 → tiket baru **0006**; tara > gross ditolak tanpa memakai nomor; ubah 0001 dengan `NomorTiket=XXX` → tetap 0001, gagal validasi tetap menampilkan 0001; **6 simpan bersamaan** → semua 302, 9 tiket 9 nomor berbeda, setiap tiket punya mutasi keluar. **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
 **Ukuran:** S
 
 ### Tugas 12.6: Gross, tara, netto di Produksi Raw dan Produksi Tanah

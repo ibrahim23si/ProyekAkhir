@@ -77,7 +77,8 @@ public class TimbanganController : Controller
         Salin(model, data);
         if (!await _service.SimpanAsync(data))
         {
-            ModelState.AddModelError(nameof(model.NomorTiket), TiketValidator.PesanTiketGanda);
+            // Hampir tidak mungkin dengan sequence; tetap dijaga unique index (BR-13)
+            ModelState.AddModelError(string.Empty, TiketValidator.PesanTiketGanda + " Silakan simpan ulang.");
             return await TampilkanFormAsync(model, null);
         }
 
@@ -131,7 +132,8 @@ public class TimbanganController : Controller
         Salin(model, data);
         if (!await _service.SimpanAsync(data))
         {
-            ModelState.AddModelError(nameof(model.NomorTiket), TiketValidator.PesanTiketGanda);
+            // Hampir tidak mungkin dengan sequence; tetap dijaga unique index (BR-13)
+            ModelState.AddModelError(string.Empty, TiketValidator.PesanTiketGanda + " Silakan simpan ulang.");
             return await TampilkanFormAsync(model, data);
         }
 
@@ -173,13 +175,13 @@ public class TimbanganController : Controller
     // Aturan tambahan hanya dicek jika isian dasar sudah lengkap
     private async Task ValidasiAsync(TimbanganFormViewModel model, Timbangan? lama)
     {
-        if (model.NomorTiket is null || model.MaterialId is null || model.Gross is null || model.Tara is null || model.JenisKeluar is null)
+        if (model.MaterialId is null || model.Gross is null || model.Tara is null || model.JenisKeluar is null)
         {
             return;
         }
 
         var input = new InputTimbangan(model.JenisKeluar.Value, model.CustomerId, model.Gross.Value, model.Tara.Value);
-        foreach (var e in await _service.ValidasiAsync(model.NomorTiket, model.MaterialId.Value, model.TransporterId, input, lama))
+        foreach (var e in await _service.ValidasiAsync(model.MaterialId.Value, model.TransporterId, input, lama))
         {
             ModelState.AddModelError(e.Field, e.Pesan);
         }
@@ -193,10 +195,10 @@ public class TimbanganController : Controller
             .Include(t => t.JualMaterial)
             .FirstOrDefaultAsync(t => t.Id == id);
 
-    // Nomor tiket dan nopol dirapikan TimbanganService.SimpanAsync
+    // Nomor tiket tidak disalin dari isian: dibuat sistem saat tambah dan tetap saat ubah (Tugas 12.5).
+    // Nopol dirapikan TimbanganService.SimpanAsync.
     private static void Salin(TimbanganFormViewModel model, Timbangan data)
     {
-        data.NomorTiket = model.NomorTiket!;
         data.Tanggal = model.Tanggal!.Value;
         data.Nopol = model.Nopol!;
         data.TransporterId = model.TransporterId;
@@ -212,6 +214,7 @@ public class TimbanganController : Controller
     private async Task<IActionResult> TampilkanFormAsync(TimbanganFormViewModel model, Timbangan? lama)
     {
         model.Terkunci = lama is not null && await _service.SudahDiprosesAsync(lama.Id);
+        model.NomorTiket = lama?.NomorTiket;
 
         var materialLama = lama?.MaterialId;
         var customerLama = lama?.CustomerId;

@@ -180,16 +180,17 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
 ### Timbangan dan material keluar (F-09, F-10, F-11)
 
 - **BR-11:**
-  - Wajib diisi: nomor tiket, tanggal, nopol, material, gross, tara, dan jenis keluar.
+  - Wajib diisi: tanggal, nopol, material, gross, tara, dan jenis keluar. Nomor tiket diisi sistem (BR-13).
   - `customer_id` wajib jika jenis = `jual`.
 - **BR-12:**
   - Gross dan tara tidak boleh negatif.
   - Tara tidak boleh lebih besar dari gross (T023).
   - Netto = gross − tara, dihitung di server. Netto 0 diterima (T024).
 - **BR-13:**
-  - `nomor_tiket` dinormalisasi (trim dan huruf besar) dan harus unik di seluruh tabel `timbangan`.
-  - Tiket ganda ditolak dengan pesan **"Nomor tiket sudah digunakan."** (T025, T074–T077, WB-04, WB-05).
-  - Pemeriksaan dilakukan di service **dan** dijaga dengan unique index.
+  - *(keputusan Baim 2026-10-27, Tugas 12.5)* `nomor_tiket` **dibuat sistem** saat tiket disimpan: angka urut 4 digit (`0001`, `0002`, …) dari sequence PostgreSQL `nomor_tiket_seq`. Admin tidak mengetik dan tidak dapat mengubah nomor tiket; saat ubah tiket nomornya tetap.
+  - Angka yang sudah diambil tidak dipakai ulang, termasuk setelah tiketnya dihapus. Nomor otomatis yang sama dengan tiket lama (diketik manual sebelum perubahan ini) dilewati.
+  - `nomor_tiket` tetap harus unik di seluruh tabel `timbangan` (dinormalisasi trim dan huruf besar). Nomor yang sudah dipakai tidak boleh digunakan (**"Nomor tiket sudah digunakan."**, WB-04, WB-05: `TiketValidator.BolehDipakai` dipakai saat memilih nomor otomatis).
+  - Dijaga di service **dan** dengan unique index. T025 dan T074–T075 (input nomor ganda) tidak dapat terjadi lagi lewat form karena nomor tidak diinput pengguna.
 - **BR-14:** Timbangan yang sudah memiliki data `jual_material` (status apa pun) **tidak dapat dihapus**, data fisiknya (material, gross, tara, jenis) tidak dapat diubah, dan jenisnya tidak dapat diganti dari `jual`.
 - **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar. **Kecuali** material berkelompok `non_stok` (Batu Kotor): tidak ada mutasi sama sekali (BR-34).
 
@@ -435,7 +436,7 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 | Kolom | Tipe |
 |---|---|
 | `id` | |
-| `nomor_tiket` | VARCHAR(50), UQ |
+| `nomor_tiket` | VARCHAR(50), UQ — diisi dari sequence `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`, Tugas 12.5) |
 | `tanggal` | DATE |
 | `nopol` | VARCHAR(20) |
 | `transporter_id` | FK? |

@@ -39,9 +39,11 @@
 
             <div class="row">
                 <div class="col-sm-6 mb-3">
-                    <label asp-for="NomorTiket" class="form-label"></label>
-                    <input asp-for="NomorTiket" class="form-control text-uppercase" maxlength="50" />
-                    <span asp-validation-for="NomorTiket" class="text-danger"></span>
+                    @* Tugas 12.5: dibuat sistem, tanpa name sehingga tidak ikut dikirim *@
+                    <label for="nomor-tiket" class="form-label">Nomor tiket</label>
+                    <input id="nomor-tiket" class="form-control" readonly tabindex="-1"
+                           value="@(Model.IsUbah ? Model.NomorTiket : "Otomatis saat disimpan")" />
+                    <div class="form-text">Dibuat sistem berurutan (0001, 0002, …) dan tidak dapat diubah.</div>
                 </div>
                 <div class="col-sm-6 mb-3">
                     <label asp-for="Tanggal" class="form-label"></label>

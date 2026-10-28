@@ -83,7 +83,9 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | C13 🖥️ | Timbangan → Tambah Tiket, isi gross 30,5 dan tara 10,25 | Kolom Netto langsung 20,25 | [ ] | |
 | C14 | Tara lebih besar dari gross (T023) | "Tara tidak boleh lebih besar dari gross." | [ ] | |
 | C15 | Simpan tiket jual tanpa customer | "Customer wajib dipilih untuk tiket jual." | [ ] | |
-| C16 | Simpan tiket jual valid, lalu buat lagi nomor tiket sama huruf kecil (T025, T074–T077) | "Nomor tiket sudah digunakan." | [ ] | |
+| C16 | Timbangan → Tambah Tiket: lihat isian Nomor tiket, lalu simpan tiket jual valid dan buat satu tiket lagi (BR-13, Tugas 12.5) | Isian berisi "Otomatis saat disimpan" dan tidak bisa diketik; pesan sukses menyebut nomornya (mis. "Tiket 0001 …"), tiket kedua bernomor berikutnya (0002) | [ ] | |
+| C16a | Hapus tiket terakhir dari C16, lalu buat tiket baru | Nomor tiket yang dihapus tidak dipakai lagi (mis. 0002 dihapus → tiket baru 0003) | [ ] | |
+| C16b | Ubah tiket dari C16 | Nomor tiket tampil tetapi tidak bisa diubah | [ ] | |
 | C17 | Tab Jual / Keluar / UTM di daftar Timbangan | Daftar tersaring sesuai jenis | [ ] | |
 | C18 | Buka tiket demo yang sudah diproses Kasir (badge "Sudah diproses Kasir") → Ubah (BR-14) | Material, gross, tara, jenis terkunci; tombol Hapus tidak ada | [ ] | |
 | C19 🖥️ | Laporan → Produksi Raw → **Ekspor Excel**, buka file .xlsx | Judul, nama perusahaan, dan periode di atas; header tebal dengan filter; kolom terpisah rapi; angka bertitik ribuan (1.050,50); tanggal dd/mm/yyyy; baris Total tebal | [ ] | |
