@@ -86,7 +86,8 @@ public class ProduksiRawController : Controller
             Sumber = data.Sumber,
             SupplierId = data.SupplierId,
             Nopol = data.Nopol,
-            Tonase = data.Tonase,
+            Gross = data.Gross,
+            Tara = data.Tara,
             JamMulai = data.JamMulai,
             JamSelesai = data.JamSelesai,
             Keterangan = data.Keterangan,
@@ -142,18 +143,27 @@ public class ProduksiRawController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Aturan bersyarat hanya dicek jika isian dasar (sumber, tonase) sudah ada
+    // Aturan bersyarat hanya dicek jika isian dasar (sumber, gross, tara) sudah ada.
+    // Gross/tara dicek dulu (Tugas 12.6); aturan BR-01 s.d. BR-03 memakai netto sebagai tonase.
     private async Task ValidasiAsync(ProduksiRawFormViewModel model, long? supplierLamaId)
     {
-        if (model.Sumber is null || model.Tonase is null)
+        if (model.Sumber is null || model.Gross is null || model.Tara is null)
         {
             return;
         }
 
-        var input = new InputProduksiRaw(model.Sumber.Value, model.SupplierId, model.Tonase.Value, model.JamMulai, model.JamSelesai);
-        foreach (var e in await _service.ValidasiAsync(input, supplierLamaId))
+        var errorBerat = GrossTara.Validasi(model.Gross.Value, model.Tara.Value);
+        foreach (var e in errorBerat)
         {
             ModelState.AddModelError(e.Field, e.Pesan);
+        }
+
+        var netto = errorBerat.Count == 0 ? GrossTara.Netto(model.Gross.Value, model.Tara.Value) : 0;
+        var input = new InputProduksiRaw(model.Sumber.Value, model.SupplierId, netto, model.JamMulai, model.JamSelesai);
+        foreach (var e in await _service.ValidasiAsync(input, supplierLamaId))
+        {
+            // Form tidak punya isian Tonase; pesan tonase ditempel di isian Gross
+            ModelState.AddModelError(e.Field == "Tonase" ? nameof(model.Gross) : e.Field, e.Pesan);
         }
     }
 
@@ -163,7 +173,8 @@ public class ProduksiRawController : Controller
         data.Sumber = model.Sumber!.Value;
         data.SupplierId = model.SupplierId;
         data.Nopol = Nopol.Rapikan(model.Nopol);
-        data.Tonase = model.Tonase!.Value;
+        data.Gross = model.Gross!.Value;
+        data.Tara = model.Tara!.Value; // tonase (netto) dihitung ProduksiRawService.SimpanAsync
         data.JamMulai = model.JamMulai;
         data.JamSelesai = model.JamSelesai;
         data.Keterangan = MitraFormViewModel.Rapikan(model.Keterangan);

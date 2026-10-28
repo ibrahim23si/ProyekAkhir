@@ -35,26 +35,12 @@ public static class TiketValidator
             error.Add(new("CustomerId", "Customer wajib dipilih untuk tiket jual."));
         }
 
-        // BR-12
-        if (input.Gross < 0)
-        {
-            error.Add(new("Gross", "Gross tidak boleh negatif."));
-        }
-
-        if (input.Tara < 0)
-        {
-            error.Add(new("Tara", "Tara tidak boleh negatif."));
-        }
-        else if (input.Tara > input.Gross)
-        {
-            // T023
-            error.Add(new("Tara", "Tara tidak boleh lebih besar dari gross."));
-        }
+        // BR-12 (aturan bersama dengan Produksi Raw/Tanah)
+        error.AddRange(GrossTara.Validasi(input.Gross, input.Tara));
 
         return error;
     }
 
     // BR-12: netto = gross − tara (2 desimal); 0 diterima (T024)
-    public static decimal HitungNetto(decimal gross, decimal tara) =>
-        PembulatanTonase.Bulatkan(PembulatanTonase.Bulatkan(gross) - PembulatanTonase.Bulatkan(tara));
+    public static decimal HitungNetto(decimal gross, decimal tara) => GrossTara.Netto(gross, tara);
 }

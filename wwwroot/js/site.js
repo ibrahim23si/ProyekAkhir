@@ -59,3 +59,32 @@
         });
     });
 })();
+
+// Netto berjalan Produksi Raw/Tanah (Tugas 12.6).
+// Pemakaian di view: <input id="netto" readonly data-netto-gross="Gross" data-netto-tara="Tara" />
+// Hanya tampilan; netto final dihitung server.
+(function () {
+    const formatAngka = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    document.querySelectorAll('input[data-netto-gross]').forEach(function (netto) {
+        const gross = document.getElementById(netto.dataset.nettoGross);
+        const tara = document.getElementById(netto.dataset.nettoTara);
+
+        function hitung() {
+            const g = parseFloat(gross.value);
+            const t = parseFloat(tara.value);
+            if (isNaN(g) || isNaN(t)) {
+                netto.value = '';
+                netto.classList.remove('is-invalid');
+                return;
+            }
+            const n = Math.round((g - t) * 100) / 100;
+            netto.value = formatAngka.format(n);
+            netto.classList.toggle('is-invalid', n < 0);
+        }
+
+        gross.addEventListener('input', hitung);
+        tara.addEventListener('input', hitung);
+        hitung();
+    });
+})();

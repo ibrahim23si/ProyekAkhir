@@ -78,15 +78,15 @@ public class LaporanService
             Judul(LaporanOperasional.ProduksiRaw),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Sumber"), new("Supplier"), new("Nopol"), new("Tonase (ton)", true),
+                new("Tanggal"), new("Sumber"), new("Supplier"), new("Nopol"), new("Gross (ton)", true), new("Tara (ton)", true), new("Netto (ton)", true),
                 new("Jam mulai"), new("Jam selesai"), new("Total jam", true), new("Produktivitas (ton/jam)", true), new("Keterangan"),
             },
             data.Select(p => new object?[]
             {
-                p.Tanggal, Label.SumberRaw(p.Sumber), p.Supplier?.Nama, p.Nopol, p.Tonase,
+                p.Tanggal, Label.SumberRaw(p.Sumber), p.Supplier?.Nama, p.Nopol, p.Gross, p.Tara, p.Tonase,
                 p.JamMulai, p.JamSelesai, p.TotalJam, p.ProduktivitasPerJam, p.Keterangan,
             }).ToList(),
-            new object?[] { "Total", null, null, null, data.Sum(p => p.Tonase), null, null, data.Sum(p => p.TotalJam ?? 0), null, null });
+            new object?[] { "Total", null, null, null, data.Sum(p => p.Gross), data.Sum(p => p.Tara), data.Sum(p => p.Tonase), null, null, data.Sum(p => p.TotalJam ?? 0), null, null });
     }
 
     private async Task<TabelLaporan> ProduksiTanahAsync(DateOnly dari, DateOnly sampai)
@@ -98,9 +98,9 @@ public class LaporanService
 
         return new TabelLaporan(
             Judul(LaporanOperasional.ProduksiTanah),
-            new KolomLaporan[] { new("Tanggal"), new("Tonase (ton)", true), new("Keterangan") },
-            data.Select(p => new object?[] { p.Tanggal, p.Tonase, p.Keterangan }).ToList(),
-            new object?[] { "Total", data.Sum(p => p.Tonase), null });
+            new KolomLaporan[] { new("Tanggal"), new("Gross (ton)", true), new("Tara (ton)", true), new("Netto (ton)", true), new("Keterangan") },
+            data.Select(p => new object?[] { p.Tanggal, p.Gross, p.Tara, p.Tonase, p.Keterangan }).ToList(),
+            new object?[] { "Total", data.Sum(p => p.Gross), data.Sum(p => p.Tara), data.Sum(p => p.Tonase), null });
     }
 
     // Satu baris per hasil olahan (laporan dengan detail)

@@ -146,8 +146,9 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
 ### Produksi Raw (F-03)
 
 - **BR-01:**
-  - Tanggal, sumber, nopol truk, dan tonase wajib diisi. Nopol wajib untuk sumber tambang maupun supplier, maksimal 20 karakter, dirapikan (trim, spasi tunggal, huruf besar). *(Keputusan Baim 2026-10-25.)*
-  - Tonase tidak boleh negatif. Nilai 0 diterima (T017, T018).
+  - Tanggal, sumber, nopol truk, gross, dan tara wajib diisi. Nopol wajib untuk sumber tambang maupun supplier, maksimal 20 karakter, dirapikan (trim, spasi tunggal, huruf besar). *(Keputusan Baim 2026-10-25.)*
+  - *(keputusan Baim 2026-10-27, Tugas 12.6)* Berat diinput sebagai **gross** (truk bermuatan) dan **tara** (truk kosong) dengan aturan BR-12: tidak negatif dan tara ≤ gross. `tonase` = netto = gross − tara, dihitung server (2 desimal); netto inilah yang masuk Main Stok Raw dan dipakai menghitung produktivitas.
+  - Tonase (netto) tidak boleh negatif. Nilai 0 diterima (T017, T018).
 - **BR-02:** jika sumber = `supplier`, maka `supplier_id` wajib diisi, jam boleh kosong, dan produktivitas tidak dihitung (null).
 - **BR-03:** jika sumber = `tambang`:
   - `jam_mulai` dan `jam_selesai` wajib diisi.
@@ -158,7 +159,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
 
 ### Produksi Tanah (F-04)
 
-- **BR-05:** tanggal dan tonase wajib diisi, dan tonase tidak boleh negatif (T064–T068).
+- **BR-05:** tanggal, gross, dan tara wajib diisi. Aturan gross/tara sama dengan BR-12; `tonase` = netto = gross − tara dihitung server dan tidak boleh negatif (T064–T068). *(Gross/tara: keputusan Baim 2026-10-27, Tugas 12.6.)*
 
 ### Terima Raw (F-05, F-06)
 
@@ -355,7 +356,9 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 | `sumber` | VARCHAR(20), nilai `tambang` \| `supplier` |
 | `supplier_id` | FK? |
 | `nopol` | VARCHAR(20) *(ditambah 2026-10-25, migration `TambahNopolProduksiRaw`)* |
-| `tonase` | NUMERIC(12,2) |
+| `gross` | NUMERIC(12,2) *(ditambah 2026-10-28, migration `TambahGrossTaraProduksi`)* |
+| `tara` | NUMERIC(12,2) *(ditambah 2026-10-28)* |
+| `tonase` | NUMERIC(12,2) — netto = gross − tara |
 | `jam_mulai` | TIME? |
 | `jam_selesai` | TIME? |
 | `total_jam` | NUMERIC(5,2)? |
@@ -369,7 +372,9 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 |---|---|
 | `id` | |
 | `tanggal` | DATE |
-| `tonase` | NUMERIC(12,2) |
+| `gross` | NUMERIC(12,2) *(ditambah 2026-10-28, migration `TambahGrossTaraProduksi`)* |
+| `tara` | NUMERIC(12,2) *(ditambah 2026-10-28)* |
+| `tonase` | NUMERIC(12,2) — netto = gross − tara |
 | `keterangan` | TEXT? |
 | `created_by`, `updated_by`?, `created_at`, `updated_at`? | audit |
 
@@ -739,6 +744,17 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 **Selesai jika:** perilaku T085 tercapai, admin_operasional → AksesDitolak di halaman master, saldo dashboard tetap sama dengan halaman Stok (T084), semua unit test lulus.
 
+### Fase 12 – Perbaikan hasil uji manual Baim (2026-10-27)
+
+- [x] Titik ribuan pada isian rupiah (harga per ton, nominal kas, aju kas, pengembalian).
+- [x] Petunjuk dan status total yang jelas di Terima Raw ("Belum dibagi / Kelebihan / Sudah sesuai") dan Pembentukan Base.
+- [x] Kolom cari di Laporan (ekspor ikut tersaring), Stok, dan Approval.
+- [x] Ekspor laporan ke Excel .xlsx (ClosedXML) menggantikan CSV.
+- [x] Nomor tiket Timbangan otomatis 4 digit dari sequence, tidak bisa diubah (BR-13 diubah, migration `TambahUrutanNomorTiket`).
+- [x] Gross, tara, netto di Produksi Raw dan Produksi Tanah (BR-01/BR-05 diubah, migration `TambahGrossTaraProduksi`).
+
+**Selesai jika:** semua unit test lulus, WB-01 s.d. WB-09 tetap lulus, data lama dan data demo tidak berubah nettonya.
+
 ---
 
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
@@ -765,4 +781,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-26 | 8 – Dashboard dan laporan | Dashboard semua role: kartu bagian 6 (capaian target aktif BR-28, Raw tambang/supplier, Tanah, produktivitas BR-29, keluar per jenis, penjualan approved, kas masuk, piutang, menunggu approval) + saldo stok dari `StokService` (BR-33, T084) + 4 grafik Chart.js 4.4.9 lokal; Laporan read-only `TabelLaporan` (satu model untuk tabel & CSV): 6 operasional (SA + admin) dan 4 penjualan & keuangan (SA + kasir), filter periode/jenis/material/status, ekspor CSV UTF-8 BOM | 119 unit test lulus. Keputusan: penjualan masuk periode menurut tanggal tiket; piutang di laporan menurut jatuh tempo; capaian target memakai rentang target yang mencakup hari ini. CSV pemisah koma — ganti `CsvLaporan.Pemisah` ke ";" bila Excel Baim berbahasa Indonesia. Grafik & CSV belum dicek visual di browser/Excel |
 | 2026-10-27 | Spesifikasi | Diselaraskan dengan draf 23: data master hanya Super Admin, Batu Kotor (`non_stok`, BR-34, T085), pemetaan kasus uji baru di bagian 7, Fase 11 ditambahkan | Diperbarui oleh Claude atas permintaan Baim; kode belum diubah. Laporan masih perlu: kolom `nopol` di Lampiran B `produksi_raw`, skenario 4 Kelola Data Master menjadi nonaktifkan |
 | 2026-10-27 | 11 – Penyesuaian draf 23 | Data master hanya Super Admin; material BTK Batu Kotor (`non_stok`/`batu_kotor`, seed, dikunci, tanpa migration); Timbangan BTK tanpa mutasi (`MutasiBuilder.UntukTimbangan`, BR-34, T085) termasuk ganti material stok ↔ BTK; BTK dilarang di Terima Raw/Base/saldo awal dan disembunyikan dari Stok, saldo dashboard, Riwayat & laporan Mutasi; kartu penjualan dipisah material stok / Batu Kotor; laporan Jual Material filter + kolom Kelompok; kartu saldo per material (otomatis untuk material baru); grafik Batu Kotor keluar per hari; data demo + 21 tiket BTK & customer "Umum" | 126 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan baru (dilaporkan ke Baim): label kelompok "Non-stok"; BTK juga disembunyikan dari pilihan Riwayat Mutasi; pesan saldo awal BTK; kartu penjualan = total + rincian; kolom "Kelompok" di laporan Jual Material; grafik penjualan harian tetap total; harga demo BTK Rp 60.000/ton. Uji HTTP memakai salinan di port 5299 dan uji data demo di salinan database agar data Baim tidak tersentuh. Sisa uji: material UJK nonaktif, tiket UJI-BTK-J + JM-20261027-0001 |
+| 2026-10-28 | 12 – Perbaikan hasil uji manual | Titik ribuan isian rupiah (`data-rupiah`); status Terima Raw/Base yang jelas; kolom cari Laporan/Stok/Approval (`Helpers/Cari.cs`, `SaringLaporan`); ekspor Excel .xlsx (`ExcelLaporan`, ClosedXML 0.105.1) menggantikan CSV; nomor tiket otomatis `0001…` dari sequence `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`); gross/tara/netto di Produksi Raw & Tanah (migration `TambahGrossTaraProduksi`, data lama gross = tonase, tara = 0; aturan bersama `GrossTara`) | 147 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 27/10: Excel, nomor tiket otomatis tidak bisa diubah, gross/tara di Raw dan Tanah. Keputusan baru (dilaporkan): angka tidak ikut dicari; total kolom bukan-jumlah dikosongkan saat mencari; nomor tiket mulai 0001 dan melewati nomor lama, tidak dipakai ulang; T025/T074–T075 tidak bisa diuji lewat form; demo gross/tara = rit 25 t × tara 9,5 t. Migration diuji di salinan database; data demo & saldo identik sebelum/sesudah |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |

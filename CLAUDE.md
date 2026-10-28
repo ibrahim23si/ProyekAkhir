@@ -108,7 +108,7 @@ Repository GitHub (private):
 
 Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
 
-Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), dan `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
+Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), dan `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
 
 Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
 
@@ -119,10 +119,10 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 ## 6. Status terakhir yang terkonfirmasi
 
-Per 2026-10-27:
+Per 2026-10-28:
 
-- Fase 0 s.d. 9 dan Fase 11 (penyesuaian draf 23: data master hanya Super Admin, Batu Kotor `non_stok`, kartu saldo & grafik Batu Kotor di dashboard) selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) menunggu dijalankan saya dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
-- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 126 test lulus, termasuk whitebox WB-01 s.d. WB-09 dan T085.
+- Fase 0 s.d. 9, Fase 11 (penyesuaian draf 23: data master hanya Super Admin, Batu Kotor `non_stok`, kartu saldo & grafik Batu Kotor di dashboard), dan Fase 12 (perbaikan hasil uji manual: titik ribuan rupiah, petunjuk Terima Raw, kolom cari, ekspor Excel, nomor tiket otomatis, gross/tara Produksi) selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) masih berjalan dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
+- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 147 test lulus, termasuk whitebox WB-01 s.d. WB-09 dan T085.
 - Saat menguji lewat HTTP, agent memakai salinan aplikasi di port 5299 (bukan 5215 milik saya) dan mematikannya lagi; uji yang mengubah data massal memakai salinan database, bukan database utama.
 - Setiap keputusan baru agent dilaporkan di bagian "Keputusan baru untuk laporan" agar laporan bisa disesuaikan.
 - Aplikasi terhubung ke PostgreSQL dan diuji lewat HTTP di setiap tugas (rincian di `tasks/todo.md`).

@@ -96,15 +96,18 @@ public class TimbanganService
     }
 
     // Merapikan isian, menghitung netto, lalu menyimpan tiket + mutasi keluar dalam satu transaction.
-    // data.Id == 0 berarti data baru dan nomor tiketnya dibuat sistem; saat ubah nomor tiket tidak berubah.
+    // data.Id == 0 berarti data baru; nomor tiket kosong dibuat sistem. Form tidak pernah mengisi nomor
+    // (TimbanganController.Salin), hanya data demo yang memberi nomor sendiri (DEMO-…). Saat ubah nomor tidak berubah.
     // Panggil hanya setelah ValidasiAsync tanpa error.
     // Mengembalikan false jika nomor tiket ternyata sudah dipakai (unique index, BR-13).
     public async Task<bool> SimpanAsync(Timbangan data)
     {
-        if (data.Id == 0)
+        if (data.Id == 0 && string.IsNullOrWhiteSpace(data.NomorTiket))
         {
             data.NomorTiket = await NomorBerikutnyaAsync();
         }
+
+        data.NomorTiket = TiketValidator.Normalisasi(data.NomorTiket);
 
         data.Nopol = Nopol.Rapikan(data.Nopol);
         data.Gross = PembulatanTonase.Bulatkan(data.Gross);

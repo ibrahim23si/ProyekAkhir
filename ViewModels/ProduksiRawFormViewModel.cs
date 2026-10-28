@@ -26,13 +26,21 @@ public class ProduksiRawFormViewModel
     [Display(Name = "Nopol truk")]
     public string? Nopol { get; set; }
 
-    // 0 diterima (T017); negatif ditolak di validator agar pesannya jelas (T018)
-    [Required(ErrorMessage = "Tonase wajib diisi.")]
+    // Tugas 12.6: tonase (netto) = gross − tara dihitung server. Negatif dan tara > gross ditolak
+    // di GrossTara agar pesannya jelas; netto 0 diterima (T017).
+    [Required(ErrorMessage = "Gross wajib diisi.")]
     [Range(typeof(decimal), "-9999999999.99", "9999999999.99",
         ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true,
-        ErrorMessage = "Tonase maksimal 9.999.999.999,99.")]
-    [Display(Name = "Tonase (ton)")]
-    public decimal? Tonase { get; set; }
+        ErrorMessage = "Gross maksimal 9.999.999.999,99.")]
+    [Display(Name = "Gross (ton)")]
+    public decimal? Gross { get; set; }
+
+    [Required(ErrorMessage = "Tara wajib diisi.")]
+    [Range(typeof(decimal), "-9999999999.99", "9999999999.99",
+        ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true,
+        ErrorMessage = "Tara maksimal 9.999.999.999,99.")]
+    [Display(Name = "Tara (ton)")]
+    public decimal? Tara { get; set; }
 
     [Display(Name = "Jam mulai")]
     public TimeOnly? JamMulai { get; set; }

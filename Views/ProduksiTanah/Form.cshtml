@@ -17,10 +17,22 @@
                 <span asp-validation-for="Tanggal" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Tonase" class="form-label"></label>
-                <input asp-for="Tonase" class="form-control" type="number" step="0.01" min="0" />
-                <span asp-validation-for="Tonase" class="text-danger"></span>
+            <div class="row">
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="Gross" class="form-label"></label>
+                    <input asp-for="Gross" class="form-control" type="number" step="0.01" min="0" />
+                    <span asp-validation-for="Gross" class="text-danger"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="Tara" class="form-label"></label>
+                    <input asp-for="Tara" class="form-control" type="number" step="0.01" min="0" />
+                    <span asp-validation-for="Tara" class="text-danger"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label class="form-label" for="netto">Netto (ton)</label>
+                    <input id="netto" class="form-control" readonly tabindex="-1" data-netto-gross="Gross" data-netto-tara="Tara" />
+                    <div class="form-text">Gross − tara; inilah yang masuk stok.</div>
+                </div>
             </div>
 
             <div class="mb-3">

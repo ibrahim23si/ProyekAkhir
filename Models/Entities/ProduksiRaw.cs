@@ -24,6 +24,14 @@ public class ProduksiRaw
     [MaxLength(20)]
     public string Nopol { get; set; } = string.Empty;
 
+    // Berat truk bermuatan dan kosong (Tugas 12.6, keputusan Baim 2026-10-27)
+    [Precision(12, 2)]
+    public decimal Gross { get; set; }
+
+    [Precision(12, 2)]
+    public decimal Tara { get; set; }
+
+    // Netto = gross − tara, dihitung server; inilah yang masuk Main Stok Raw
     [Precision(12, 2)]
     public decimal Tonase { get; set; }
 

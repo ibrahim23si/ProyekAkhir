@@ -262,6 +262,13 @@ public static class DemoData
             }
         }
 
+        // Tugas 12.6: gross/tara demo dari netto, tanpa pengacak: setiap rit truk memuat ±25 ton, berat kosong 9,5 ton
+        private static (decimal Gross, decimal Tara) Timbang(decimal netto)
+        {
+            var tara = Math.Ceiling(netto / 25) * 9.5m;
+            return (netto + tara, tara);
+        }
+
         private async Task ProduksiRawTambangAsync(DateOnly hari)
         {
             var mulai = _acak.Next(2) == 0 ? new TimeOnly(7, 0) : new TimeOnly(7, 30);
@@ -270,11 +277,12 @@ public static class DemoData
                 Tanggal = hari,
                 Sumber = SumberRaw.Tambang,
                 Nopol = _acak.Next(2) == 0 ? "BM 9011 TB" : "BM 9012 TB",
-                Tonase = Ton(330, 520),
+                Gross = Ton(330, 520), // netto dulu; tara ditambahkan di bawah tanpa pengacak (data demo lama tetap)
                 JamMulai = mulai,
                 JamSelesai = mulai.AddMinutes(_acak.Next(16, 20) * 30),
                 Keterangan = $"{Penanda} Produksi tambang shift pagi",
             };
+            (data.Gross, data.Tara) = Timbang(data.Gross);
             await _sp.GetRequiredService<ProduksiRawService>().SimpanAsync(data);
             Tambah("RAW", data.Tonase);
         }
@@ -287,16 +295,18 @@ public static class DemoData
                 Sumber = SumberRaw.Supplier,
                 SupplierId = _suppliers[_acak.Next(_suppliers.Count)].Id,
                 Nopol = Nopol(),
-                Tonase = Ton(150, 260),
+                Gross = Ton(150, 260),
                 Keterangan = $"{Penanda} Pembelian Raw dari supplier",
             };
+            (data.Gross, data.Tara) = Timbang(data.Gross);
             await _sp.GetRequiredService<ProduksiRawService>().SimpanAsync(data);
             Tambah("RAW", data.Tonase);
         }
 
         private async Task ProduksiTanahAsync(DateOnly hari)
         {
-            var data = new ProduksiTanah { Tanggal = hari, Tonase = Ton(90, 160), Keterangan = $"{Penanda} Pengupasan lapisan tanah" };
+            var data = new ProduksiTanah { Tanggal = hari, Gross = Ton(90, 160), Keterangan = $"{Penanda} Pengupasan lapisan tanah" };
+            (data.Gross, data.Tara) = Timbang(data.Gross);
             await _sp.GetRequiredService<ProduksiTanahService>().SimpanAsync(data);
             Tambah("TNH", data.Tonase);
         }

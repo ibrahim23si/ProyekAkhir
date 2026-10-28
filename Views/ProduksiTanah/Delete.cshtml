@@ -14,7 +14,9 @@
         <dl class="row">
             <dt class="col-sm-5">Tanggal</dt>
             <dd class="col-sm-7">@Format.Tanggal(Model.Tanggal)</dd>
-            <dt class="col-sm-5">Tonase</dt>
+            <dt class="col-sm-5">Gross / tara</dt>
+            <dd class="col-sm-7">@Format.Angka(Model.Gross) / @Format.Angka(Model.Tara) ton</dd>
+            <dt class="col-sm-5">Netto</dt>
             <dd class="col-sm-7">@Format.Angka(Model.Tonase) ton</dd>
             <dt class="col-sm-5">Keterangan</dt>
             <dd class="col-sm-7">@(Model.Keterangan ?? "-")</dd>

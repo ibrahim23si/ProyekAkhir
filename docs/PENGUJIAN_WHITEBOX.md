@@ -34,8 +34,8 @@ Agar dapat diuji tanpa database, logika tersebut ditulis sebagai **kelas murni**
 | Project uji | `ProyekAkhir.Tests`, terpisah dari project aplikasi dan mereferensikan `ProyekAkhir.csproj` |
 | Platform | .NET SDK 10.0.402, target `net10.0` |
 | Sistem operasi | macOS 27.0.1, Apple Silicon (arm64) |
-| Versi aplikasi yang diuji | commit `cf4b286` ditambah perubahan Fase 11 (draf 23: Batu Kotor, kartu saldo dashboard) |
-| Tanggal pengujian | 27 Oktober 2026 (ulang setelah penyesuaian draf 23; WB-01 s.d. WB-09 tidak berubah) |
+| Versi aplikasi yang diuji | commit `f677282` ditambah perubahan Tugas 12.6 (Fase 12: perbaikan hasil uji manual) |
+| Tanggal pengujian | 28 Oktober 2026 (ulang setelah Fase 12; WB-01 s.d. WB-09 tidak berubah) |
 
 ## 3. Hasil pengujian jalur WB-01 s.d. WB-09
 
@@ -77,7 +77,7 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 |---|---:|---|
 | `AjuKasTests` | 17 | Nominal aju kas > 0, ubah/hapus hanya status menunggu, pengembalian dana 0 < refund ≤ nominal (BR-23, BR-25) |
 | `JualMaterialTests` | 14 | Harga > 0, jatuh tempo wajib untuk tempo, total = netto × harga, ubah/hapus hanya menunggu/ditolak (BR-17, BR-19) |
-| `TimbanganTests` | 13 | WB-04, WB-05, normalisasi nomor tiket, customer wajib untuk jual, tara ≤ gross, netto (BR-11 s.d. BR-13) |
+| `TimbanganTests` | 18 | WB-04, WB-05, normalisasi nomor tiket, nomor tiket otomatis 4 digit dan melewati nomor lama (Tugas 12.5), customer wajib untuk jual, tara ≤ gross, netto (BR-11 s.d. BR-13) |
 | `BatuKotorTests` | 4 | Tiket material stok keluar sebesar netto (BR-15); **T085**: tiket Batu Kotor (`non_stok`) tanpa mutasi stok (BR-34, draf 23) |
 | `ProduksiRawTests` | 11 | Tonase tidak negatif (T017, T018), jam selesai > jam mulai (T016), supplier/jam sesuai sumber, total jam dan produktivitas (BR-01 s.d. BR-03) |
 | `TerimaRawTests` | 10 | WB-01 s.d. WB-03, WB-06, WB-07, material ganda, kategori olahan (BR-06, BR-07) |
@@ -88,9 +88,11 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `KasTests` | 6 | Saldo berjalan kas, baris otomatis hanya dapat dilihat (BR-26) |
 | `NomorTransaksiTests` | 5 | Nomor `JM/AK-yyyyMMdd-NNNN` urut per hari (BR-18, BR-23) |
 | `NopolTests` | 5 | Perapian nomor polisi kendaraan |
+| `GrossTaraTests` | 6 | Gross/tara tidak negatif, tara ≤ gross, netto dua desimal; dipakai Timbangan dan Produksi Raw/Tanah (BR-12, Tugas 12.6) |
+| `CariTests` | 10 | Kolom cari Laporan/Stok/Approval: setiap kata harus muncul, total laporan dihitung ulang (Tugas 12.3) |
 | `ExcelLaporanTests` | 5 | Ekspor Excel .xlsx (Tugas 12.4): judul/periode, header tebal, sel tanggal dan angka asli berformat, baris total, teks seperti rumus tetap teks |
 | `ProduksiTanahTests` | 2 | Tonase Produksi Tanah tidak negatif (BR-05) |
-| **Total** | **126** | **126 lulus, 0 gagal** |
+| **Total** | **147** | **147 lulus, 0 gagal** |
 
 ## 5. Cara menjalankan ulang
 
@@ -113,4 +115,4 @@ Seluruh jalur whitebox WB-01 s.d. WB-09 lulus. Hasil ini menunjukkan bahwa:
 3. Transaksi yang valid menghasilkan mutasi stok dengan arah dan tonase yang benar. Transaksi yang tidak valid **tidak menghasilkan mutasi sama sekali**, sehingga saldo stok tidak berubah.
 4. Pembentukan Base hanya diterima jika jumlah produk akhir sama dengan jumlah seluruh bahan.
 
-Ditambah 117 unit test pendukung (termasuk T085 untuk Batu Kotor pada draf 23), seluruhnya 126 test lulus tanpa kegagalan.
+Ditambah 138 unit test pendukung (termasuk T085 untuk Batu Kotor pada draf 23 dan perbaikan Fase 12), seluruhnya 147 test lulus tanpa kegagalan.

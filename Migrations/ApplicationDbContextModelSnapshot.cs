@@ -536,6 +536,11 @@ namespace ProyekAkhir.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by");
 
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("gross");
+
                     b.Property<TimeOnly?>("JamMulai")
                         .HasColumnType("time without time zone")
                         .HasColumnName("jam_mulai");
@@ -572,6 +577,11 @@ namespace ProyekAkhir.Migrations
                     b.Property<DateOnly>("Tanggal")
                         .HasColumnType("date")
                         .HasColumnName("tanggal");
+
+                    b.Property<decimal>("Tara")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("tara");
 
                     b.Property<decimal>("Tonase")
                         .HasPrecision(12, 2)
@@ -619,6 +629,11 @@ namespace ProyekAkhir.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by");
 
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("gross");
+
                     b.Property<string>("Keterangan")
                         .HasColumnType("text")
                         .HasColumnName("keterangan");
@@ -626,6 +641,11 @@ namespace ProyekAkhir.Migrations
                     b.Property<DateOnly>("Tanggal")
                         .HasColumnType("date")
                         .HasColumnName("tanggal");
+
+                    b.Property<decimal>("Tara")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("tara");
 
                     b.Property<decimal>("Tonase")
                         .HasPrecision(12, 2)

@@ -33,7 +33,10 @@ public class ProduksiTanahService
     // data.Id == 0 berarti data baru
     public async Task SimpanAsync(ProduksiTanah data)
     {
-        data.Tonase = PembulatanTonase.Bulatkan(data.Tonase);
+        // Tugas 12.6: tonase = netto timbang, dihitung server
+        data.Gross = PembulatanTonase.Bulatkan(data.Gross);
+        data.Tara = PembulatanTonase.Bulatkan(data.Tara);
+        data.Tonase = GrossTara.Netto(data.Gross, data.Tara);
         var materialTanahId = await _db.Materials
             .Where(m => m.Kategori == KategoriMaterial.Tanah)
             .Select(m => m.Id)

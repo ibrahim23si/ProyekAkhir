@@ -40,6 +40,11 @@ public class ProduksiRawService
     // data.Id == 0 berarti data baru.
     public async Task SimpanAsync(ProduksiRaw data)
     {
+        // Tugas 12.6: tonase = netto timbang, dihitung server
+        data.Gross = PembulatanTonase.Bulatkan(data.Gross);
+        data.Tara = PembulatanTonase.Bulatkan(data.Tara);
+        data.Tonase = GrossTara.Netto(data.Gross, data.Tara);
+
         if (data.Sumber == SumberRaw.Tambang)
         {
             // BR-03
@@ -57,7 +62,6 @@ public class ProduksiRawService
             data.ProduktivitasPerJam = null;
         }
 
-        data.Tonase = PembulatanTonase.Bulatkan(data.Tonase);
         var materialRawId = await MaterialRawIdAsync();
 
         await using var trx = await _db.Database.BeginTransactionAsync();

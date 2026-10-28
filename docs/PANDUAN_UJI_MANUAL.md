@@ -70,8 +70,9 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 |---|---|---|---|---|
 | C1 🖥️ | Produksi → Produksi Raw → Tambah, pilih sumber Tambang lalu Supplier | Isian jam tampil untuk Tambang, isian supplier tampil untuk Supplier | [ ] | |
 | C2 | Simpan Tambang dengan jam selesai sebelum jam mulai (T016) | "Jam selesai harus lebih besar dari jam mulai." | [ ] | |
-| C3 | Simpan Tambang 400 ton, 07:00–16:00, nopol "bm 1234 ab" (T014) | Tersimpan; total jam 9,00; produktivitas 44,44 ton/jam; nopol jadi "BM 1234 AB" | [ ] | |
-| C4 | Tonase negatif (T018) / tonase 0 (T017) | Negatif ditolak, 0 diterima | [ ] | |
+| C3 | Simpan Tambang gross 412, tara 12 (kolom Netto langsung 400,00), 07:00–16:00, nopol "bm 1234 ab" (T014, Tugas 12.6) | Tersimpan; daftar menampilkan gross 412,00, tara 12,00, netto 400,00; total jam 9,00; produktivitas 44,44 ton/jam; nopol jadi "BM 1234 AB" | [ ] | |
+| C4 | Tara lebih besar dari gross / gross negatif (T018) / gross = tara (T017) | "Tara tidak boleh lebih besar dari gross." / "Gross tidak boleh negatif." / netto 0 diterima | [ ] | |
+| C4a | Produksi → Produksi Tanah → Tambah gross 25,5 tara 9,5 | Netto 16,00 tersimpan; saldo TNH bertambah 16 | [ ] | |
 | C5 | Cek menu Stok setelah C3 | Saldo RAW bertambah 400 | [ ] | |
 | C6 🖥️ | Produksi → Terima Raw → Tambah; isi Raw 100, tambah baris BAY 60 dan ABU 30 | Total berjalan 90,00 dengan badge kuning "Belum dibagi 10,00 ton" | [ ] | |
 | C7 | Simpan C6 apa adanya (T029/T030) | "Total hasil olahan harus sama dengan jumlah Raw yang diproses." | [ ] | |

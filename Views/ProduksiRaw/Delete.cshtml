@@ -18,7 +18,9 @@
             <dd class="col-sm-7">@Label.SumberRaw(Model.Sumber)@(Model.Supplier is null ? "" : $" – {Model.Supplier.Nama}")</dd>
             <dt class="col-sm-5">Nopol</dt>
             <dd class="col-sm-7">@(string.IsNullOrEmpty(Model.Nopol) ? "-" : Model.Nopol)</dd>
-            <dt class="col-sm-5">Tonase</dt>
+            <dt class="col-sm-5">Gross / tara</dt>
+            <dd class="col-sm-7">@Format.Angka(Model.Gross) / @Format.Angka(Model.Tara) ton</dd>
+            <dt class="col-sm-5">Netto</dt>
             <dd class="col-sm-7">@Format.Angka(Model.Tonase) ton</dd>
             @if (Model.JamMulai is not null)
             {

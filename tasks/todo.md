@@ -632,12 +632,13 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 
 ### Tugas 12.6: Gross, tara, netto di Produksi Raw dan Produksi Tanah
 **Kriteria terima:**
-- [ ] Migration `TambahGrossTaraProduksi`: kolom `gross`, `tara` NUMERIC(12,2) di `produksi_raw` dan `produksi_tanah`; data lama diisi gross = tonase, tara = 0
-- [ ] Form: isi gross dan tara, netto tampil otomatis; server menghitung tonase = gross − tara (tara ≤ gross, tidak negatif), mutasi stok memakai netto
-- [ ] Tampilan daftar, laporan, dan data demo ikut gross/tara/netto
-- [ ] Spesifikasi bagian 5 (Lampiran B) dan BR-01/BR-05 disesuaikan
+- [x] Migration `TambahGrossTaraProduksi`: kolom `gross`, `tara` NUMERIC(12,2) di `produksi_raw` dan `produksi_tanah`; data lama diisi gross = tonase, tara = 0 — `AddColumn` + `UPDATE … SET gross = tonase, tara = 0`
+- [x] Form: isi gross dan tara, netto tampil otomatis; server menghitung tonase = gross − tara (tara ≤ gross, tidak negatif), mutasi stok memakai netto — aturan bersama kelas murni `Services/GrossTara.cs` (juga dipakai `TiketValidator`, pesan sama); kolom `tonase` tetap = netto sehingga stok, dashboard, produktivitas tidak berubah; netto berjalan `data-netto-gross` di `site.js`; pesan tonase dari validator lama ditempel di isian Gross
+- [x] Tampilan daftar, laporan, dan data demo ikut gross/tara/netto — daftar & hapus Raw/Tanah, laporan Produksi Raw/Tanah (kolom Gross, Tara, Netto + total); demo: netto tetap dari pengacak di posisi yang sama, tara = ⌈netto ÷ 25⌉ × 9,5 t tanpa pengacak
+- [x] Spesifikasi bagian 5 (Lampiran B) dan BR-01/BR-05 disesuaikan
+**Hasil:** 147 unit test lulus (+6 `GrossTaraTests`). Di salinan `proyekakhir_uji` (database utama tidak disentuh, salinan dihapus): migration → 67 Raw & 25 Tanah, tonase dan sidik saldo stok identik, semua gross = tonase/tara = 0. HTTP: form tanpa isian Tonase; Raw tambang 30 − 10 → tonase 20, mutasi masuk 20, produktivitas 10,00/jam; supplier 40 − 12 → 28 (produktivitas null); tara > gross, gross negatif, isian kosong → pesan; ubah 35 − 10 → tonase & mutasi 25; Tanah 25,5 − 9,5 → 16; daftar & laporan menampilkan Gross/Tara/Netto dengan total. Data demo hapus + isi → sidik Produksi Raw, Tanah, tiket DEMO-, dan saldo stok **identik**; 63 Raw + 23 Tanah demo gross − tara = tonase. **Bug 12.5 ditemukan & diperbaiki:** `SimpanAsync` mengganti nomor tiket demo `DEMO-…` dengan nomor otomatis → kini nomor hanya dibuat bila kosong (form tidak pernah mengisi nomor); uji 12.5 diulang lulus, database utama tidak terdampak (170 tiket DEMO- utuh, sequence belum terpakai). **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
 **Ukuran:** M
 
 ### Checkpoint 12
-- [ ] Build · semua test lulus · panduan uji manual diperbarui · log progres
+- [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 147 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 147), spesifikasi Fase 12 + log, panduan C3/C4/C4a
 - [ ] Commit (dijalankan Baim)

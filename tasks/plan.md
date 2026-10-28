@@ -130,6 +130,14 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 11.7 Dashboard: kartu saldo per material (otomatis untuk material baru)
 - [x] 11.8 Dashboard: grafik Batu Kotor harian
 
+### Fase 12 – Perbaikan hasil uji manual Baim (2026-10-27)
+- [x] 12.1 Titik ribuan isian rupiah
+- [x] 12.2 Petunjuk Terima Raw / Base yang jelas
+- [x] 12.3 Kolom cari Laporan, Stok, Approval
+- [x] 12.4 Ekspor Excel .xlsx menggantikan CSV
+- [x] 12.5 Nomor tiket Timbangan otomatis (migration)
+- [x] 12.6 Gross/tara/netto Produksi Raw & Tanah (migration)
+
 ## Risiko dan mitigasi
 
 | Risiko | Dampak | Mitigasi |

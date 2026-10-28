@@ -77,7 +77,8 @@ public class ProduksiTanahController : Controller
         {
             Id = data.Id,
             Tanggal = data.Tanggal,
-            Tonase = data.Tonase,
+            Gross = data.Gross,
+            Tara = data.Tara,
             Keterangan = data.Keterangan,
         });
     }
@@ -130,23 +131,32 @@ public class ProduksiTanahController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Gross/tara dicek dulu (Tugas 12.6), lalu BR-05 pada netto
     private void Validasi(ProduksiTanahFormViewModel model)
     {
-        if (model.Tonase is null)
+        if (model.Gross is null || model.Tara is null)
         {
             return;
         }
 
-        foreach (var e in ProduksiTanahService.Validasi(model.Tonase.Value))
+        var error = GrossTara.Validasi(model.Gross.Value, model.Tara.Value);
+        if (error.Count == 0)
         {
-            ModelState.AddModelError(e.Field, e.Pesan);
+            error.AddRange(ProduksiTanahService.Validasi(GrossTara.Netto(model.Gross.Value, model.Tara.Value)));
+        }
+
+        foreach (var e in error)
+        {
+            // Form tidak punya isian Tonase; pesan tonase ditempel di isian Gross
+            ModelState.AddModelError(e.Field == "Tonase" ? nameof(model.Gross) : e.Field, e.Pesan);
         }
     }
 
     private static void Salin(ProduksiTanahFormViewModel model, ProduksiTanah data)
     {
         data.Tanggal = model.Tanggal!.Value;
-        data.Tonase = model.Tonase!.Value;
+        data.Gross = model.Gross!.Value;
+        data.Tara = model.Tara!.Value; // tonase (netto) dihitung ProduksiTanahService.SimpanAsync
         data.Keterangan = MitraFormViewModel.Rapikan(model.Keterangan);
     }
 }
