@@ -16,14 +16,14 @@
     var cari = ViewBag.Cari as string;
     var adaCari = ProyekAkhir.Helpers.Cari.Kata(cari).Length > 0;
 
-    // Query string yang sama untuk tombol Ekspor CSV
-    var query = Context.Request.Query.Where(q => q.Key != "csv").ToDictionary(q => q.Key, q => q.Value.ToString());
+    // Query string yang sama untuk tombol Ekspor Excel
+    var query = Context.Request.Query.Where(q => q.Key != "excel").ToDictionary(q => q.Key, q => q.Value.ToString());
     query["jenis"] = ViewBag.Jenis.ToString();
     query["dari"] = dari.ToString("yyyy-MM-dd");
     query["sampai"] = sampai.ToString("yyyy-MM-dd");
-    query["csv"] = "true";
+    query["excel"] = "true";
 
-    // Tampilan sel di layar (format Indonesia); CSV memakai CsvLaporan
+    // Tampilan sel di layar (format Indonesia); Excel memakai ExcelLaporan
     static string Tampil(object? nilai) => nilai switch
     {
         null => "",
@@ -38,7 +38,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h4 m-0">@Model.Judul</h1>
     <div class="d-flex gap-2">
-        <a asp-action="@aksi" asp-all-route-data="query" class="btn btn-success">Ekspor CSV</a>
+        <a asp-action="@aksi" asp-all-route-data="query" class="btn btn-success">Ekspor Excel</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Daftar laporan</a>
     </div>
 </div>
@@ -106,7 +106,7 @@
     Periode @Format.Tanggal(dari) – @Format.Tanggal(sampai) · @Model.Baris.Count baris
     @if (adaCari)
     {
-        <text>· cari "@cari" · ekspor ikut tersaring · total kolom yang bukan jumlah biasa dikosongkan</text>
+        <text>· cari "@cari" · ekspor Excel ikut tersaring · total kolom yang bukan jumlah biasa dikosongkan</text>
     }
 </p>
 

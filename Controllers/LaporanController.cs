@@ -10,7 +10,7 @@ using ProyekAkhir.Services;
 
 namespace ProyekAkhir.Controllers;
 
-// Laporan read-only + ekspor CSV (bagian 6). Akses per kelompok lewat [Authorize] (T013):
+// Laporan read-only + ekspor Excel (bagian 6, Tugas 12.4). Akses per kelompok lewat [Authorize] (T013):
 // operasional = super_admin + admin_operasional; penjualan & keuangan = super_admin + kasir.
 public class LaporanController : Controller
 {
@@ -32,10 +32,10 @@ public class LaporanController : Controller
         return View();
     }
 
-    // cari menyaring baris (Tugas 12.3); csv = true mengunduh isi yang sama sebagai file CSV
+    // cari menyaring baris (Tugas 12.3); excel = true mengunduh isi yang sama sebagai file .xlsx (Tugas 12.4)
     [Authorize(Roles = Roles.SuperAdmin + "," + Roles.AdminOperasional)]
     public async Task<IActionResult> Operasional(LaporanOperasional jenis, DateOnly? dari, DateOnly? sampai,
-        JenisKeluar? jenisKeluar, long? materialId, string? cari, bool csv = false)
+        JenisKeluar? jenisKeluar, long? materialId, string? cari, bool excel = false)
     {
         // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
         if (!ModelState.IsValid)
@@ -46,9 +46,9 @@ public class LaporanController : Controller
         var (awal, akhir) = Periode(dari, sampai);
         var tabel = SaringLaporan.Cari(await _service.OperasionalAsync(jenis, awal, akhir, jenisKeluar, materialId), cari);
 
-        if (csv)
+        if (excel)
         {
-            return File(CsvLaporan.Buat(tabel), "text/csv; charset=utf-8", NamaFile(jenis.ToString(), awal, akhir));
+            return File(ExcelLaporan.Buat(tabel, awal, akhir, cari), ExcelLaporan.ContentType, NamaFile(jenis.ToString(), awal, akhir));
         }
 
         ViewBag.Jenis = jenis;
@@ -73,7 +73,7 @@ public class LaporanController : Controller
     // status untuk Jual Material & Aju Kas, statusPiutang untuk Piutang, kelompok untuk Jual Material; Kas tanpa filter
     [Authorize(Roles = Roles.SuperAdmin + "," + Roles.Kasir)]
     public async Task<IActionResult> Keuangan(LaporanKeuangan jenis, DateOnly? dari, DateOnly? sampai,
-        StatusApproval? status, StatusPiutang? statusPiutang, KelompokPenjualan? kelompok, string? cari, bool csv = false)
+        StatusApproval? status, StatusPiutang? statusPiutang, KelompokPenjualan? kelompok, string? cari, bool excel = false)
     {
         // Nama laporan / filter yang tidak dikenal tidak boleh jatuh ke nilai default enum
         if (!ModelState.IsValid)
@@ -84,9 +84,9 @@ public class LaporanController : Controller
         var (awal, akhir) = Periode(dari, sampai);
         var tabel = SaringLaporan.Cari(await _service.KeuanganAsync(jenis, awal, akhir, status, statusPiutang, kelompok), cari);
 
-        if (csv)
+        if (excel)
         {
-            return File(CsvLaporan.Buat(tabel), "text/csv; charset=utf-8", NamaFile(jenis.ToString(), awal, akhir));
+            return File(ExcelLaporan.Buat(tabel, awal, akhir, cari), ExcelLaporan.ContentType, NamaFile(jenis.ToString(), awal, akhir));
         }
 
         ViewBag.Jenis = jenis;
@@ -128,7 +128,7 @@ public class LaporanController : Controller
         return akhir < awal ? (akhir, awal) : (awal, akhir);
     }
 
-    // mis. laporan-ProduksiRaw-20261001-20261026.csv
+    // mis. laporan-ProduksiRaw-20261001-20261026.xlsx
     private static string NamaFile(string jenis, DateOnly dari, DateOnly sampai) =>
-        $"laporan-{jenis}-{dari:yyyyMMdd}-{sampai:yyyyMMdd}.csv";
+        $"laporan-{jenis}-{dari:yyyyMMdd}-{sampai:yyyyMMdd}.xlsx";
 }

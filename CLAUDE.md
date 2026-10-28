@@ -132,7 +132,7 @@ Per 2026-10-27:
 
 - Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan keputusan di `tasks/plan.md`. Centang tugas di sana setelah selesai.
 - Sisa: tindak lanjut hasil uji manual 10.1 dari saya (tangkapan layar / nomor langkah yang tidak sesuai), lalu tutup Fase 10.
-- Belum dicek di browser/Excel: JavaScript (baris dinamis, netto, total, isian yang muncul/tersembunyi), grafik dashboard, dan CSV di Excel. Jika CSV menumpuk di satu kolom, ganti `CsvLaporan.Pemisah` ke `';'`.
+- Belum dicek di browser/Excel: JavaScript (baris dinamis, netto, total, isian yang muncul/tersembunyi, titik ribuan rupiah), grafik dashboard, dan file ekspor Excel .xlsx (menggantikan CSV sejak Tugas 12.4).
 - Model latihan `Pegawai` **tidak dipakai** karena tidak termasuk ruang lingkup. Jangan membuatnya.
 - Setiap fase selesai: centang checklist dan isi bagian 10 (Log progres) di file spesifikasi.
 

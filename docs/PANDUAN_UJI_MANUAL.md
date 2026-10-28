@@ -86,7 +86,7 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | C16 | Simpan tiket jual valid, lalu buat lagi nomor tiket sama huruf kecil (T025, T074–T077) | "Nomor tiket sudah digunakan." | [ ] | |
 | C17 | Tab Jual / Keluar / UTM di daftar Timbangan | Daftar tersaring sesuai jenis | [ ] | |
 | C18 | Buka tiket demo yang sudah diproses Kasir (badge "Sudah diproses Kasir") → Ubah (BR-14) | Material, gross, tara, jenis terkunci; tombol Hapus tidak ada | [ ] | |
-| C19 🖥️ | Laporan → Produksi Raw → Ekspor CSV, buka di Excel | Kolom terpisah rapi, huruf "–" tidak rusak. **Jika semua isi menumpuk di satu kolom, laporkan** (perlu ganti pemisah ke titik koma) | [ ] | |
+| C19 🖥️ | Laporan → Produksi Raw → **Ekspor Excel**, buka file .xlsx | Judul, nama perusahaan, dan periode di atas; header tebal dengan filter; kolom terpisah rapi; angka bertitik ribuan (1.050,50); tanggal dd/mm/yyyy; baris Total tebal | [ ] | |
 
 ## D. Kasir
 
@@ -108,7 +108,7 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | D13 | Aju kas Disetujui → Catat pengembalian dana lebih besar dari nominal | Ditolak; nominal yang benar tersimpan, kas tidak bertambah | [ ] | |
 | D14 | Kas → Laporan Kas, periode September–Oktober | Saldo awal, saldo berjalan tiap baris, saldo akhir | [ ] | |
 | D15 | Tambah transaksi kas manual, lalu coba Ubah baris dari penjualan | Manual bisa diubah/hapus; baris penjualan/aju kas tidak punya tombol | [ ] | |
-| D16 🖥️ | Laporan → Kas → Ekspor CSV, buka di Excel | Saldo awal di baris pertama, total di baris terakhir | [ ] | |
+| D16 🖥️ | Laporan → Kas → Ekspor Excel, buka file .xlsx | Saldo awal di baris pertama, total di baris terakhir | [ ] | |
 
 ## E. Batu Kotor (draf 23, T085)
 
@@ -124,7 +124,7 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | E8 | Super Admin: setujui transaksi E7 | Kas masuk tercatat; saldo Stok tetap sama | [ ] | |
 | E9 | Admin: coba ubah gross atau hapus tiket E2 setelah diproses (BR-14) | Ditolak, sama seperti tiket material lain | [ ] | |
 | E10 | Dashboard | Kartu penjualan Batu Kotor bertambah; grafik "Batu Kotor keluar per hari" menunjukkan batang hari ini | [ ] | |
-| E11 | Laporan → Jual Material → filter Kelompok "Batu Kotor", lalu Ekspor CSV | Hanya transaksi BTK; kolom "Kelompok" berisi "Batu Kotor" | [ ] | |
+| E11 | Laporan → Jual Material → filter Kelompok "Batu Kotor", lalu Ekspor Excel | Hanya transaksi BTK; kolom "Kelompok" berisi "Batu Kotor" | [ ] | |
 
 ## F. Alur lengkap lintas role (untuk demo sidang)
 

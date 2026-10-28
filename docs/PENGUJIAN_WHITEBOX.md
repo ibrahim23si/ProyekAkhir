@@ -88,7 +88,7 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `KasTests` | 6 | Saldo berjalan kas, baris otomatis hanya dapat dilihat (BR-26) |
 | `NomorTransaksiTests` | 5 | Nomor `JM/AK-yyyyMMdd-NNNN` urut per hari (BR-18, BR-23) |
 | `NopolTests` | 5 | Perapian nomor polisi kendaraan |
-| `CsvLaporanTests` | 5 | Ekspor CSV: BOM UTF-8, format angka/tanggal, pencegahan rumus Excel |
+| `ExcelLaporanTests` | 5 | Ekspor Excel .xlsx (Tugas 12.4): judul/periode, header tebal, sel tanggal dan angka asli berformat, baris total, teks seperti rumus tetap teks |
 | `ProduksiTanahTests` | 2 | Tonase Produksi Tanah tidak negatif (BR-05) |
 | **Total** | **126** | **126 lulus, 0 gagal** |
 

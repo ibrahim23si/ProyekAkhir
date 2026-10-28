@@ -614,10 +614,11 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 
 ### Tugas 12.4: Ekspor Excel .xlsx menggantikan CSV
 **Kriteria terima:**
-- [ ] Paket ClosedXML; tombol "Ekspor Excel" di semua laporan operasional, penjualan, dan keuangan
-- [ ] Judul dan periode di atas tabel, header tebal, lebar kolom pas, angka format ribuan `#,##0.00`, tanggal `dd/MM/yyyy`, baris total tebal
-- [ ] Isi sama dengan tabel di layar (satu `TabelLaporan`); teks berawalan `= + - @` tetap aman
-- [ ] Unit test `CsvLaporanTests` diganti test ekspor Excel
+- [x] Paket ClosedXML; tombol "Ekspor Excel" di semua laporan operasional, penjualan, dan keuangan — ClosedXML 0.105.1 (tanpa kerentanan menurut `dotnet list package --vulnerable`); parameter `excel=true`, file `laporan-{Jenis}-{dari}-{sampai}.xlsx`; `CsvLaporan` dihapus
+- [x] Judul dan periode di atas tabel, header tebal, lebar kolom pas, angka format ribuan `#,##0.00`, tanggal `dd/MM/yyyy`, baris total tebal — kelas murni `Services/ExcelLaporan.cs`; baris 1 judul, 2 perusahaan, 3 periode (+ kata kunci cari), 5 header (latar biru muda, filter, dibekukan), garis tipis, lebar 10–50, cetak landscape 1 halaman lebar
+- [x] Isi sama dengan tabel di layar (satu `TabelLaporan`); teks berawalan `= + - @` tetap aman — teks selalu sel teks (tidak pernah rumus)
+- [x] Unit test `CsvLaporanTests` diganti test ekspor Excel — `ExcelLaporanTests` (5)
+**Hasil:** 136 unit test lulus. HTTP (port 5299) Sep–Okt: ke-10 laporan + Timbangan cari `btk` diunduh, dibaca dengan openpyxl (pustaka berbeda): jumlah baris = layar (67, 25, 285, 50, 180, 659, 132, 108, 16, 10, 22), **0 sel beda** dari tabel layar, total sama; tipe `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`; admin → Excel keuangan dan kasir → Excel operasional tetap AksesDitolak. Spesifikasi bagian 7 & 9, panduan C19/D16/E11, CLAUDE.md disesuaikan. **Belum dibuka di Excel asli.**
 **Ukuran:** M
 
 ### Tugas 12.5: Nomor tiket Timbangan otomatis

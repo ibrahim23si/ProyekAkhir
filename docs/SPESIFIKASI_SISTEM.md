@@ -565,7 +565,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 | `PiutangController` | Index (filter status, sorot yang jatuh tempo ≤ 7 hari), TandaiLunas |
 | `AjuKasController` | Index, Create, Edit, Delete, Refund |
 | `DashboardController` | Index dengan filter periode (default bulan berjalan) |
-| `LaporanController` | daftar laporan sesuai role, tampilan tabel read-only, dan tombol **Ekspor CSV** (UTF-8 dengan BOM agar terbaca Excel) |
+| `LaporanController` | daftar laporan sesuai role, tampilan tabel read-only, dan tombol **Ekspor Excel** (.xlsx: judul, perusahaan, periode, header tebal, angka `#,##0.00`, tanggal `dd/mm/yyyy`, total tebal; *keputusan Baim 2026-10-27, menggantikan CSV*), dan kolom **Cari** yang ikut menyaring hasil ekspor (Tugas 12.3) |
 
 ### Isi dashboard (F-16)
 
@@ -743,7 +743,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
 
 - Perubahan skema atau penambahan tabel.
-- Format ekspor selain CSV.
+- Format ekspor selain Excel .xlsx (CSV sudah diganti .xlsx atas keputusan Baim 2026-10-27).
 - Aturan bisnis yang tidak tercakup di bagian 4.
 - Apa pun yang menyentuh data di database Docker selain melalui migration.
 
