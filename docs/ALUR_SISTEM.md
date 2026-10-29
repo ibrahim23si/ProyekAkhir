@@ -88,7 +88,7 @@ Super Admin harus login lebih dulu, karena role lain membutuhkan data yang dibua
 | No | Login sebagai | Menu | Yang dilakukan | Kenapa harus dulu |
 |---|---|---|---|---|
 | 0.1 | Super Admin | Pengguna | Membuat akun Admin Operasional dan Kasir | Tanpa akun, mereka tidak bisa login |
-| 0.2 | Super Admin | Data Master → Material | Memeriksa daftar material (RAW, TNH, olahan, Base A/B, BTK). Menambah material olahan baru bila perlu | Pilihan material di form produksi dan Timbangan diambil dari sini |
+| 0.2 | Super Admin | Data Master → Material | Memeriksa daftar material (RAW = Raw/Batu Kotor, TNH, olahan, Base A/B). Menambah material olahan baru bila perlu | Pilihan material di form produksi dan Timbangan diambil dari sini |
 | 0.3 | Super Admin | Data Master → Supplier | Menambah supplier Raw | Wajib dipilih saat Produksi Raw dari supplier |
 | 0.4 | Super Admin | Data Master → Customer | Menambah customer pembeli | Wajib dipilih pada tiket **jual** |
 | 0.5 | Super Admin | Data Master → Transporter | Menambah perusahaan angkutan (opsional di tiket) | |
@@ -151,7 +151,7 @@ Setiap material yang keluar dari lokasi **wajib** punya tiket Timbangan.
 Aturan penting:
 - Nomor tiket tidak bisa diketik atau diubah, dan tidak pernah terpakai ulang meskipun tiketnya dihapus.
 - Tiket yang **sudah diproses Kasir** dikunci: material, gross, tara, dan jenisnya tidak bisa diubah, dan tiket tidak bisa dihapus.
-- **Batu Kotor (BTK)** dicatat lewat Timbangan seperti material lain, tetapi **tidak mengurangi stok** karena BTK tidak punya saldo. BTK dipantau lewat grafik "Batu Kotor keluar per hari" di dashboard.
+- **Batu Kotor = Raw.** Batu Kotor yang dijual langsung (tanpa masuk crusher) dicatat sebagai tiket bermaterial **RAW – Raw (Batu Kotor)**, dan **mengurangi stok RAW** seperti material lain.
 
 ### Tahap 4 – Penjualan (**Kasir**, lalu **Super Admin**)
 
@@ -202,7 +202,7 @@ Aturan penting:
 
 | Halaman | Isinya |
 |---|---|
-| **Dashboard** | Capaian target (%), produksi Raw tambang/supplier, Tanah, produktivitas, material keluar per jenis, penjualan disetujui (material stok dan Batu Kotor dipisah), kas masuk, piutang belum lunas, jumlah transaksi menunggu approval, **kartu saldo per material**, dan 5 grafik |
+| **Dashboard** | Capaian target (%), produksi Raw tambang/supplier, Tanah, produktivitas, material keluar per jenis, penjualan disetujui, kas masuk, piutang belum lunas, jumlah transaksi menunggu approval, **kartu saldo per material**, dan 4 grafik |
 | **Stok** | Saldo setiap material Main Stok dan Sub Stok, riwayat mutasi per material, dan kolom cari. Saldo negatif ditandai merah, tetapi tidak memblokir penyimpanan |
 | **Laporan** | 6 laporan operasional dan 4 laporan keuangan, dengan filter periode, kolom cari, dan **Ekspor Excel (.xlsx)** |
 
@@ -219,8 +219,7 @@ Saldo stok **selalu** dihitung dari tabel `mutasi_stok`: saldo = total masuk −
 | Produksi Tanah | TNH sebesar netto | – |
 | Terima Raw | Setiap material olahan | RAW |
 | Pembentukan Base | Base A / Base B | Tanah dan olahan yang dipakai |
-| Tiket Timbangan (jual/keluar/UTM) | – | Material tiket sebesar netto |
-| Tiket Timbangan **Batu Kotor** | – | – (tidak ada mutasi) |
+| Tiket Timbangan (jual/keluar/UTM) | – | Material tiket sebesar netto, termasuk RAW (Batu Kotor) yang dijual langsung |
 | Jual Material, approval, kas, piutang | – | – (tidak memengaruhi stok) |
 
 ---
@@ -236,7 +235,7 @@ Anggap semua saldo awalnya 0. Ikuti urutan ini, lalu cocokkan hasilnya dengan ta
 | 3 | Admin Operasional | Terima Raw | Base Ayakan gross 130 tara 10, Split gross 110 tara 10, Batu Abu gross 90 tara 10 | Netto 120 + 100 + 80 → jumlah Raw otomatis **300**. RAW **−300**, BAY **+120**, SPL **+100**, ABU **+80** |
 | 4 | Admin Operasional | Pembentukan Base | Base A ← Tanah gross 25 tara 5 + Base Ayakan gross 40 tara 10 | Netto 20 + 30 → produk otomatis **50**. TNH **−20**, BAY **−30**, BSA **+50** |
 | 5 | Admin Operasional | Timbangan | Jual, Split, customer CV Contoh, gross **30**, tara **10** | Tiket **0001**, netto 20 → SPL **−20** |
-| 6 | Admin Operasional | Timbangan | Jual, Batu Kotor, customer Umum, gross **28,4**, tara **10** | Tiket **0002**, netto 18,40. Stok **tidak** berubah |
+| 6 | Admin Operasional | Timbangan | Jual, **RAW – Raw (Batu Kotor)**, customer Umum, gross **28,4**, tara **10** | Tiket **0002**, netto 18,40 → RAW **−18,40** |
 | 7 | Kasir | Tiket Tersedia → proses 0001 | Harga **185.000**, metode **Cash** | JM-…-0001, total **Rp 3.700.000**, status Menunggu |
 | 8 | Kasir | Tiket Tersedia → proses 0002 | Harga **60.000**, metode **Tempo**, jatuh tempo 7 hari lagi | JM-…-0002, total **Rp 1.104.000**, status Menunggu |
 | 9 | Kasir | Aju Kas | Beli solar, **Rp 500.000** | AK-…-0001, status Menunggu |
@@ -249,23 +248,21 @@ Anggap semua saldo awalnya 0. Ikuti urutan ini, lalu cocokkan hasilnya dengan ta
 
 | Material | Perhitungan | Saldo |
 |---|---|---:|
-| RAW | 400 − 300 | 100,00 |
+| RAW (Batu Kotor) | 400 − 300 − 18,40 | 81,60 |
 | TNH | 60 − 20 | 40,00 |
 | BAY (Base Ayakan) | 120 − 30 | 90,00 |
 | SPL (Split) | 100 − 20 | 80,00 |
 | ABU (Batu Abu) | 80 | 80,00 |
 | BSA (Base A) | 50 | 50,00 |
-| BTK (Batu Kotor) | tidak punya saldo | tidak tampil |
 
 **Laporan Kas:** debit Rp 3.700.000, kredit Rp 500.000, saldo **Rp 3.200.000**.
 
 **Piutang:** 1 belum lunas, Rp 1.104.000 (bersorot karena jatuh tempo ≤ 7 hari).
 
 **Dashboard:**
-- Penjualan disetujui Rp 4.804.000 (material stok Rp 3.700.000 + Batu Kotor Rp 1.104.000).
+- Penjualan disetujui Rp 4.804.000 (38,40 ton: Split 20 + Raw/Batu Kotor 18,40).
 - Kas masuk Rp 3.700.000.
 - Menunggu approval 0.
-- Grafik Batu Kotor menunjukkan 18,40 ton jual pada hari itu.
 
 **Laporan → Ekspor Excel:** setiap laporan berisi angka yang sama dengan tabel di layar.
 
@@ -291,4 +288,4 @@ Anggap semua saldo awalnya 0. Ikuti urutan ini, lalu cocokkan hasilnya dengan ta
 5. **Kasir:** menandai piutang lunas, mencatat kas manual, mengajukan ulang transaksi yang ditolak.
 6. **Semua:** memantau Dashboard, Stok, dan Laporan (ekspor Excel).
 
-Aturan bisnis lengkap (BR-01 s.d. BR-34) ada di [SPESIFIKASI_SISTEM.md](SPESIFIKASI_SISTEM.md). Langkah uji per role ada di [PANDUAN_UJI_MANUAL.md](PANDUAN_UJI_MANUAL.md).
+Aturan bisnis lengkap (BR-01 s.d. BR-33) ada di [SPESIFIKASI_SISTEM.md](SPESIFIKASI_SISTEM.md). Langkah uji per role ada di [PANDUAN_UJI_MANUAL.md](PANDUAN_UJI_MANUAL.md).

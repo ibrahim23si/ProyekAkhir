@@ -9,15 +9,13 @@ namespace ProyekAkhir.Services;
 // Target yang mencakup hari ini dan realisasinya (BR-28)
 public record CapaianTarget(Target Target, decimal Realisasi, decimal Persen);
 
-// Satu titik grafik harian (F-16): produksi Raw, penjualan disetujui, dan Batu Kotor keluar per jenis (11.8)
-public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah,
-    decimal BatuKotorJual = 0, decimal BatuKotorKeluar = 0, decimal BatuKotorUtm = 0);
+// Satu titik grafik harian (F-16): produksi Raw dan penjualan disetujui
+public record HarianDashboard(DateOnly Tanggal, decimal RawTambang, decimal RawSupplier, decimal PenjualanRupiah);
 
 // Penjualan disetujui dalam satu periode (ton dan rupiah)
 public record PenjualanDashboard(decimal Ton, decimal Rupiah);
 
 // Isi kartu dan grafik dashboard untuk satu periode (F-16, bagian 6).
-// Penjualan dipisah: material stok (Main/Sub) dan Batu Kotor (non_stok, draf 23).
 public record RingkasanDashboard(
     DateOnly Dari,
     DateOnly Sampai,
@@ -27,8 +25,7 @@ public record RingkasanDashboard(
     decimal Tanah,
     decimal? Produktivitas,
     IReadOnlyDictionary<JenisKeluar, decimal> KeluarPerJenis,
-    PenjualanDashboard PenjualanStok,
-    PenjualanDashboard PenjualanBatuKotor,
+    PenjualanDashboard Penjualan,
     decimal PenerimaanKas,
     int PiutangJumlah,
     decimal PiutangNominal,
@@ -60,8 +57,8 @@ public class DashboardService
         totalJam <= 0 ? null : Math.Round(tonase / totalJam, 2, MidpointRounding.AwayFromZero);
 
     // Saldo yang tampil di kartu dan grafik dashboard (11.7): kelompok Main lalu Sub, tiap kelompok urut kategori
-    // lalu nama; material nonaktif hanya tampil bila saldonya bukan 0. Masukan dari StokService.HitungSaldoAsync
-    // (sudah tanpa non_stok), jadi material baru otomatis ikut tanpa mengubah kode.
+    // lalu nama; material nonaktif hanya tampil bila saldonya bukan 0. Masukan dari StokService.HitungSaldoAsync,
+    // jadi material baru otomatis ikut tanpa mengubah kode.
     public static List<SaldoMaterial> SaldoTampil(IEnumerable<SaldoMaterial> saldo) =>
         saldo.Where(s => s.Material.IsActive || s.Saldo != 0)
             .OrderBy(s => s.Material.Kelompok)
@@ -70,19 +67,14 @@ public class DashboardService
             .ToList();
 
     // Satu titik per hari dari "dari" sampai "sampai"; hari tanpa data bernilai 0
-    // batuKotor: netto tiket non_stok per (tanggal, jenis keluar)
     public static List<HarianDashboard> IsiHarian(DateOnly dari, DateOnly sampai,
         IReadOnlyDictionary<DateOnly, decimal> rawTambang, IReadOnlyDictionary<DateOnly, decimal> rawSupplier,
-        IReadOnlyDictionary<DateOnly, decimal> penjualan, IReadOnlyDictionary<(DateOnly, JenisKeluar), decimal>? batuKotor = null)
+        IReadOnlyDictionary<DateOnly, decimal> penjualan)
     {
-        batuKotor ??= new Dictionary<(DateOnly, JenisKeluar), decimal>();
         var hasil = new List<HarianDashboard>();
         for (var t = dari; t <= sampai; t = t.AddDays(1))
         {
-            hasil.Add(new HarianDashboard(t, rawTambang.GetValueOrDefault(t), rawSupplier.GetValueOrDefault(t), penjualan.GetValueOrDefault(t),
-                batuKotor.GetValueOrDefault((t, JenisKeluar.Jual)),
-                batuKotor.GetValueOrDefault((t, JenisKeluar.Keluar)),
-                batuKotor.GetValueOrDefault((t, JenisKeluar.Utm))));
+            hasil.Add(new HarianDashboard(t, rawTambang.GetValueOrDefault(t), rawSupplier.GetValueOrDefault(t), penjualan.GetValueOrDefault(t)));
         }
 
         return hasil;
@@ -109,15 +101,12 @@ public class DashboardService
             .Select(g => new { Jenis = g.Key, Netto = g.Sum(t => t.Netto) })
             .ToDictionaryAsync(g => g.Jenis, g => g.Netto);
 
-        // Penjualan disetujui, masuk periode menurut tanggal tiket Timbangan (hari material keluar),
-        // dikelompokkan material stok vs Batu Kotor (non_stok)
-        var penjualan = await _db.JualMaterial
-            .Where(j => j.Status == StatusApproval.Approved && j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai)
-            .GroupBy(j => j.Timbangan!.Material!.Kelompok == KelompokMaterial.NonStok)
-            .Select(g => new { BatuKotor = g.Key, Ton = g.Sum(j => j.Timbangan!.Netto), Rupiah = g.Sum(j => j.TotalHarga) })
-            .ToListAsync();
-        PenjualanDashboard Penjualan(bool batuKotor) =>
-            penjualan.FirstOrDefault(p => p.BatuKotor == batuKotor) is { } p ? new(p.Ton, p.Rupiah) : new(0, 0);
+        // Penjualan disetujui, masuk periode menurut tanggal tiket Timbangan (hari material keluar)
+        var disetujui = _db.JualMaterial
+            .Where(j => j.Status == StatusApproval.Approved && j.Timbangan!.Tanggal >= dari && j.Timbangan.Tanggal <= sampai);
+        var penjualan = new PenjualanDashboard(
+            await disetujui.SumAsync(j => j.Timbangan!.Netto),
+            await disetujui.SumAsync(j => j.TotalHarga));
 
         var kasMasuk = await _db.LapKas
             .Where(k => k.Jenis == JenisKas.Debit && k.Tanggal >= dari && k.Tanggal <= sampai)
@@ -143,16 +132,10 @@ public class DashboardService
             .GroupBy(j => j.Timbangan!.Tanggal)
             .Select(g => new { Tanggal = g.Key, Rupiah = g.Sum(j => j.TotalHarga) })
             .ToDictionaryAsync(g => g.Tanggal, g => g.Rupiah);
-        // 11.8: Batu Kotor tidak punya saldo, yang dipantau tonase keluarnya per hari dan jenis
-        var batuKotorHarian = await _db.Timbangan
-            .Where(t => t.Material!.Kelompok == KelompokMaterial.NonStok && t.Tanggal >= dari && t.Tanggal <= sampai)
-            .GroupBy(t => new { t.Tanggal, t.JenisKeluar })
-            .Select(g => new { g.Key.Tanggal, g.Key.JenisKeluar, Netto = g.Sum(t => t.Netto) })
-            .ToDictionaryAsync(g => (g.Tanggal, g.JenisKeluar), g => g.Netto);
         var harian = IsiHarian(dari, sampai,
             rawHarian.Where(r => r.Sumber == SumberRaw.Tambang).ToDictionary(r => r.Tanggal, r => r.Tonase),
             rawHarian.Where(r => r.Sumber == SumberRaw.Supplier).ToDictionary(r => r.Tanggal, r => r.Tonase),
-            penjualanHarian, batuKotorHarian);
+            penjualanHarian);
 
         return new RingkasanDashboard(
             dari,
@@ -163,8 +146,7 @@ public class DashboardService
             tanah,
             Produktivitas(tambang?.Tonase ?? 0, tambang?.Jam ?? 0),
             Enum.GetValues<JenisKeluar>().ToDictionary(j => j, j => keluar.GetValueOrDefault(j)),
-            Penjualan(batuKotor: false),
-            Penjualan(batuKotor: true),
+            penjualan,
             kasMasuk,
             piutang?.Jumlah ?? 0,
             piutang?.Nominal ?? 0,

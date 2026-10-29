@@ -7,7 +7,7 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 ## Persiapan
 
 1. Docker Desktop menyala dan container `db-proyekakhir` berjalan.
-2. Data demo terisi. Jika belum, jalankan `dotnet run -- demo isi` dari folder project. Data demo versi draf 23 berisi juga 21 tiket **Batu Kotor** dan customer "Umum"; jika data demo dibuat sebelum 27/10/2026, segarkan dengan `dotnet run -- demo hapus` lalu `dotnet run -- demo isi` (perubahan uji manual pada data demo ikut hilang, data lain tidak).
+2. Data demo terisi. Jika belum, jalankan `dotnet run -- demo isi` dari folder project. Data demo berisi juga 21 tiket **Raw (Batu Kotor)** yang dijual langsung dan customer "Umum"; jika data demo dibuat sebelum 29/10/2026, segarkan dengan `dotnet run -- demo hapus` lalu `dotnet run -- demo isi` (perubahan uji manual pada data demo ikut hilang, data lain tidak).
 3. Jalankan aplikasi: `dotnet run`, lalu buka http://localhost:5215.
 4. Akun uji (password lokal tidak ditulis di sini karena file ini ikut git; gunakan password yang diatur Baim):
 
@@ -42,11 +42,11 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | No | Langkah | Hasil yang diharapkan | OK | Catatan |
 |---|---|---|---|---|
 | B1 | Dashboard (default bulan berjalan) | Capaian target Oktober ±88%, 6 transaksi menunggu approval, tombol "Periksa sekarang" | [ ] | |
-| B2 🖥️ | Ganti filter periode 01/09/2026 – 26/10/2026 | 5 grafik terisi: Raw harian (biru/oranye), penjualan harian (garis), saldo stok (tidak ada batang merah, tanpa BTK), keluar per jenis (donat), **Batu Kotor keluar per hari** (batang bertumpuk jual/keluar/UTM) | [ ] | |
+| B2 🖥️ | Ganti filter periode 01/09/2026 – 26/10/2026 | 4 grafik terisi: Raw harian (biru/oranye), penjualan harian (garis), saldo stok (tidak ada batang merah), keluar per jenis (donat). Tidak ada lagi grafik Batu Kotor terpisah | [ ] | |
 | B3 🖥️ | Arahkan kursor ke batang/titik grafik | Tooltip berformat "… ton" atau "Rp …" | [ ] | |
-| B4 | Bandingkan **kartu saldo** di Dashboard (kelompok Main Stok dan Sub Stok) dengan menu Stok (T084) | Angka setiap kartu sama; tidak ada kartu BTK; kartu bersaldo negatif berwarna merah dengan badge "Negatif" | [ ] | |
+| B4 | Bandingkan **kartu saldo** di Dashboard (kelompok Main Stok dan Sub Stok) dengan menu Stok (T084) | Angka setiap kartu sama; kartu RAW bernama "Raw (Batu Kotor)"; kartu bersaldo negatif berwarna merah dengan badge "Negatif" | [ ] | |
 | B4a 🖥️ | Perkecil jendela browser | Kartu saldo tersusun 2 kolom di layar sempit, 3–4 kolom di layar lebar | [ ] | |
-| B4b | Kartu "Penjualan disetujui" | Total, lalu rincian **Material stok** dan **Batu Kotor** (ton dan rupiah) | [ ] | |
+| B4b | Kartu "Penjualan disetujui" | Total rupiah dan ton (tanpa rincian Batu Kotor) | [ ] | |
 | B5 | Approval → tab Penjualan → Periksa salah satu | Data tiket tampil read-only, ada tombol Setujui dan form Tolak | [ ] | |
 | B6 | Tolak tanpa catatan (T055, T056) | "Catatan penolakan wajib diisi." | [ ] | |
 | B7 | Setujui transaksi cash/transfer (T053) | Pesan sukses "Kas masuk dicatat"; jumlah menunggu berkurang | [ ] | |
@@ -56,9 +56,9 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | B11 | Target → tambah target 15/10/2026 – 15/11/2026 (bertumpuk dengan Oktober, BR-27) | "Rentang tanggal bertabrakan dengan target lain (01/10/2026 – 31/10/2026)." | [ ] | |
 | B12 | Pengguna → tambah akun baru, lalu nonaktifkan | Akun nonaktif tidak bisa login | [ ] | |
 | B13 | Laporan | Ada 6 laporan operasional dan 4 laporan keuangan | [ ] | |
-| B14 | Data Master → Material | BTK "Batu Kotor" berkelompok Non-stok, tanpa tombol Nonaktifkan (seperti RAW dan TNH) | [ ] | |
+| B14 | Data Master → Material | Tidak ada BTK; RAW bernama "Raw (Batu Kotor)"; RAW dan TNH tanpa tombol Nonaktifkan | [ ] | |
 | B15 | Data Master → Material → tambah material olahan baru, lalu buka Dashboard | Kartu saldo material baru muncul otomatis dengan saldo 0,00 (nonaktifkan lagi setelah dicek; kartu nonaktif bersaldo 0 akan hilang) | [ ] | |
-| B16 | Laporan → Timbangan, periode 01/09/2026 – 31/10/2026, isi **Cari** `btk` lalu Tampilkan | Hanya baris Batu Kotor; total gross/tara/netto dihitung ulang dari baris yang tampil | [ ] | |
+| B16 | Laporan → Timbangan, periode 01/09/2026 – 31/10/2026, isi **Cari** `batu kotor` lalu Tampilkan | Hanya baris material RAW (Batu Kotor); total gross/tara/netto dihitung ulang dari baris yang tampil | [ ] | |
 | B17 | Klik ekspor pada laporan B16 | File hanya berisi baris hasil pencarian | [ ] | |
 | B18 | Laporan → Terima Raw, cari `base ayakan` | Hanya baris BAY; total "Raw diolah" kosong (tidak bisa dijumlah per baris), total "Tonase hasil" terisi | [ ] | |
 | B19 | Stok → cari `split` | Hanya material Split (SPL, SP12, SP21); bagian Main Stok "Tidak ada material yang cocok." | [ ] | |
@@ -113,21 +113,19 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | D15 | Tambah transaksi kas manual, lalu coba Ubah baris dari penjualan | Manual bisa diubah/hapus; baris penjualan/aju kas tidak punya tombol | [ ] | |
 | D16 🖥️ | Laporan → Kas → Ekspor Excel, buka file .xlsx | Saldo awal di baris pertama, total di baris terakhir | [ ] | |
 
-## E. Batu Kotor (draf 23, T085)
+## E. Raw (Batu Kotor) dijual langsung (keputusan 29/10/2026)
 
 | No | Langkah | Hasil yang diharapkan | OK | Catatan |
 |---|---|---|---|---|
-| E1 | Catat saldo beberapa material di menu Stok (mis. BAY, ABU) | Sebagai pembanding | [ ] | |
-| E2 | Admin: Timbangan → tiket **Jual** material BTK, customer "Umum", gross 28,4 tara 10 | Tersimpan, netto 18,40 | [ ] | |
-| E3 | Buka menu Stok | Semua saldo **sama** dengan E1; BTK **tidak** ada di halaman Stok | [ ] | |
-| E4 | Admin: tiket BTK jenis **Keluar** dan **UTM** | Tersimpan; saldo Stok tetap sama | [ ] | |
-| E5 | Admin: ubah material tiket Keluar dari BTK ke BAY, lalu kembalikan ke BTK | Saldo BAY turun 18,40, lalu kembali seperti semula | [ ] | |
-| E6 | Admin: buka form Terima Raw, Pembentukan Base, Saldo Awal | BTK **tidak** ada di pilihan material | [ ] | |
-| E7 | Kasir: Tiket Tersedia → proses tiket BTK dari E2, harga per ton (mis. 60.000) | Jual Material tersimpan, total = netto × harga | [ ] | |
-| E8 | Super Admin: setujui transaksi E7 | Kas masuk tercatat; saldo Stok tetap sama | [ ] | |
-| E9 | Admin: coba ubah gross atau hapus tiket E2 setelah diproses (BR-14) | Ditolak, sama seperti tiket material lain | [ ] | |
-| E10 | Dashboard | Kartu penjualan Batu Kotor bertambah; grafik "Batu Kotor keluar per hari" menunjukkan batang hari ini | [ ] | |
-| E11 | Laporan → Jual Material → filter Kelompok "Batu Kotor", lalu Ekspor Excel | Hanya transaksi BTK; kolom "Kelompok" berisi "Batu Kotor" | [ ] | |
+| E1 | Catat saldo RAW di menu Stok | Sebagai pembanding | [ ] | |
+| E2 | Admin: Timbangan → tiket **Jual** material "RAW – Raw (Batu Kotor)", customer "Umum", gross 28,4 tara 10 | Tersimpan, netto 18,40 | [ ] | |
+| E3 | Buka menu Stok | Saldo RAW **berkurang 18,40** dari E1 | [ ] | |
+| E4 | Admin: tiket RAW jenis **Keluar** dan **UTM** | Tersimpan; saldo RAW ikut berkurang | [ ] | |
+| E5 | Data Master → Material, form Timbangan, Terima Raw, Saldo Awal | Tidak ada material BTK di mana pun | [ ] | |
+| E6 | Kasir: Tiket Tersedia → proses tiket dari E2, harga per ton (mis. 60.000) | Jual Material tersimpan, total = netto × harga | [ ] | |
+| E7 | Super Admin: setujui transaksi E6 | Kas masuk tercatat; saldo RAW tidak berubah lagi (sudah berkurang di E2) | [ ] | |
+| E8 | Admin: coba ubah gross atau hapus tiket E2 setelah diproses (BR-14) | Ditolak, sama seperti tiket material lain | [ ] | |
+| E9 | Laporan → Jual Material → Ekspor Excel | Transaksi RAW ada; tidak ada filter/kolom "Kelompok" | [ ] | |
 
 ## F. Alur lengkap lintas role (untuk demo sidang)
 

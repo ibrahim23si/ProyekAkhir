@@ -34,7 +34,7 @@ Agar dapat diuji tanpa database, logika tersebut ditulis sebagai **kelas murni**
 | Project uji | `ProyekAkhir.Tests`, terpisah dari project aplikasi dan mereferensikan `ProyekAkhir.csproj` |
 | Platform | .NET SDK 10.0.402, target `net10.0` |
 | Sistem operasi | macOS 27.0.1, Apple Silicon (arm64) |
-| Versi aplikasi yang diuji | commit `48418c0` ditambah perubahan Tugas 12.7 (Fase 12: perbaikan hasil uji manual) |
+| Versi aplikasi yang diuji | commit `67ba9ec` ditambah perubahan Tugas 12.8 (Fase 12: perbaikan hasil uji manual) |
 | Tanggal pengujian | 28 Oktober 2026 (ulang setelah Fase 12; WB-01 s.d. WB-09 tidak berubah) |
 
 ## 3. Hasil pengujian jalur WB-01 s.d. WB-09
@@ -78,13 +78,13 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `AjuKasTests` | 17 | Nominal aju kas > 0, ubah/hapus hanya status menunggu, pengembalian dana 0 < refund ≤ nominal (BR-23, BR-25) |
 | `JualMaterialTests` | 14 | Harga > 0, jatuh tempo wajib untuk tempo, total = netto × harga, ubah/hapus hanya menunggu/ditolak (BR-17, BR-19) |
 | `TimbanganTests` | 18 | WB-04, WB-05, normalisasi nomor tiket, nomor tiket otomatis 4 digit dan melewati nomor lama (Tugas 12.5), customer wajib untuk jual, tara ≤ gross, netto (BR-11 s.d. BR-13) |
-| `BatuKotorTests` | 4 | Tiket material stok keluar sebesar netto (BR-15); **T085**: tiket Batu Kotor (`non_stok`) tanpa mutasi stok (BR-34, draf 23) |
+| `TimbanganMutasiTests` | 3 | Tiket Timbangan membuat mutasi keluar sebesar netto untuk material olahan dan Raw (Batu Kotor), netto 0 tetap tercatat (BR-15) |
 | `ProduksiRawTests` | 11 | Tonase tidak negatif (T017, T018), jam selesai > jam mulai (T016), supplier/jam sesuai sumber, total jam dan produktivitas (BR-01 s.d. BR-03) |
 | `TerimaRawTests` | 10 | WB-01 s.d. WB-03, WB-06, WB-07, material ganda, kategori olahan (BR-06, BR-07) |
 | `PembentukanBaseTests` | 8 | WB-08, WB-09, produk harus Base, bahan minimal Tanah + olahan (BR-08 s.d. BR-10) |
 | `PiutangTests` | 8 | Sorotan jatuh tempo ≤ 7 hari, validasi tanggal lunas (BR-22) |
-| `DashboardTests` | 10 | Persentase capaian target, produktivitas periode, data grafik harian (BR-28, BR-29); urutan & penyaringan kartu saldo, grafik Batu Kotor harian per jenis keluar (draf 23) |
-| `StokServiceTests` | 8 | Saldo = Σ masuk − Σ keluar, saldo negatif tidak memblokir, ubah transaksi menghapus lalu menulis ulang mutasi, riwayat dengan saldo berjalan, Batu Kotor tidak ikut dihitung (BR-30 s.d. BR-32; memakai database di memori) |
+| `DashboardTests` | 9 | Persentase capaian target, produktivitas periode, data grafik harian (BR-28, BR-29); urutan & penyaringan kartu saldo |
+| `StokServiceTests` | 7 | Saldo = Σ masuk − Σ keluar, saldo negatif tidak memblokir, ubah transaksi menghapus lalu menulis ulang mutasi, riwayat dengan saldo berjalan (BR-30 s.d. BR-32; memakai database di memori) |
 | `KasTests` | 6 | Saldo berjalan kas, baris otomatis hanya dapat dilihat (BR-26) |
 | `NomorTransaksiTests` | 5 | Nomor `JM/AK-yyyyMMdd-NNNN` urut per hari (BR-18, BR-23) |
 | `NopolTests` | 5 | Perapian nomor polisi kendaraan |
@@ -92,7 +92,7 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `CariTests` | 10 | Kolom cari Laporan/Stok/Approval: setiap kata harus muncul, total laporan dihitung ulang (Tugas 12.3) |
 | `ExcelLaporanTests` | 5 | Ekspor Excel .xlsx (Tugas 12.4): judul/periode, header tebal, sel tanggal dan angka asli berformat, baris total, teks seperti rumus tetap teks |
 | `ProduksiTanahTests` | 2 | Tonase Produksi Tanah tidak negatif (BR-05) |
-| **Total** | **148** | **148 lulus, 0 gagal** |
+| **Total** | **145** | **145 lulus, 0 gagal** |
 
 ## 5. Cara menjalankan ulang
 
@@ -115,4 +115,4 @@ Seluruh jalur whitebox WB-01 s.d. WB-09 lulus. Hasil ini menunjukkan bahwa:
 3. Transaksi yang valid menghasilkan mutasi stok dengan arah dan tonase yang benar. Transaksi yang tidak valid **tidak menghasilkan mutasi sama sekali**, sehingga saldo stok tidak berubah.
 4. Pembentukan Base hanya diterima jika jumlah produk akhir sama dengan jumlah seluruh bahan.
 
-Ditambah 139 unit test pendukung (termasuk T085 untuk Batu Kotor pada draf 23 dan perbaikan Fase 12), seluruhnya 148 test lulus tanpa kegagalan.
+Ditambah 136 unit test pendukung (termasuk perbaikan Fase 12), seluruhnya 145 test lulus tanpa kegagalan. Test T085 (Batu Kotor tanpa stok, draf 23) dihapus karena Batu Kotor kini = Raw (keputusan 29/10/2026).

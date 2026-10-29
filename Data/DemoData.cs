@@ -12,7 +12,7 @@ namespace ProyekAkhir.Data;
 //   dotnet run -- demo hapus   menghapus data demo saja; data lain tidak disentuh
 // Penanda data demo: nomor tiket "DEMO-", keterangan diawali "[Demo]", dan nama mitra di daftar di bawah.
 // Transaksi yang memengaruhi stok dibuat lewat service aplikasi agar mutasinya sama dengan input lewat form.
-// Batu Kotor (draf 23): tiket Rabu & Sabtu, kebanyakan dijual ke customer "Umum"; memakai pengacak sendiri
+// Raw (Batu Kotor) dijual langsung: tiket Rabu & Sabtu, kebanyakan ke customer "Umum"; memakai pengacak sendiri
 // agar data demo lain tetap sama dengan versi sebelumnya.
 public static class DemoData
 {
@@ -30,11 +30,11 @@ public static class DemoData
         ("Toko Bangunan Sejahtera", "0813 7100 505", "Jl. Pasar Air Tiris, Kampar"),
     };
 
-    // Pembeli perorangan Batu Kotor (BR-34, seperti "UMUM" di rekap Excel perusahaan)
+    // Pembeli perorangan Raw (Batu Kotor), seperti "UMUM" di rekap Excel perusahaan
     private const string CustomerUmum = "Umum";
 
-    // Harga Batu Kotor per ton (Rp), ditetapkan pimpinan
-    private const decimal HargaBatuKotor = 60_000;
+    // Harga Raw (Batu Kotor) per ton (Rp), ditetapkan pimpinan
+    private const decimal HargaRaw = 60_000;
 
     private static readonly (string Nama, string Telepon, string Alamat)[] Suppliers =
     {
@@ -153,7 +153,7 @@ public static class DemoData
         private readonly ApplicationDbContext _db;
         private readonly IHttpContextAccessor _http;
         private readonly Random _acak = new(20261026); // tetap, agar data demo selalu sama
-        private readonly Random _acakBtk = new(20261027); // Batu Kotor (11.6) terpisah agar urutan _acak tidak bergeser
+        private readonly Random _acakBtk = new(20261027); // Raw (Batu Kotor) terpisah agar urutan _acak tidak bergeser
 
         // Saldo dari transaksi demo saja, agar data demo sendiri tidak pernah membuat stok negatif
         private readonly Dictionary<string, decimal> _saldo = new();
@@ -208,7 +208,7 @@ public static class DemoData
 
             _http.HttpContext = null;
             Console.WriteLine($"Data demo diisi ({Mulai:dd/MM/yyyy} – {Selesai:dd/MM/yyyy}): {_jumlahTiket} tiket Timbangan, " +
-                $"{_jumlahJual} Jual Material, {_jumlahAjuKas} aju kas, {_jumlahBatuKotor} tiket Batu Kotor. Saldo demo per material: " +
+                $"{_jumlahJual} Jual Material, {_jumlahAjuKas} aju kas, {_jumlahBatuKotor} tiket Raw (Batu Kotor). Saldo demo per material: " +
                 string.Join(", ", _saldo.OrderBy(s => s.Key).Select(s => $"{s.Key} {s.Value:0.00}")));
         }
 
@@ -413,7 +413,8 @@ public static class DemoData
             return data;
         }
 
-        // Batu Kotor (BR-34): 1–2 tiket; jual 80% (kebanyakan ke "Umum"), keluar 10%, UTM 10%; tanpa mutasi stok
+        // Raw (Batu Kotor) dijual langsung dari Main Stok: 1–2 tiket; jual 80% (kebanyakan ke "Umum"), keluar 10%, UTM 10%.
+        // Netto tidak melebihi separuh saldo demo RAW.
         private async Task BatuKotorAsync(DateOnly hari)
         {
             var jumlah = _acakBtk.Next(1, 3);
@@ -422,7 +423,12 @@ public static class DemoData
                 Sebagai(_admin);
                 var peluang = _acakBtk.Next(100);
                 var jenis = peluang < 80 ? JenisKeluar.Jual : peluang < 90 ? JenisKeluar.Keluar : JenisKeluar.Utm;
-                var netto = Ton(_acakBtk, 14, 26);
+                var netto = Math.Min(Ton(_acakBtk, 14, 26), PembulatanTonase.Bulatkan(Saldo("RAW") * 0.5m));
+                if (netto < 5)
+                {
+                    return;
+                }
+
                 var tara = Ton(_acakBtk, 9, 12);
                 var data = new Timbangan
                 {
@@ -432,7 +438,7 @@ public static class DemoData
                     CustomerId = jenis == JenisKeluar.Jual
                         ? (_acakBtk.Next(100) < 70 ? _umum : _customers[_acakBtk.Next(_customers.Count)]).Id
                         : null,
-                    MaterialId = _material["BTK"].Id,
+                    MaterialId = _material["RAW"].Id,
                     Gross = tara + netto,
                     Tara = tara,
                     JenisKeluar = jenis,
@@ -444,6 +450,7 @@ public static class DemoData
                     },
                 };
                 await _sp.GetRequiredService<TimbanganService>().SimpanAsync(data);
+                Tambah("RAW", -data.Netto);
                 _jumlahTiket++;
                 _jumlahBatuKotor++;
                 if (jenis == JenisKeluar.Jual)
@@ -455,14 +462,14 @@ public static class DemoData
 
         // Kasir memproses tiket di hari yang sama; Super Admin memutuskan esok harinya.
         // Tiket 23–25 Okt dibiarkan menunggu agar dashboard dan halaman Approval berisi.
-        // acak: _acak untuk tiket biasa, _acakBtk untuk Batu Kotor
+        // acak: _acak untuk tiket biasa, _acakBtk untuk Raw (Batu Kotor)
         private async Task JualMaterialAsync(Timbangan tiket, Random acak)
         {
             Sebagai(_kasir);
             var kode = _material.Values.Single(m => m.Id == tiket.MaterialId).Kode;
             var peluang = acak.Next(100);
             var metode = peluang < 40 ? MetodeBayar.Cash : peluang < 75 ? MetodeBayar.Transfer : peluang < 80 ? MetodeBayar.Deposito : MetodeBayar.Tempo;
-            var harga = Harga.GetValueOrDefault(kode, HargaBatuKotor);
+            var harga = Harga.GetValueOrDefault(kode, HargaRaw);
             var data = new JualMaterial
             {
                 NomorTransaksi = NomorBerikutnya(_nomorJual, NomorTransaksi.JualMaterial, tiket.Tanggal),

@@ -20,13 +20,6 @@ public enum LaporanKeuangan
     AjuKas,
 }
 
-// Filter kelompok laporan Jual Material (draf 23): material stok (Main/Sub) atau Batu Kotor (non_stok)
-public enum KelompokPenjualan
-{
-    MaterialStok,
-    BatuKotor,
-}
-
 // Angka = rata kanan di tabel dan ditulis sebagai sel angka di Excel.
 // Dijumlah = total kolom adalah jumlah nilai barisnya, sehingga bisa dihitung ulang setelah pencarian.
 public record KolomLaporan(string Nama, bool Angka = false, bool Dijumlah = true);

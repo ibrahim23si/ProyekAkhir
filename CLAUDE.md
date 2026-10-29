@@ -108,7 +108,7 @@ Repository GitHub (private):
 
 Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
 
-Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), dan `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
+Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base), dan `HapusMaterialBatuKotor` (Tugas 12.8, hapus material BTK, batal bila masih ada tiket BTK). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
 
 Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
 
@@ -121,8 +121,8 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 Per 2026-10-29:
 
-- Fase 0 s.d. 9, Fase 11 (penyesuaian draf 23: data master hanya Super Admin, Batu Kotor `non_stok`, kartu saldo & grafik Batu Kotor di dashboard), dan Fase 12 (perbaikan hasil uji manual: titik ribuan rupiah, petunjuk Terima Raw, kolom cari, ekspor Excel, nomor tiket otomatis, gross/tara Produksi, Terima Raw, dan Pembentukan Base) selesai. Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) masih berjalan dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
-- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 148 test lulus, termasuk whitebox WB-01 s.d. WB-09 dan T085.
+- Fase 0 s.d. 9, Fase 11 (penyesuaian draf 23: data master hanya Super Admin, kartu saldo di dashboard; bagian Batu Kotor `non_stok` dibatalkan Tugas 12.8), dan Fase 12 (perbaikan hasil uji manual: titik ribuan rupiah, petunjuk Terima Raw, kolom cari, ekspor Excel, nomor tiket otomatis, gross/tara Produksi, Terima Raw, dan Pembentukan Base; **Batu Kotor = Raw**, material BTK dihapus) selesai. Laporan draf 23 masih memuat BR-34/T085 dan perlu direvisi Baim (lihat `docs/PESAN_REVISI_LAPORAN_BATU_KOTOR.md`). Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) masih berjalan dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
+- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 145 test lulus, termasuk whitebox WB-01 s.d. WB-09.
 - Saat menguji lewat HTTP, agent memakai salinan aplikasi di port 5299 (bukan 5215 milik saya) dan mematikannya lagi; uji yang mengubah data massal memakai salinan database, bukan database utama.
 - Setiap keputusan baru agent dilaporkan di bagian "Keputusan baru untuk laporan" agar laporan bisa disesuaikan.
 - Aplikasi terhubung ke PostgreSQL dan diuji lewat HTTP di setiap tugas (rincian di `tasks/todo.md`).

@@ -44,11 +44,11 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - `keluar`: Keluar Material untuk kebutuhan nonpenjualan
   - `utm`: Keluar Material UTM, pengiriman ke PT UTM
   - Tujuan spesifik setiap pengeluaran dicatat di kolom `keterangan` tiket.
-- **Batu Kotor** *(draf 23, keputusan Baim 2026-10-27)*:
-  - Material yang dijual dan dipantau pimpinan, tetapi **tidak termasuk Main Stok maupun Sub Stok**.
-  - Sebelumnya dicatat per rit tanpa timbangan. Pada sistem (To-Be) **wajib ditimbang** dan harganya **per ton**.
-  - Boleh keluar dengan ketiga jenis (`jual`, `keluar`, `utm`), sama seperti material lain.
-  - Tidak pernah membuat mutasi stok, sehingga tidak memengaruhi saldo.
+- **Batu Kotor = Raw** *(keputusan Baim 2026-10-29, Tugas 12.8; menggantikan aturan draf 23 — laporan perlu direvisi)*:
+  - "Raw" adalah istilah untuk Batu Kotor. Tidak ada material Batu Kotor tersendiri; material `RAW` bernama tampil **"Raw (Batu Kotor)"**.
+  - Batu Kotor masuk lewat **Produksi Raw** (Main Stok RAW) dan dijual/keluar langsung lewat tiket Timbangan bermaterial `RAW`, yang **mengurangi Main Stok RAW** seperti material lain (BR-15).
+  - Wajib ditimbang dan harganya per ton. Pembeli perorangan memakai customer **"Umum"** dari data master.
+  - *(Riwayat: draf 23 / Fase 11 memakai material BTK berkelompok `non_stok` tanpa stok, BR-34, T085. Dihapus 2026-10-29.)*
 - **Harga satuan Jual Material ditetapkan pimpinan.** Kasir hanya mencatat harga tersebut, lalu Super Admin memeriksanya saat approval (tidak ada perubahan kode, BR-17 dan BR-20 tetap).
 
 ---
@@ -107,7 +107,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
 - Terima Raw dan hasil olahan
 - Pembentukan Base
 - Saldo awal stok, saldo stok dan mutasi
-- Timbangan dan material keluar (termasuk Batu Kotor, tanpa stok)
+- Timbangan dan material keluar (termasuk Raw/Batu Kotor yang dijual langsung)
 - Jual Material dan approval
 - Piutang (status saja), laporan kas, aju kas dan approval
 - Dashboard, laporan dan ekspor
@@ -195,16 +195,11 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - `nomor_tiket` tetap harus unik di seluruh tabel `timbangan` (dinormalisasi trim dan huruf besar). Nomor yang sudah dipakai tidak boleh digunakan (**"Nomor tiket sudah digunakan."**, WB-04, WB-05: `TiketValidator.BolehDipakai` dipakai saat memilih nomor otomatis).
   - Dijaga di service **dan** dengan unique index. T025 dan T074–T075 (input nomor ganda) tidak dapat terjadi lagi lewat form karena nomor tidak diinput pengguna.
 - **BR-14:** Timbangan yang sudah memiliki data `jual_material` (status apa pun) **tidak dapat dihapus**, data fisiknya (material, gross, tara, jenis) tidak dapat diubah, dan jenisnya tidak dapat diganti dari `jual`.
-- **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar. **Kecuali** material berkelompok `non_stok` (Batu Kotor): tidak ada mutasi sama sekali (BR-34).
+- **BR-15:** simpan Timbangan membuat mutasi **keluar** sebesar netto pada `material_id` (T082). Hal ini berlaku untuk ketiga jenis keluar dan semua material, termasuk RAW (Batu Kotor) yang dijual langsung.
 
-### Batu Kotor (draf 23, T085)
+### Batu Kotor (dihapus 2026-10-29)
 
-- **BR-34:**
-  - Material berkelompok `non_stok` dicatat lewat Timbangan seperti material lain (BR-11 s.d. BR-14 tetap berlaku) dan boleh memakai ketiga jenis keluar.
-  - Simpan, ubah, atau hapus tiket `non_stok` **tidak** menulis mutasi. Jika material tiket diubah dari material stok ke `non_stok` (atau sebaliknya), mutasi lama dihapus lalu dibuat ulang sesuai material baru (BR-31).
-  - Tiket `non_stok` berjenis `jual` diproses Kasir lewat Jual Material dan approval seperti biasa (BR-16 s.d. BR-21). Harga per ton.
-  - Pembeli perorangan dicatat memakai customer **"Umum"** yang dibuat Super Admin lewat data master (seperti "UMUM" pada rekap Excel perusahaan). Tidak perlu seed.
-  - Material `non_stok` **tidak** boleh dipakai di Terima Raw, Pembentukan Base, maupun saldo awal.
+- **BR-34:** *dihapus (keputusan Baim 2026-10-29, Tugas 12.8).* Batu Kotor = Raw, sehingga tidak ada lagi material `non_stok`; tiket Batu Kotor adalah tiket material RAW dan mengikuti BR-11 s.d. BR-15. Kasus uji T085 tidak berlaku lagi.
 
 ### Jual Material dan approval (F-12, F-13, F-14)
 
@@ -281,7 +276,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - Saat transaksi **dihapus**, mutasinya ikut dihapus.
   - Semua langkah ini berada dalam satu database transaction.
 - **BR-32:**
-  - Saldo per material = Σ masuk − Σ keluar. Hanya material berkelompok `main` dan `sub` yang dihitung dan ditampilkan; material `non_stok` tidak muncul di halaman Stok maupun grafik saldo.
+  - Saldo per material = Σ masuk − Σ keluar. Semua material (berkelompok `main` dan `sub`) dihitung dan ditampilkan.
   - Saldo negatif **tetap disimpan dan ditampilkan** dengan badge peringatan **"Saldo negatif – periksa kembali data"**.
   - **Tidak pernah memblokir penyimpanan.**
 - **BR-33:** saldo pada dashboard harus sama dengan saldo hasil perhitungan dari mutasi (T084).
@@ -312,8 +307,8 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 | `id` | |
 | `kode` | VARCHAR(20), UQ |
 | `nama` | VARCHAR(100) |
-| `kelompok` | VARCHAR(20), nilai `main` \| `sub` \| `non_stok` *(non_stok ditambah draf 23)* |
-| `kategori` | VARCHAR(20), nilai `raw` \| `tanah` \| `olahan` \| `base` \| `batu_kotor` *(batu_kotor ditambah draf 23)* |
+| `kelompok` | VARCHAR(20), nilai `main` \| `sub` *(non_stok draf 23 dihapus 2026-10-29)* |
+| `kategori` | VARCHAR(20), nilai `raw` \| `tanah` \| `olahan` \| `base` *(batu_kotor draf 23 dihapus 2026-10-29)* |
 | `is_active` | BOOLEAN |
 
 ### Tabel `customers` dan `suppliers`
@@ -537,7 +532,7 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 
 | Kode | Nama | Kelompok | Kategori |
 |---|---|---|---|
-| RAW | Raw | main | raw |
+| RAW | Raw (Batu Kotor) | main | raw |
 | TNH | Tanah | main | tanah |
 | BAY | Base Ayakan | sub | olahan |
 | ABU | Batu Abu | sub | olahan |
@@ -547,9 +542,8 @@ Index (`material_id`, `tanggal`) dan (`sumber_tipe`, `sumber_id`).
 | RHL | Raw Halus | sub | olahan |
 | BSA | Base A | sub | base |
 | BSB | Base B | sub | base |
-| BTK | Batu Kotor | non_stok | batu_kotor |
 
-BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok tidak bisa diubah, dan tidak bisa dinonaktifkan.
+RAW dan TNH dikunci: kategori dan kelompok tidak bisa diubah, dan tidak bisa dinonaktifkan. Material BTK (draf 23) dihapus oleh migration `HapusMaterialBatuKotor` (2026-10-29); migration ini dibatalkan bila masih ada tiket bermaterial BTK, dan nama RAW diubah menjadi "Raw (Batu Kotor)".
 
 **Super Admin awal:**
 - Email dan password diambil dari konfigurasi `Seed:SuperAdminEmail` dan `Seed:SuperAdminPassword` (simpan dengan `dotnet user-secrets`, **jangan ditulis di kode**).
@@ -570,7 +564,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 | `TerimaRawController` | Index, Create, Edit, Delete, Detail. Form memakai baris dinamis (tambah atau hapus baris material olahan) dengan total berjalan yang dihitung JS. **Validasi final tetap di server** |
 | `PembentukanBaseController` | sama seperti Terima Raw. Bahan bisa material olahan atau Tanah |
 | `TimbanganController` | Index (filter jenis keluar dan tanggal; tab Jual / Keluar / UTM), Create, Edit, Delete, Detail. Netto tampil otomatis via JS dan dihitung ulang di server |
-| `StokController` | Index (saldo material Main/Sub saja, tanpa `non_stok`, dengan badge negatif), Mutasi (riwayat per material dan periode), SaldoAwal (kelola, khusus admin_operasional) |
+| `StokController` | Index (saldo material Main/Sub, dengan badge negatif), Mutasi (riwayat per material dan periode), SaldoAwal (kelola, khusus admin_operasional) |
 | `JualMaterialController` | Index (status), TiketTersedia, Create(timbanganId), Edit, Delete, Detail |
 | `ApprovalController` | Penjualan (daftar pending, detail, setujui/tolak dengan catatan), AjuKas (sama) |
 | `KasController` | Index (saldo berjalan, filter periode), Create/Edit/Delete untuk baris manual |
@@ -588,7 +582,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 - Produksi Tanah
 - Produktivitas (ton/jam)
 - Tonase keluar per jenis
-- Penjualan approved (ton dan rupiah), dipisah: material stok dan **Batu Kotor** *(draf 23)*
+- Penjualan approved (ton dan rupiah) *(rincian material stok / Batu Kotor draf 23 dihapus 2026-10-29)*
 - **Kartu saldo per material** *(keputusan Baim 2026-10-27)*: satu kartu untuk setiap material main/sub (Raw, Tanah, setiap olahan, Base A, Base B), dikelompokkan Main Stok dan Sub Stok, berisi saldo (ton) dan badge negatif. Kartu dibentuk dari data `materials`, sehingga material baru yang ditambahkan Super Admin otomatis mendapat kartu tanpa ubah kode. Material nonaktif yang saldonya 0 tidak ditampilkan; yang saldonya bukan 0 tetap ditampilkan agar selisih tidak tersembunyi. Angka sama dengan halaman Stok (BR-33)
 - Penerimaan kas
 - Piutang belum lunas (jumlah dan nominal)
@@ -599,14 +593,14 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
 - Saldo stok per material (bar, warna berbeda untuk negatif)
 - Penjualan harian
 - Material keluar per jenis
-- **Batu Kotor harian (ton)** *(keputusan Baim 2026-10-27)*: grafik batang bertumpuk per jenis keluar (jual, keluar, UTM) dari tiket Timbangan material `non_stok` pada periode filter. Ini pengganti grafik saldo, karena Batu Kotor tidak memiliki saldo (hanya dicatat sisi keluar)
+- *(Grafik Batu Kotor harian dari Fase 11 dihapus 2026-10-29: Batu Kotor = RAW sehingga sudah tampil di kartu/grafik saldo RAW dan grafik keluar per jenis.)*
 
 ### Laporan
 
 | Kelompok | Laporan |
 |---|---|
 | Operasional | Produksi Raw, Produksi Tanah, Terima Raw (dengan detail), Pembentukan Base (dengan detail), Timbangan / material keluar per jenis, Mutasi stok |
-| Penjualan dan keuangan | Jual Material (dengan filter kelompok: Semua / Material stok / Batu Kotor), Kas, Piutang, Aju kas |
+| Penjualan dan keuangan | Jual Material (filter status), Kas, Piutang, Aju kas |
 
 ---
 
@@ -625,7 +619,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
   Service EF hanya memanggil kelas-kelas tersebut.
 - Satu method test untuk setiap jalur WB, dengan nama yang jelas, misalnya `WB01_TotalOlahanSamaDenganRaw_Valid`.
 - **Black Box (T001–T084)** dan **UAT** dijalankan manual oleh Baim. Agent hanya memastikan perilaku sesuai bagian 4.
-- **Kasus uji draf 23** (perilakunya sudah ada kecuali T085):
+- **Kasus uji draf 23** (T085 tidak berlaku lagi sejak 2026-10-29):
 
   | Kasus uji | Aturan |
   |---|---|
@@ -635,7 +629,7 @@ BTK ditambah di draf 23 dan dikunci seperti Raw dan Tanah: kategori dan kelompok
   | T060 (nominal 0 atau negatif ditolak) | BR-23 |
   | T074–T075 (nomor tiket unik) | BR-13 |
   | T076–T077 (tiket sudah diproses atau non-jual tidak bisa diproses Kasir) | BR-16 |
-  | **T085** (tiket Batu Kotor tersimpan sebagai Jual Material tanpa mengubah saldo) | **BR-34 (baru)** |
+  | ~~T085~~ (tiket Batu Kotor tanpa mengubah saldo) | ~~BR-34~~ dihapus 2026-10-29: tiket Batu Kotor = tiket RAW, mengurangi saldo RAW (BR-15) |
 
 ---
 
@@ -738,6 +732,8 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 ### Fase 11 – Penyesuaian draf 23 (2026-10-27)
 
+> Catatan 2026-10-29: bagian Batu Kotor `non_stok` (BR-34, T085, grafik dan rincian Batu Kotor) **dibatalkan** oleh Tugas 12.8 — Batu Kotor = Raw. Centang di bawah adalah riwayat.
+
 - [x] Data master hanya Super Admin: `[Authorize]` empat controller master, menu Data Master di `_Layout`.
 - [x] Enum `KelompokMaterial.NonStok` dan `KategoriMaterial.BatuKotor` (tanpa ubah kolom; cek migration kosong/tidak perlu), seed material BTK, kunci BTK di `MaterialController`.
 - [x] Timbangan Batu Kotor tanpa mutasi (BR-15, BR-34), termasuk ubah material stok ↔ non_stok.
@@ -759,6 +755,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 - [x] Nomor tiket Timbangan otomatis 4 digit dari sequence, tidak bisa diubah (BR-13 diubah, migration `TambahUrutanNomorTiket`).
 - [x] Gross, tara, netto di Produksi Raw dan Produksi Tanah (BR-01/BR-05 diubah, migration `TambahGrossTaraProduksi`).
 - [x] Gross, tara, netto per baris detail Terima Raw dan Pembentukan Base; jumlah Raw / produk akhir otomatis dari total netto (BR-06/BR-09 diubah, migration `TambahGrossTaraDetail`).
+- [x] Batu Kotor = Raw: material BTK/`non_stok` dihapus, tiket Batu Kotor memakai RAW dan mengurangi stok; BR-34/T085 dihapus; grafik dan rincian Batu Kotor di dashboard serta filter kelompok laporan dihapus (migration `HapusMaterialBatuKotor`).
 
 **Selesai jika:** semua unit test lulus, WB-01 s.d. WB-09 tetap lulus, data lama dan data demo tidak berubah nettonya.
 
@@ -790,4 +787,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-27 | 11 – Penyesuaian draf 23 | Data master hanya Super Admin; material BTK Batu Kotor (`non_stok`/`batu_kotor`, seed, dikunci, tanpa migration); Timbangan BTK tanpa mutasi (`MutasiBuilder.UntukTimbangan`, BR-34, T085) termasuk ganti material stok ↔ BTK; BTK dilarang di Terima Raw/Base/saldo awal dan disembunyikan dari Stok, saldo dashboard, Riwayat & laporan Mutasi; kartu penjualan dipisah material stok / Batu Kotor; laporan Jual Material filter + kolom Kelompok; kartu saldo per material (otomatis untuk material baru); grafik Batu Kotor keluar per hari; data demo + 21 tiket BTK & customer "Umum" | 126 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan baru (dilaporkan ke Baim): label kelompok "Non-stok"; BTK juga disembunyikan dari pilihan Riwayat Mutasi; pesan saldo awal BTK; kartu penjualan = total + rincian; kolom "Kelompok" di laporan Jual Material; grafik penjualan harian tetap total; harga demo BTK Rp 60.000/ton. Uji HTTP memakai salinan di port 5299 dan uji data demo di salinan database agar data Baim tidak tersentuh. Sisa uji: material UJK nonaktif, tiket UJI-BTK-J + JM-20261027-0001 |
 | 2026-10-28 | 12 – Perbaikan hasil uji manual | Titik ribuan isian rupiah (`data-rupiah`); status Terima Raw/Base yang jelas; kolom cari Laporan/Stok/Approval (`Helpers/Cari.cs`, `SaringLaporan`); ekspor Excel .xlsx (`ExcelLaporan`, ClosedXML 0.105.1) menggantikan CSV; nomor tiket otomatis `0001…` dari sequence `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`); gross/tara/netto di Produksi Raw & Tanah (migration `TambahGrossTaraProduksi`, data lama gross = tonase, tara = 0; aturan bersama `GrossTara`) | 147 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 27/10: Excel, nomor tiket otomatis tidak bisa diubah, gross/tara di Raw dan Tanah. Keputusan baru (dilaporkan): angka tidak ikut dicari; total kolom bukan-jumlah dikosongkan saat mencari; nomor tiket mulai 0001 dan melewati nomor lama, tidak dipakai ulang; T025/T074–T075 tidak bisa diuji lewat form; demo gross/tara = rit 25 t × tara 9,5 t. Migration diuji di salinan database; data demo & saldo identik sebelum/sesudah |
 | 2026-10-29 | 12 – Perbaikan hasil uji manual (12.7) | Gross/tara/netto per baris detail Terima Raw dan Pembentukan Base (migration `TambahGrossTaraDetail`, data lama gross = tonase, tara = 0); jumlah Raw diproses / produk akhir dihitung dari total netto, tidak diketik; daftar detail & laporan Terima Raw/Base menampilkan Gross/Tara/Netto | 148 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 29/10: gross/tara di setiap baris detail. Keputusan baru (dilaporkan): angka utama otomatis sehingga pesan BR-07/BR-10 tidak muncul lewat form (T028–T030, T071 tetap diuji whitebox); data demo detail tara = ⌈netto ÷ 25⌉ × 9,5 t |
+| 2026-10-29 | 12 – Perbaikan hasil uji manual (12.8) | Batu Kotor = Raw (keputusan Baim): enum `non_stok`/`batu_kotor` dihapus, seed BTK dihapus, RAW bernama "Raw (Batu Kotor)"; `MutasiBuilder.UntukTimbangan` tanpa pengecualian; Stok, saldo awal, laporan Mutasi tanpa penyaring non-stok; dashboard tanpa grafik/rincian Batu Kotor; laporan Jual Material tanpa filter & kolom Kelompok; demo: 21 tiket Raw (Batu Kotor) mengurangi stok RAW; migration `HapusMaterialBatuKotor` (hapus BTK, batal bila masih ada tiket BTK; ganti nama RAW) | 145 unit test lulus (WB-01 s.d. WB-09 tetap; −T085, −saldo non-stok, −grafik Batu Kotor). **Bertentangan dengan laporan draf 23 — laporan direvisi Baim** (BR-34, T085, Lampiran B, proses To-Be, dashboard). Keputusan baru (dilaporkan): migration menolak berjalan bila masih ada tiket BTK |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |

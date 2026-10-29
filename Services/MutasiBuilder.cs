@@ -43,12 +43,10 @@ public static class MutasiBuilder
         return new HasilMutasi(error, mutasi);
     }
 
-    // Timbangan: material stok keluar sebesar netto untuk ketiga jenis keluar (BR-15, T082);
-    // material non_stok (Batu Kotor) tidak membuat mutasi sama sekali (BR-34, T085)
-    public static IReadOnlyList<MutasiStok> UntukTimbangan(DateOnly tanggal, long materialId, KelompokMaterial kelompok, decimal netto) =>
-        kelompok == KelompokMaterial.NonStok
-            ? Array.Empty<MutasiStok>()
-            : new[] { Satu(tanggal, materialId, ArahMutasi.Keluar, netto, SumberTipe.Timbangan) };
+    // Timbangan: material keluar sebesar netto untuk ketiga jenis keluar (BR-15, T082),
+    // termasuk Raw (Batu Kotor) yang dijual langsung dari Main Stok
+    public static IReadOnlyList<MutasiStok> UntukTimbangan(DateOnly tanggal, long materialId, decimal netto) =>
+        new[] { Satu(tanggal, materialId, ArahMutasi.Keluar, netto, SumberTipe.Timbangan) };
 
     // Satu mutasi: Produksi Raw/Tanah (masuk), Timbangan (keluar), saldo awal (masuk)
     public static MutasiStok Satu(DateOnly tanggal, long materialId, ArahMutasi arah, decimal tonase, SumberTipe sumber) => new()

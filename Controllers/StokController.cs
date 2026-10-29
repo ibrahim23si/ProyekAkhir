@@ -109,11 +109,6 @@ public class StokController : Controller
         {
             ModelState.AddModelError(nameof(model.MaterialId), "Material tidak ditemukan.");
         }
-        else if (material?.Kelompok == KelompokMaterial.NonStok)
-        {
-            // BR-34
-            ModelState.AddModelError(nameof(model.MaterialId), $"{material.Nama} tidak termasuk stok sehingga tidak memiliki saldo awal.");
-        }
 
         // Satu saldo awal per material: material yang sudah punya saldo awal diubah, bukan ditambah
         var sudahAda = material is not null && await _stok.SaldoAwalMaterialAsync(material.Id) is not null;
@@ -166,11 +161,9 @@ public class StokController : Controller
         return View("SaldoAwalForm", model);
     }
 
-    // Hanya material Main/Sub; Batu Kotor (non_stok) tidak punya stok (BR-32, BR-34)
     private async Task<List<SelectListItem>> PilihanMaterialAsync(bool hanyaAktif, long? terpilih)
     {
         var materials = await _db.Materials
-            .Where(m => m.Kelompok != KelompokMaterial.NonStok)
             .Where(m => !hanyaAktif || m.IsActive)
             .ToListAsync();
 

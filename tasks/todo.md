@@ -499,6 +499,8 @@ Satu tugas per entity, menyalin pola 3.1. Kriteria sama dengan 3.1 (tanpa kode u
 
 ## Fase 11 – Penyesuaian draf 23 (2026-10-27)
 
+> Catatan 2026-10-29: bagian Batu Kotor `non_stok` (BR-34, T085, grafik dan rincian Batu Kotor) **dibatalkan** oleh Tugas 12.8 — Batu Kotor = Raw. Centang di bawah adalah riwayat.
+
 Latar: Laporan Akhir PA diperbarui ke draf 23. Rujukan aturan: spesifikasi bagian 1.1, 3, BR-15, BR-32, **BR-34**, bagian 7 (T085). Jangan ubah kolom tabel; nilai enum baru disimpan di kolom varchar yang sudah ada.
 
 ### Tugas 11.1: Data master hanya Super Admin (F-02, Tabel 3.12)
@@ -647,6 +649,17 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 **Hasil:** 148 unit test lulus (+1 `ValidasiBaris_PesanDiberiNomorBaris`). Di salinan `proyekakhir_uji` (salinan dihapus setelahnya): form tanpa isian `TonaseRaw`; BAY 130−10, SPL 110−10, ABU 90−10 (+ kiriman `TonaseRaw=999`) → tonase_raw **300**, mutasi RAW −300, BAY +120, SPL +100, ABU +80; tara > gross / tara kosong / material kosong → pesan per baris; ubah BAY 140−10 → 310 dan mutasi ikut; Base A ← TNH 25−5 + BAY 40−10 → 50, mutasi TNH −20, BAY −30, BSA +50; BR-09 tetap menolak; laporan Gross/Tara/Netto + total. jsdom: netto per baris, total, isian utama, baris baru/hapus, netto negatif merah. Demo isi: 285 detail TR + 48 detail Base gross − tara = tonase, header = total detail; demo hapus bersih. **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
 **Ukuran:** M
 
+### Tugas 12.8: Batu Kotor = Raw, material BTK dihapus (keputusan Baim 2026-10-29)
+**Kriteria terima:**
+- [x] Enum `NonStok`/`BatuKotor`, seed BTK, label, kunci BTK dihapus; seed RAW bernama "Raw (Batu Kotor)"
+- [x] Timbangan RAW (Batu Kotor) mengurangi stok RAW (`MutasiBuilder.UntukTimbangan` tanpa pengecualian); Stok, saldo awal, laporan Mutasi tanpa penyaring non-stok
+- [x] Dashboard tanpa grafik "Batu Kotor keluar per hari" dan rincian penjualan Material stok / Batu Kotor; laporan Jual Material tanpa filter dan kolom Kelompok
+- [x] Migration `HapusMaterialBatuKotor`: hapus material `non_stok`, dibatalkan dengan pesan bila masih ada tiket BTK; nama RAW → "Raw (Batu Kotor)"
+- [x] Data demo: 21 tiket Raw (Batu Kotor) bermaterial RAW, mengurangi saldo demo RAW
+- [x] Pesan revisi laporan untuk Claude lokal: `docs/PESAN_REVISI_LAPORAN_BATU_KOTOR.md`
+**Hasil:** 145 unit test lulus (`BatuKotorTests` → `TimbanganMutasiTests` 3 test; dihapus T085, saldo non-stok, grafik Batu Kotor harian). Di salinan `proyekakhir_uji` (salinan database utama, dihapus setelahnya): migration **ditolak** saat ada tiket BTK (pesan jelas, BTK & nama RAW tidak berubah); setelah tiket dipindah ke RAW → BTK terhapus, RAW "Raw (Batu Kotor)", seed tidak membuat BTK lagi (10 material). HTTP: Data Master & form Timbangan tanpa BTK; tiket jual RAW 30−10 → mutasi RAW keluar 20; Stok & Saldo Awal memuat RAW; Kasir proses JM Rp 1.200.000 → SA setujui; dashboard tanpa grafik Batu Kotor, penjualan = jumlah approved di database; laporan Jual Material tanpa Kelompok, ekspor Excel 200; demo isi → 21 tiket RAW semuanya bermutasi, saldo demo RAW 4.769,02; demo hapus → data lain identik. **Database utama berisi tiket 0006 bermaterial BTK — Baim memindahkannya ke RAW sebelum `dotnet ef database update`.**
+**Ukuran:** M
+
 ### Checkpoint 12
-- [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 148 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 148), spesifikasi Fase 12 + log, panduan C3/C4/C4a, C6–C12
+- [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 145 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 145), spesifikasi Fase 12 + log, panduan C3/C4/C4a, C6–C12, bagian E
 - [ ] Commit (dijalankan Baim)

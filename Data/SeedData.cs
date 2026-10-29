@@ -11,7 +11,8 @@ public static class SeedData
 {
     private static readonly (string Kode, string Nama, KelompokMaterial Kelompok, KategoriMaterial Kategori)[] MaterialAwal =
     {
-        ("RAW", "Raw", KelompokMaterial.Main, KategoriMaterial.Raw),
+        // Raw = Batu Kotor (keputusan Baim 2026-10-29)
+        ("RAW", "Raw (Batu Kotor)", KelompokMaterial.Main, KategoriMaterial.Raw),
         ("TNH", "Tanah", KelompokMaterial.Main, KategoriMaterial.Tanah),
         ("BAY", "Base Ayakan", KelompokMaterial.Sub, KategoriMaterial.Olahan),
         ("ABU", "Batu Abu", KelompokMaterial.Sub, KategoriMaterial.Olahan),
@@ -21,8 +22,6 @@ public static class SeedData
         ("RHL", "Raw Halus", KelompokMaterial.Sub, KategoriMaterial.Olahan),
         ("BSA", "Base A", KelompokMaterial.Sub, KategoriMaterial.Base),
         ("BSB", "Base B", KelompokMaterial.Sub, KategoriMaterial.Base),
-        // Draf 23: dijual lewat Timbangan tanpa stok (BR-34)
-        ("BTK", "Batu Kotor", KelompokMaterial.NonStok, KategoriMaterial.BatuKotor),
     };
 
     public static async Task JalankanAsync(IServiceProvider services)

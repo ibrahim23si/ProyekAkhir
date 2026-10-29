@@ -121,6 +121,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 10.3 Data contoh demo (seed terpisah, bisa dihapus)
 
 ### Fase 11 – Penyesuaian draf 23 (2026-10-27)
+> Catatan 2026-10-29: bagian Batu Kotor `non_stok` (BR-34, T085, grafik dan rincian Batu Kotor) **dibatalkan** oleh Tugas 12.8 — Batu Kotor = Raw. Centang di bawah adalah riwayat.
 - [x] 11.1 Data master hanya Super Admin
 - [x] 11.2 Material Batu Kotor (`non_stok`): enum, seed, kunci
 - [x] 11.3 Timbangan Batu Kotor tanpa mutasi (BR-34)
@@ -138,6 +139,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 12.5 Nomor tiket Timbangan otomatis (migration)
 - [x] 12.6 Gross/tara/netto Produksi Raw & Tanah (migration)
 - [x] 12.7 Gross/tara/netto per baris Terima Raw & Pembentukan Base (migration)
+- [x] 12.8 Batu Kotor = Raw: material BTK/`non_stok` dihapus (migration)
 
 ## Risiko dan mitigasi
 
