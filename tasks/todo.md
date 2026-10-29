@@ -639,6 +639,14 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 **Hasil:** 147 unit test lulus (+6 `GrossTaraTests`). Di salinan `proyekakhir_uji` (database utama tidak disentuh, salinan dihapus): migration → 67 Raw & 25 Tanah, tonase dan sidik saldo stok identik, semua gross = tonase/tara = 0. HTTP: form tanpa isian Tonase; Raw tambang 30 − 10 → tonase 20, mutasi masuk 20, produktivitas 10,00/jam; supplier 40 − 12 → 28 (produktivitas null); tara > gross, gross negatif, isian kosong → pesan; ubah 35 − 10 → tonase & mutasi 25; Tanah 25,5 − 9,5 → 16; daftar & laporan menampilkan Gross/Tara/Netto dengan total. Data demo hapus + isi → sidik Produksi Raw, Tanah, tiket DEMO-, dan saldo stok **identik**; 63 Raw + 23 Tanah demo gross − tara = tonase. **Bug 12.5 ditemukan & diperbaiki:** `SimpanAsync` mengganti nomor tiket demo `DEMO-…` dengan nomor otomatis → kini nomor hanya dibuat bila kosong (form tidak pernah mengisi nomor); uji 12.5 diulang lulus, database utama tidak terdampak (170 tiket DEMO- utuh, sequence belum terpakai). **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
 **Ukuran:** M
 
+### Tugas 12.7: Gross, tara, netto per baris Terima Raw dan Pembentukan Base (keputusan Baim 2026-10-29)
+**Kriteria terima:**
+- [x] Migration `TambahGrossTaraDetail`: kolom `gross`, `tara` NUMERIC(12,2) di `terima_raw_detail` dan `pembentukan_base_detail`; data lama gross = tonase, tara = 0
+- [x] Form: setiap baris diisi gross dan tara, netto per baris tampil otomatis; jumlah Raw diproses / jumlah produk akhir readonly = total netto (`baris-dinamis.js`); server menghitung ulang dari baris (nilai kiriman diabaikan), pesan per baris lewat `GrossTara.ValidasiBaris`
+- [x] Detail/hapus dan laporan Terima Raw/Base menampilkan Gross, Tara, Netto; data demo ikut gross/tara
+**Hasil:** 148 unit test lulus (+1 `ValidasiBaris_PesanDiberiNomorBaris`). Di salinan `proyekakhir_uji` (salinan dihapus setelahnya): form tanpa isian `TonaseRaw`; BAY 130−10, SPL 110−10, ABU 90−10 (+ kiriman `TonaseRaw=999`) → tonase_raw **300**, mutasi RAW −300, BAY +120, SPL +100, ABU +80; tara > gross / tara kosong / material kosong → pesan per baris; ubah BAY 140−10 → 310 dan mutasi ikut; Base A ← TNH 25−5 + BAY 40−10 → 50, mutasi TNH −20, BAY −30, BSA +50; BR-09 tetap menolak; laporan Gross/Tara/Netto + total. jsdom: netto per baris, total, isian utama, baris baru/hapus, netto negatif merah. Demo isi: 285 detail TR + 48 detail Base gross − tara = tonase, header = total detail; demo hapus bersih. **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
+**Ukuran:** M
+
 ### Checkpoint 12
-- [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 147 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 147), spesifikasi Fase 12 + log, panduan C3/C4/C4a
+- [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 148 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 148), spesifikasi Fase 12 + log, panduan C3/C4/C4a, C6–C12
 - [ ] Commit (dijalankan Baim)

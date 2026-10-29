@@ -18,27 +18,29 @@
         </div>
         <div class="col-sm-6 col-lg-4 mb-3">
             <label asp-for="TonaseRaw" class="form-label"></label>
-            <input asp-for="TonaseRaw" class="form-control" type="number" step="0.01" min="0.01" />
-            <div class="form-text">Raw dari Main Stok yang masuk ke Stone Crusher.</div>
+            @* Tugas 12.7: tidak diketik, otomatis = total netto hasil olahan *@
+            <input id="TonaseRaw" class="form-control" readonly tabindex="-1" value="@Format.Angka(Model.TonaseRaw ?? 0)" />
+            <div class="form-text">Otomatis dari total netto hasil olahan; sebesar ini Raw keluar dari Main Stok.</div>
             <span asp-validation-for="TonaseRaw" class="text-danger"></span>
         </div>
     </div>
 
     <h2 class="h6 mt-2">Hasil olahan</h2>
     <p class="form-text mt-0">
-        Bagi seluruh Raw di atas ke material hasil olahan. Contoh: Raw 100 ton → Split 60 ton + Batu Abu 40 ton.
-        Total hasil olahan harus <strong>sama persis</strong> dengan jumlah Raw; tanda di bawah tabel menunjukkan sisa yang belum dibagi.
+        Isi gross dan tara hasil timbang setiap material olahan; netto (gross − tara) terhitung otomatis.
+        Contoh: Split gross 70, tara 10 → netto 60 ton. Total netto semua baris menjadi jumlah Raw yang diproses.
     </p>
     @* Baris dinamis: lihat wwwroot/js/baris-dinamis.js *@
-    <div data-baris-dinamis data-prefix="Detail" data-target="TonaseRaw" data-total="total-olahan" data-selisih="selisih-olahan"
-         data-teks-kurang="Belum dibagi" data-teks-lebih="Kelebihan">
+    <div data-baris-dinamis data-prefix="Detail" data-target="TonaseRaw" data-total="total-olahan">
         <div class="table-responsive">
             <table class="table align-middle">
                 <thead>
                     <tr>
                         <th style="width: 3rem">No</th>
                         <th>Material olahan</th>
-                        <th style="width: 12rem">Tonase (ton)</th>
+                        <th style="width: 9rem">Gross (ton)</th>
+                        <th style="width: 9rem">Tara (ton)</th>
+                        <th style="width: 9rem" class="text-end">Netto (ton)</th>
                         <th style="width: 6rem"></th>
                     </tr>
                 </thead>
@@ -57,18 +59,19 @@
                                     }
                                 </select>
                             </td>
-                            <td>
-                                <input class="form-control" type="number" step="0.01" min="0.01" data-field="Tonase" name="Detail[@i].Tonase"
-                                       value="@baris.Tonase?.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
-                            </td>
+                            <td><input class="form-control" type="number" step="0.01" min="0" data-field="Gross" name="Detail[@i].Gross"
+                                       value="@baris.Gross?.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
+                            <td><input class="form-control" type="number" step="0.01" min="0" data-field="Tara" name="Detail[@i].Tara"
+                                       value="@baris.Tara?.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></td>
+                            <td class="text-end text-nowrap" data-baris-netto></td>
                             <td><button type="button" class="btn btn-sm btn-outline-danger" data-baris-hapus>Hapus</button></td>
                         </tr>
                     }
                 </tbody>
                 <tfoot>
                     <tr class="fw-semibold">
-                        <td colspan="2" class="text-end">Total hasil olahan</td>
-                        <td><span id="total-olahan">0,00</span> <span id="selisih-olahan"></span></td>
+                        <td colspan="4" class="text-end">Total netto hasil olahan</td>
+                        <td class="text-end text-nowrap"><span id="total-olahan">0,00</span></td>
                         <td></td>
                     </tr>
                 </tfoot>
@@ -87,7 +90,9 @@
                         }
                     </select>
                 </td>
-                <td><input class="form-control" type="number" step="0.01" min="0.01" data-field="Tonase" /></td>
+                <td><input class="form-control" type="number" step="0.01" min="0" data-field="Gross" /></td>
+                <td><input class="form-control" type="number" step="0.01" min="0" data-field="Tara" /></td>
+                <td class="text-end text-nowrap" data-baris-netto></td>
                 <td><button type="button" class="btn btn-sm btn-outline-danger" data-baris-hapus>Hapus</button></td>
             </tr>
         </template>

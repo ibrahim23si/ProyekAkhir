@@ -15,7 +15,9 @@
         <thead>
             <tr>
                 <th>Hasil olahan (Sub Stok masuk)</th>
-                <th class="text-end">Tonase (ton)</th>
+                <th class="text-end">Gross (ton)</th>
+                <th class="text-end">Tara (ton)</th>
+                <th class="text-end">Netto (ton)</th>
             </tr>
         </thead>
         <tbody>
@@ -23,6 +25,8 @@
             {
                 <tr>
                     <td>@d.Material!.Kode – @d.Material.Nama</td>
+                    <td class="text-end">@Format.Angka(d.Gross)</td>
+                    <td class="text-end">@Format.Angka(d.Tara)</td>
                     <td class="text-end">@Format.Angka(d.Tonase)</td>
                 </tr>
             }
@@ -30,6 +34,8 @@
         <tfoot>
             <tr class="fw-semibold">
                 <td>Total</td>
+                <td class="text-end">@Format.Angka(Model.Detail.Sum(d => d.Gross))</td>
+                <td class="text-end">@Format.Angka(Model.Detail.Sum(d => d.Tara))</td>
                 <td class="text-end">@Format.Angka(Model.Detail.Sum(d => d.Tonase))</td>
             </tr>
         </tfoot>

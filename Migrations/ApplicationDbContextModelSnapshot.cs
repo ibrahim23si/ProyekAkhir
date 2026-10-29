@@ -441,6 +441,11 @@ namespace ProyekAkhir.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("gross");
+
                     b.Property<long>("MaterialId")
                         .HasColumnType("bigint")
                         .HasColumnName("material_id");
@@ -448,6 +453,11 @@ namespace ProyekAkhir.Migrations
                     b.Property<long>("PembentukanBaseId")
                         .HasColumnType("bigint")
                         .HasColumnName("pembentukan_base_id");
+
+                    b.Property<decimal>("Tara")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("tara");
 
                     b.Property<decimal>("Tonase")
                         .HasPrecision(12, 2)
@@ -810,9 +820,19 @@ namespace ProyekAkhir.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("gross");
+
                     b.Property<long>("MaterialId")
                         .HasColumnType("bigint")
                         .HasColumnName("material_id");
+
+                    b.Property<decimal>("Tara")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("tara");
 
                     b.Property<long>("TerimaRawId")
                         .HasColumnType("bigint")

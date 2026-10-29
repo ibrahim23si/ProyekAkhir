@@ -21,7 +21,7 @@ public class TerimaRawService
     // Melengkapi kategori setiap material dari database lalu memanggil TerimaRawValidator.
     // materialLamaIds: material yang sudah tersimpan di transaksi ini (boleh tetap dipakai walau kini nonaktif).
     public async Task<(List<string> Error, List<BarisDetail> Baris)> ValidasiAsync(
-        decimal tonaseRaw, IReadOnlyList<(long MaterialId, decimal Tonase)> isian, IReadOnlyCollection<long> materialLamaIds)
+        decimal tonaseRaw, IReadOnlyList<(long MaterialId, decimal Gross, decimal Tara)> isian, IReadOnlyCollection<long> materialLamaIds)
     {
         var ids = isian.Select(i => i.MaterialId).Distinct().ToList();
         var materials = await _db.Materials.Where(m => ids.Contains(m.Id)).ToDictionaryAsync(m => m.Id);
@@ -38,7 +38,7 @@ public class TerimaRawService
 
         var baris = isian
             .Where(i => materials.ContainsKey(i.MaterialId))
-            .Select(i => new BarisDetail(i.MaterialId, materials[i.MaterialId].Kategori, i.Tonase))
+            .Select(i => new BarisDetail(i.MaterialId, materials[i.MaterialId].Kategori, GrossTara.Netto(i.Gross, i.Tara), i.Gross, i.Tara))
             .ToList();
 
         error.AddRange(TerimaRawValidator.Validasi(tonaseRaw, baris));
@@ -78,7 +78,13 @@ public class TerimaRawService
             await _db.SaveChangesAsync();
         }
 
-        header.Detail.AddRange(baris.Select(b => new TerimaRawDetail { MaterialId = b.MaterialId, Tonase = PembulatanTonase.Bulatkan(b.Tonase) }));
+        header.Detail.AddRange(baris.Select(b => new TerimaRawDetail
+        {
+            MaterialId = b.MaterialId,
+            Gross = PembulatanTonase.Bulatkan(b.Gross ?? b.Tonase),
+            Tara = PembulatanTonase.Bulatkan(b.Tara ?? 0),
+            Tonase = PembulatanTonase.Bulatkan(b.Tonase),
+        }));
         await _db.SaveChangesAsync(); // agar Id header terisi untuk sumber_id
 
         _stok.TulisMutasi(hasil.Mutasi, header.Id);

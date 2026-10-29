@@ -327,7 +327,7 @@ public static class DemoData
                 var (kode, porsi) = PorsiOlahan[i];
                 var ton = i == PorsiOlahan.Length - 1 ? sisa : PembulatanTonase.Bulatkan(tonaseRaw * porsi);
                 sisa -= ton;
-                baris.Add(new BarisDetail(_material[kode].Id, KategoriMaterial.Olahan, ton));
+                baris.Add(BarisTimbang(kode, KategoriMaterial.Olahan, ton));
             }
 
             var header = new TerimaRaw { Tanggal = hari, TonaseRaw = tonaseRaw, Keterangan = $"{Penanda} Proses Stone Crusher" };
@@ -337,6 +337,13 @@ public static class DemoData
             {
                 Tambah(kode, baris.Single(b => b.MaterialId == _material[kode].Id).Tonase);
             }
+        }
+
+        // Baris detail dengan gross/tara (Tugas 12.7); netto tetap sama sehingga saldo demo tidak berubah
+        private BarisDetail BarisTimbang(string kode, KategoriMaterial kategori, decimal netto)
+        {
+            var (gross, tara) = Timbang(netto);
+            return new BarisDetail(_material[kode].Id, kategori, netto, gross, tara);
         }
 
         // Base = Tanah + satu material olahan (BR-09, BR-10)
@@ -351,8 +358,8 @@ public static class DemoData
 
             var baris = new List<BarisDetail>
             {
-                new(_material["TNH"].Id, KategoriMaterial.Tanah, tanah),
-                new(_material[kodeOlahan].Id, KategoriMaterial.Olahan, olahan),
+                BarisTimbang("TNH", KategoriMaterial.Tanah, tanah),
+                BarisTimbang(kodeOlahan, KategoriMaterial.Olahan, olahan),
             };
             var header = new PembentukanBase
             {

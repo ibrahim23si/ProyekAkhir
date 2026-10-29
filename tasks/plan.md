@@ -137,6 +137,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 12.4 Ekspor Excel .xlsx menggantikan CSV
 - [x] 12.5 Nomor tiket Timbangan otomatis (migration)
 - [x] 12.6 Gross/tara/netto Produksi Raw & Tanah (migration)
+- [x] 12.7 Gross/tara/netto per baris Terima Raw & Pembentukan Base (migration)
 
 ## Risiko dan mitigasi
 

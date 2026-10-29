@@ -167,7 +167,8 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - `tonase_raw` lebih dari 0.
   - Minimal satu baris detail.
   - Setiap detail memakai material berkategori `olahan`, tanpa material ganda, dengan tonase lebih dari 0.
-- **BR-07:** jumlah tonase detail **harus sama persis** dengan `tonase_raw` (dibandingkan pada 2 desimal). Jika tidak sama, tampilkan pesan **"Total hasil olahan harus sama dengan jumlah Raw yang diproses."** dan data tidak disimpan (T028–T030, WB-01 s.d. WB-03).
+  - *(keputusan Baim 2026-10-29, Tugas 12.7)* Setiap detail diinput sebagai **gross** dan **tara** (aturan BR-12); `tonase` detail = netto = gross − tara. `tonase_raw` **tidak diketik**, dihitung server dari total netto detail.
+- **BR-07:** jumlah tonase detail **harus sama persis** dengan `tonase_raw` (dibandingkan pada 2 desimal). Jika tidak sama, tampilkan pesan **"Total hasil olahan harus sama dengan jumlah Raw yang diproses."** dan data tidak disimpan (T028–T030, WB-01 s.d. WB-03). Sejak Tugas 12.7 `tonase_raw` = total netto sehingga lewat form selalu sama; aturan tetap diperiksa `TerimaRawValidator` (WB-01 s.d. WB-03 tetap berlaku).
 
 ### Pembentukan Base (F-07)
 
@@ -176,7 +177,8 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - Detail bahan minimal memuat **satu material Tanah dan satu material olahan**.
   - Tidak boleh ada material ganda.
   - Tonase setiap bahan lebih dari 0.
-- **BR-10:** jumlah tonase bahan **harus sama** dengan `tonase_hasil`. Jika tidak, tampilkan pesan **"Jumlah produk akhir harus sama dengan jumlah seluruh bahan."** (T069–T073, WB-08, WB-09).
+  - *(keputusan Baim 2026-10-29, Tugas 12.7)* Setiap bahan diinput sebagai **gross** dan **tara** (aturan BR-12); `tonase` bahan = netto. `tonase_hasil` **tidak diketik**, dihitung server dari total netto bahan.
+- **BR-10:** jumlah tonase bahan **harus sama** dengan `tonase_hasil`. Jika tidak, tampilkan pesan **"Jumlah produk akhir harus sama dengan jumlah seluruh bahan."** (T069–T073, WB-08, WB-09). Sejak Tugas 12.7 `tonase_hasil` = total netto bahan sehingga lewat form selalu sama; aturan tetap diperiksa `PembentukanBaseValidator`.
 
 ### Timbangan dan material keluar (F-09, F-10, F-11)
 
@@ -397,7 +399,9 @@ UQ(`terima_raw_id`, `material_id`). Hapus berantai (cascade) dari `terima_raw`.
 | `id` | |
 | `terima_raw_id` | FK |
 | `material_id` | FK |
-| `tonase` | NUMERIC(12,2) |
+| `gross` | NUMERIC(12,2) *(ditambah 2026-10-29, migration `TambahGrossTaraDetail`)* |
+| `tara` | NUMERIC(12,2) *(ditambah 2026-10-29)* |
+| `tonase` | NUMERIC(12,2) — netto = gross − tara |
 
 ### Tabel `pembentukan_base`
 
@@ -419,7 +423,9 @@ UQ(`pembentukan_base_id`, `material_id`). Hapus berantai (cascade).
 | `id` | |
 | `pembentukan_base_id` | FK |
 | `material_id` | FK |
-| `tonase` | NUMERIC(12,2) |
+| `gross` | NUMERIC(12,2) *(ditambah 2026-10-29, migration `TambahGrossTaraDetail`)* |
+| `tara` | NUMERIC(12,2) *(ditambah 2026-10-29)* |
+| `tonase` | NUMERIC(12,2) — netto = gross − tara |
 
 ### Tabel `mutasi_stok`
 
@@ -752,6 +758,7 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 - [x] Ekspor laporan ke Excel .xlsx (ClosedXML) menggantikan CSV.
 - [x] Nomor tiket Timbangan otomatis 4 digit dari sequence, tidak bisa diubah (BR-13 diubah, migration `TambahUrutanNomorTiket`).
 - [x] Gross, tara, netto di Produksi Raw dan Produksi Tanah (BR-01/BR-05 diubah, migration `TambahGrossTaraProduksi`).
+- [x] Gross, tara, netto per baris detail Terima Raw dan Pembentukan Base; jumlah Raw / produk akhir otomatis dari total netto (BR-06/BR-09 diubah, migration `TambahGrossTaraDetail`).
 
 **Selesai jika:** semua unit test lulus, WB-01 s.d. WB-09 tetap lulus, data lama dan data demo tidak berubah nettonya.
 
@@ -782,4 +789,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-27 | Spesifikasi | Diselaraskan dengan draf 23: data master hanya Super Admin, Batu Kotor (`non_stok`, BR-34, T085), pemetaan kasus uji baru di bagian 7, Fase 11 ditambahkan | Diperbarui oleh Claude atas permintaan Baim; kode belum diubah. Laporan masih perlu: kolom `nopol` di Lampiran B `produksi_raw`, skenario 4 Kelola Data Master menjadi nonaktifkan |
 | 2026-10-27 | 11 – Penyesuaian draf 23 | Data master hanya Super Admin; material BTK Batu Kotor (`non_stok`/`batu_kotor`, seed, dikunci, tanpa migration); Timbangan BTK tanpa mutasi (`MutasiBuilder.UntukTimbangan`, BR-34, T085) termasuk ganti material stok ↔ BTK; BTK dilarang di Terima Raw/Base/saldo awal dan disembunyikan dari Stok, saldo dashboard, Riwayat & laporan Mutasi; kartu penjualan dipisah material stok / Batu Kotor; laporan Jual Material filter + kolom Kelompok; kartu saldo per material (otomatis untuk material baru); grafik Batu Kotor keluar per hari; data demo + 21 tiket BTK & customer "Umum" | 126 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan baru (dilaporkan ke Baim): label kelompok "Non-stok"; BTK juga disembunyikan dari pilihan Riwayat Mutasi; pesan saldo awal BTK; kartu penjualan = total + rincian; kolom "Kelompok" di laporan Jual Material; grafik penjualan harian tetap total; harga demo BTK Rp 60.000/ton. Uji HTTP memakai salinan di port 5299 dan uji data demo di salinan database agar data Baim tidak tersentuh. Sisa uji: material UJK nonaktif, tiket UJI-BTK-J + JM-20261027-0001 |
 | 2026-10-28 | 12 – Perbaikan hasil uji manual | Titik ribuan isian rupiah (`data-rupiah`); status Terima Raw/Base yang jelas; kolom cari Laporan/Stok/Approval (`Helpers/Cari.cs`, `SaringLaporan`); ekspor Excel .xlsx (`ExcelLaporan`, ClosedXML 0.105.1) menggantikan CSV; nomor tiket otomatis `0001…` dari sequence `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`); gross/tara/netto di Produksi Raw & Tanah (migration `TambahGrossTaraProduksi`, data lama gross = tonase, tara = 0; aturan bersama `GrossTara`) | 147 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 27/10: Excel, nomor tiket otomatis tidak bisa diubah, gross/tara di Raw dan Tanah. Keputusan baru (dilaporkan): angka tidak ikut dicari; total kolom bukan-jumlah dikosongkan saat mencari; nomor tiket mulai 0001 dan melewati nomor lama, tidak dipakai ulang; T025/T074–T075 tidak bisa diuji lewat form; demo gross/tara = rit 25 t × tara 9,5 t. Migration diuji di salinan database; data demo & saldo identik sebelum/sesudah |
+| 2026-10-29 | 12 – Perbaikan hasil uji manual (12.7) | Gross/tara/netto per baris detail Terima Raw dan Pembentukan Base (migration `TambahGrossTaraDetail`, data lama gross = tonase, tara = 0); jumlah Raw diproses / produk akhir dihitung dari total netto, tidak diketik; daftar detail & laporan Terima Raw/Base menampilkan Gross/Tara/Netto | 148 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 29/10: gross/tara di setiap baris detail. Keputusan baru (dilaporkan): angka utama otomatis sehingga pesan BR-07/BR-10 tidak muncul lewat form (T028–T030, T071 tetap diuji whitebox); data demo detail tara = ⌈netto ÷ 25⌉ × 9,5 t |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |

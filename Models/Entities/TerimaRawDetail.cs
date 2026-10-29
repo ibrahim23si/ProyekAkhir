@@ -18,6 +18,13 @@ public class TerimaRawDetail
 
     public Material? Material { get; set; }
 
+    // Berat timbang (Tugas 12.7); Tonase = netto = Gross − Tara
+    [Precision(12, 2)]
+    public decimal Gross { get; set; }
+
+    [Precision(12, 2)]
+    public decimal Tara { get; set; }
+
     [Precision(12, 2)]
     public decimal Tonase { get; set; }
 }

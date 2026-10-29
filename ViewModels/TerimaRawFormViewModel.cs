@@ -3,14 +3,16 @@ using System.ComponentModel.DataAnnotations;
 namespace ProyekAkhir.ViewModels;
 
 // Satu baris pada form dengan baris dinamis (hasil olahan Terima Raw, bahan Pembentukan Base).
-// Baris yang kedua isiannya kosong diabaikan.
+// Baris yang seluruh isiannya kosong diabaikan. Netto (gross − tara) dihitung di server (Tugas 12.7).
 public class BarisDetailViewModel
 {
     public long? MaterialId { get; set; }
 
-    public decimal? Tonase { get; set; }
+    public decimal? Gross { get; set; }
 
-    public bool Kosong => MaterialId is null && Tonase is null;
+    public decimal? Tara { get; set; }
+
+    public bool Kosong => MaterialId is null && Gross is null && Tara is null;
 }
 
 // Isian form Terima Raw. Aturan BR-06/BR-07 diperiksa TerimaRawValidator di server.
@@ -23,10 +25,7 @@ public class TerimaRawFormViewModel
     [Display(Name = "Tanggal")]
     public DateOnly? Tanggal { get; set; }
 
-    [Required(ErrorMessage = "Jumlah Raw yang diproses wajib diisi.")]
-    [Range(typeof(decimal), "-9999999999.99", "9999999999.99",
-        ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true,
-        ErrorMessage = "Jumlah Raw maksimal 9.999.999.999,99.")]
+    // Tidak diisi dari form: dihitung server dari total netto hasil olahan (Tugas 12.7)
     [Display(Name = "Jumlah Raw yang diproses (ton)")]
     public decimal? TonaseRaw { get; set; }
 

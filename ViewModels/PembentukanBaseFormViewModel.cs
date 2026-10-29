@@ -17,10 +17,7 @@ public class PembentukanBaseFormViewModel
     [Display(Name = "Produk akhir")]
     public long? MaterialBaseId { get; set; }
 
-    [Required(ErrorMessage = "Jumlah produk akhir wajib diisi.")]
-    [Range(typeof(decimal), "-9999999999.99", "9999999999.99",
-        ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true,
-        ErrorMessage = "Jumlah produk akhir maksimal 9.999.999.999,99.")]
+    // Tidak diisi dari form: dihitung server dari total netto bahan (Tugas 12.7)
     [Display(Name = "Jumlah produk akhir (ton)")]
     public decimal? TonaseHasil { get; set; }
 

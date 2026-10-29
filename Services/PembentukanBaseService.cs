@@ -21,7 +21,7 @@ public class PembentukanBaseService
     // Melengkapi kategori produk dan setiap bahan dari database lalu memanggil PembentukanBaseValidator.
     // materialLamaIds: material yang sudah tersimpan di transaksi ini (boleh tetap dipakai walau kini nonaktif).
     public async Task<(List<string> Error, KategoriMaterial KategoriProduk, List<BarisDetail> Baris)> ValidasiAsync(
-        long materialBaseId, decimal tonaseHasil, IReadOnlyList<(long MaterialId, decimal Tonase)> isian,
+        long materialBaseId, decimal tonaseHasil, IReadOnlyList<(long MaterialId, decimal Gross, decimal Tara)> isian,
         IReadOnlyCollection<long> materialLamaIds)
     {
         var ids = isian.Select(i => i.MaterialId).Append(materialBaseId).Distinct().ToList();
@@ -51,7 +51,7 @@ public class PembentukanBaseService
 
         var baris = isian
             .Where(i => materials.ContainsKey(i.MaterialId))
-            .Select(i => new BarisDetail(i.MaterialId, materials[i.MaterialId].Kategori, i.Tonase))
+            .Select(i => new BarisDetail(i.MaterialId, materials[i.MaterialId].Kategori, GrossTara.Netto(i.Gross, i.Tara), i.Gross, i.Tara))
             .ToList();
 
         error.AddRange(PembentukanBaseValidator.Validasi(kategoriProduk, tonaseHasil, baris));
@@ -86,7 +86,13 @@ public class PembentukanBaseService
             await _db.SaveChangesAsync();
         }
 
-        header.Detail.AddRange(baris.Select(b => new PembentukanBaseDetail { MaterialId = b.MaterialId, Tonase = PembulatanTonase.Bulatkan(b.Tonase) }));
+        header.Detail.AddRange(baris.Select(b => new PembentukanBaseDetail
+        {
+            MaterialId = b.MaterialId,
+            Gross = PembulatanTonase.Bulatkan(b.Gross ?? b.Tonase),
+            Tara = PembulatanTonase.Bulatkan(b.Tara ?? 0),
+            Tonase = PembulatanTonase.Bulatkan(b.Tonase),
+        }));
         await _db.SaveChangesAsync(); // agar Id header terisi untuk sumber_id
 
         _stok.TulisMutasi(hasil.Mutasi, header.Id);

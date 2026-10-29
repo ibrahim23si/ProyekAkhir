@@ -93,9 +93,9 @@ public class PembentukanBaseController : Controller
             Id = data.Id,
             Tanggal = data.Tanggal,
             MaterialBaseId = data.MaterialBaseId,
-            TonaseHasil = data.TonaseHasil,
+            TonaseHasil = data.TonaseHasil, // hanya tampilan; dihitung ulang saat simpan
             Keterangan = data.Keterangan,
-            Detail = data.Detail.Select(d => new BarisDetailViewModel { MaterialId = d.MaterialId, Tonase = d.Tonase }).ToList(),
+            Detail = data.Detail.Select(d => new BarisDetailViewModel { MaterialId = d.MaterialId, Gross = d.Gross, Tara = d.Tara }).ToList(),
         };
         return await TampilkanFormAsync(model, MaterialLama(data));
     }
@@ -154,7 +154,7 @@ public class PembentukanBaseController : Controller
     private async Task<(KategoriMaterial KategoriProduk, List<BarisDetail> Baris)> ValidasiAsync(
         PembentukanBaseFormViewModel model, IReadOnlyCollection<long> materialLama)
     {
-        var isian = new List<(long MaterialId, decimal Tonase)>();
+        var isian = new List<(long MaterialId, decimal Gross, decimal Tara)>();
         for (var i = 0; i < model.Detail.Count; i++)
         {
             var b = model.Detail[i];
@@ -168,18 +168,33 @@ public class PembentukanBaseController : Controller
                 ModelState.AddModelError(string.Empty, $"Baris {i + 1}: material wajib dipilih.");
             }
 
-            if (b.Tonase is null)
+            if (b.Gross is null)
             {
-                ModelState.AddModelError(string.Empty, $"Baris {i + 1}: tonase wajib diisi.");
+                ModelState.AddModelError(string.Empty, $"Baris {i + 1}: gross wajib diisi.");
             }
 
-            if (b.MaterialId is long materialId && b.Tonase is decimal tonase)
+            if (b.Tara is null)
             {
-                isian.Add((materialId, tonase));
+                ModelState.AddModelError(string.Empty, $"Baris {i + 1}: tara wajib diisi.");
+            }
+
+            if (b.Gross is decimal gross && b.Tara is decimal tara)
+            {
+                foreach (var e in GrossTara.ValidasiBaris(i + 1, gross, tara))
+                {
+                    ModelState.AddModelError(string.Empty, e);
+                }
+
+                if (b.MaterialId is long materialId)
+                {
+                    isian.Add((materialId, gross, tara));
+                }
             }
         }
 
-        if (model.MaterialBaseId is null || model.TonaseHasil is null || !ModelState.IsValid)
+        // Jumlah produk akhir = total netto bahan, tidak diketik (Tugas 12.7)
+        model.TonaseHasil = isian.Sum(x => GrossTara.Netto(x.Gross, x.Tara));
+        if (model.MaterialBaseId is null || !ModelState.IsValid)
         {
             return (KategoriMaterial.Base, new List<BarisDetail>());
         }

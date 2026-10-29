@@ -5,7 +5,8 @@ namespace ProyekAkhir.Services;
 
 // Satu baris detail (hasil olahan Terima Raw atau bahan Pembentukan Base).
 // Kategori ikut dibawa agar validator tidak perlu membaca database.
-public record BarisDetail(long MaterialId, KategoriMaterial Kategori, decimal Tonase);
+// Tonase = netto. Gross/Tara diisi dari form (Tugas 12.7); null = tanpa timbang (gross = tonase, tara = 0).
+public record BarisDetail(long MaterialId, KategoriMaterial Kategori, decimal Tonase, decimal? Gross = null, decimal? Tara = null);
 
 // Hasil MutasiBuilder: daftar error, atau daftar mutasi jika valid.
 // Jika ada error, Mutasi selalu kosong sehingga saldo tidak berubah (WB-07, WB-09).

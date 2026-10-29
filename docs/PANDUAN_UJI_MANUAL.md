@@ -74,13 +74,13 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | C4 | Tara lebih besar dari gross / gross negatif (T018) / gross = tara (T017) | "Tara tidak boleh lebih besar dari gross." / "Gross tidak boleh negatif." / netto 0 diterima | [ ] | |
 | C4a | Produksi → Produksi Tanah → Tambah gross 25,5 tara 9,5 | Netto 16,00 tersimpan; saldo TNH bertambah 16 | [ ] | |
 | C5 | Cek menu Stok setelah C3 | Saldo RAW bertambah 400 | [ ] | |
-| C6 🖥️ | Produksi → Terima Raw → Tambah; isi Raw 100, tambah baris BAY 60 dan ABU 30 | Total berjalan 90,00 dengan badge kuning "Belum dibagi 10,00 ton" | [ ] | |
-| C7 | Simpan C6 apa adanya (T029/T030) | "Total hasil olahan harus sama dengan jumlah Raw yang diproses." | [ ] | |
-| C8 🖥️ | Ubah ABU jadi 40 lalu simpan (T028) | Badge hijau "Sudah sesuai", tersimpan; Stok: RAW −100, BAY +60, ABU +40 | [ ] | |
-| C9 🖥️ | Tombol Hapus baris di form Terima Raw | Baris hilang, nomor baris dan total diperbarui | [ ] | |
-| C10 | Pembentukan Base: BSA 50 = TNH 20 + BAY 25 (T071) | "Jumlah produk akhir harus sama dengan jumlah seluruh bahan." | [ ] | |
+| C6 🖥️ | Produksi → Terima Raw → Tambah; baris BAY gross 130 tara 10, tambah baris SPL gross 110 tara 10 | Netto per baris 120,00 dan 100,00; "Jumlah Raw yang diproses" otomatis 220,00 (tidak bisa diketik) | [ ] | |
+| C7 | Tambah baris ABU gross 10 tara 12, simpan | Netto ABU merah −2,00; "Baris 3: tara tidak boleh lebih besar dari gross." | [ ] | |
+| C8 🖥️ | Ubah ABU jadi gross 90 tara 10 lalu simpan (T028) | Jumlah Raw 300,00, tersimpan; Stok: RAW −300, BAY +120, SPL +100, ABU +80; halaman Detail menampilkan Gross/Tara/Netto | [ ] | |
+| C9 🖥️ | Tombol Hapus baris di form Terima Raw | Baris hilang, nomor baris, total, dan jumlah Raw diperbarui | [ ] | |
+| C10 | Pembentukan Base: isi tara bahan tanpa gross | "Baris n: gross wajib diisi." | [ ] | |
 | C11 | Pembentukan Base tanpa Tanah (T072) | Ditolak: minimal satu Tanah dan satu olahan | [ ] | |
-| C12 | Pembentukan Base BSA 50 = TNH 20 + BAY 30 (T069) | Tersimpan; TNH −20, BAY −30, BSA +50 | [ ] | |
+| C12 | Pembentukan Base BSA ← TNH gross 25 tara 5 + BAY gross 40 tara 10 (T069) | Jumlah produk akhir otomatis 50,00; tersimpan; TNH −20, BAY −30, BSA +50 | [ ] | |
 | C13 🖥️ | Timbangan → Tambah Tiket, isi gross 30,5 dan tara 10,25 | Kolom Netto langsung 20,25 | [ ] | |
 | C14 | Tara lebih besar dari gross (T023) | "Tara tidak boleh lebih besar dari gross." | [ ] | |
 | C15 | Simpan tiket jual tanpa customer | "Customer wajib dipilih untuk tiket jual." | [ ] | |

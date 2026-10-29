@@ -116,13 +116,18 @@ public class LaporanService
             Judul(LaporanOperasional.TerimaRaw),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Raw diolah (ton)", true, Dijumlah: false), new("Hasil olahan"), new("Tonase hasil (ton)", true), new("Keterangan"),
+                new("Tanggal"), new("Raw diolah (ton)", true, Dijumlah: false), new("Hasil olahan"),
+                new("Gross (ton)", true), new("Tara (ton)", true), new("Netto (ton)", true), new("Keterangan"),
             },
             data.SelectMany(t => t.Detail.OrderBy(d => d.Material!.Kode).Select(d => new object?[]
             {
-                t.Tanggal, t.TonaseRaw, $"{d.Material!.Kode} – {d.Material.Nama}", d.Tonase, t.Keterangan,
+                t.Tanggal, t.TonaseRaw, $"{d.Material!.Kode} – {d.Material.Nama}", d.Gross, d.Tara, d.Tonase, t.Keterangan,
             })).ToList(),
-            new object?[] { "Total", data.Sum(t => t.TonaseRaw), null, data.Sum(t => t.Detail.Sum(d => d.Tonase)), null });
+            new object?[]
+            {
+                "Total", data.Sum(t => t.TonaseRaw), null,
+                data.Sum(t => t.Detail.Sum(d => d.Gross)), data.Sum(t => t.Detail.Sum(d => d.Tara)), data.Sum(t => t.Detail.Sum(d => d.Tonase)), null,
+            });
     }
 
     // Satu baris per bahan (laporan dengan detail)
@@ -139,13 +144,18 @@ public class LaporanService
             Judul(LaporanOperasional.PembentukanBase),
             new KolomLaporan[]
             {
-                new("Tanggal"), new("Produk akhir"), new("Tonase hasil (ton)", true, Dijumlah: false), new("Bahan"), new("Tonase bahan (ton)", true), new("Keterangan"),
+                new("Tanggal"), new("Produk akhir"), new("Tonase hasil (ton)", true, Dijumlah: false), new("Bahan"),
+                new("Gross bahan (ton)", true), new("Tara bahan (ton)", true), new("Netto bahan (ton)", true), new("Keterangan"),
             },
             data.SelectMany(p => p.Detail.OrderBy(d => d.Material!.Kategori).ThenBy(d => d.Material!.Kode).Select(d => new object?[]
             {
-                p.Tanggal, p.MaterialBase!.Kode, p.TonaseHasil, $"{d.Material!.Kode} – {d.Material.Nama}", d.Tonase, p.Keterangan,
+                p.Tanggal, p.MaterialBase!.Kode, p.TonaseHasil, $"{d.Material!.Kode} – {d.Material.Nama}", d.Gross, d.Tara, d.Tonase, p.Keterangan,
             })).ToList(),
-            new object?[] { "Total", null, data.Sum(p => p.TonaseHasil), null, data.Sum(p => p.Detail.Sum(d => d.Tonase)), null });
+            new object?[]
+            {
+                "Total", null, data.Sum(p => p.TonaseHasil), null,
+                data.Sum(p => p.Detail.Sum(d => d.Gross)), data.Sum(p => p.Detail.Sum(d => d.Tara)), data.Sum(p => p.Detail.Sum(d => d.Tonase)), null,
+            });
     }
 
     private async Task<TabelLaporan> TimbanganAsync(DateOnly dari, DateOnly sampai, JenisKeluar? jenis)
