@@ -144,7 +144,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 ### Fase 13 – Iterasi 5 (draf 31, 2026-11-02)
 - [x] 13.1 Tombol tampilkan/sembunyikan password (XS)
 - [ ] 13.2 Nama dan logo PT ITB di header (XS) — menunggu file logo
-- [ ] 13.3 Migration lockout + `activity_logs` (S)
+- [x] 13.3 Migration lockout + `activity_logs` (S)
 - [ ] 13.4 Penguncian akun sementara (S)
 - [ ] 13.5 CAPTCHA buatan sendiri (M)
 - [ ] 13.6 Activity log otomatis di `SaveChanges` (M)

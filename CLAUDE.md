@@ -108,7 +108,7 @@ Repository GitHub (private):
 
 Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
 
-Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base), dan `HapusMaterialBatuKotor` (Tugas 12.8, hapus material BTK, batal bila masih ada tiket BTK). Direncanakan: `TambahLockoutDanActivityLog` (Tugas 13.3, kolom lockout `users` + tabel `activity_logs`). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
+Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base), dan `HapusMaterialBatuKotor` (Tugas 12.8, hapus material BTK, batal bila masih ada tiket BTK). `TambahLockoutDanActivityLog` (Tugas 13.3, kolom lockout `users` + tabel `activity_logs`; 19 tabel). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
 
 Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
 

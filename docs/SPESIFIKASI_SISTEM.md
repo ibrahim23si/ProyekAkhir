@@ -796,7 +796,7 @@ Masukan pimpinan PT ITB pada pertemuan 2 November 2026 (Tabel 3.15). Keputusan B
 
 - [x] Tombol tampilkan/sembunyikan password (ikon mata) di halaman Login.
 - [ ] Nama dan logo PT Inti Teknosarana Bangun menggantikan "SI Batu Andesit".
-- [ ] Migration: kolom `failed_login_count`, `lockout_end` di `users` dan tabel `activity_logs`.
+- [x] Migration: kolom `failed_login_count`, `lockout_end` di `users` dan tabel `activity_logs`.
 - [ ] Penguncian akun sementara (BR-35, BR-36).
 - [ ] CAPTCHA di form login (BR-37).
 - [ ] Activity log otomatis untuk tambah/ubah/hapus, serta approve/tolak yang memakai update bersyarat (BR-38).

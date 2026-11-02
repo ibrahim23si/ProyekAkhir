@@ -70,8 +70,8 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 | Tugas | Isi | Status |
 |---|---|---|
 | 13.1 | Tombol tampilkan/sembunyikan password | **Selesai** (2 Nov): ikon mata di kanan kolom password; klik → password terlihat dan ikon berganti mata dicoret, klik lagi → tersembunyi |
-| 13.2 | Nama dan logo PT ITB | Menunggu file logo |
-| 13.3 | Migration kolom lockout + tabel `activity_logs` | Belum |
+| 13.2 | Nama dan logo PT ITB | Menunggu file logo (file `images.png` yang diberikan ternyata logo Wikimedia, bukan PT ITB) |
+| 13.3 | Migration kolom lockout + tabel `activity_logs` | **Selesai** (2 Nov): migration `TambahLockoutDanActivityLog`; skema persis seperti bagian 3 pesan ini; akun lama otomatis hitungan 0 dan tidak terkunci |
 | 13.4 | Penguncian akun (BR-35, BR-36) | Belum |
 | 13.5 | CAPTCHA (BR-37) | Belum |
 | 13.6 | Activity log otomatis (BR-38) | Belum |
@@ -84,3 +84,4 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 Bagian ini diisi setiap kali ada keputusan teknis kecil yang muncul saat membuat kode dan perlu tercermin di laporan.
 
 - **13.1:** tombol mata hanya muncul jika JavaScript browser aktif; tanpa JavaScript kolom password tetap biasa (bisa ditulis di skenario Login sebagai langkah opsional: "pengguna dapat menekan ikon mata untuk melihat password yang diketik").
+- **13.3:** kolom `role` di `activity_logs` berupa teks bebas VARCHAR(20) (bukan pilihan tetap seperti `users.role`), supaya catatan lama tetap terbaca walaupun daftar role berubah. Di ERD cukup ditulis `role` VARCHAR(20).

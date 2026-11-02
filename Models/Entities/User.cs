@@ -23,6 +23,12 @@ public class User
 
     public bool IsActive { get; set; } = true;
 
+    // Penguncian akun sementara (Iterasi 5, BR-35): jumlah login gagal berturut-turut
+    public int FailedLoginCount { get; set; }
+
+    // Batas waktu penguncian (UTC); null = tidak terkunci
+    public DateTime? LockoutEnd { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

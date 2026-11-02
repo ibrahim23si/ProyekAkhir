@@ -46,6 +46,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<AjuKas> AjuKas => Set<AjuKas>();
     public DbSet<LapKas> LapKas => Set<LapKas>();
 
+    // Activity log Super Admin (Iterasi 5)
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -65,6 +68,10 @@ public class ApplicationDbContext : DbContext
         // Index pencarian mutasi: saldo per material dan mutasi per transaksi asal
         modelBuilder.Entity<MutasiStok>().HasIndex(m => new { m.MaterialId, m.Tanggal });
         modelBuilder.Entity<MutasiStok>().HasIndex(m => new { m.SumberTipe, m.SumberId });
+
+        // Index activity log: daftar terbaru dan filter pengguna (Iterasi 5)
+        modelBuilder.Entity<ActivityLog>().HasIndex(a => a.CreatedAt);
+        modelBuilder.Entity<ActivityLog>().HasIndex(a => a.UserId);
 
         // Relasi satu ke nol-atau-satu. EF otomatis membuat unique index pada kolom FK-nya
         // (jual_material.timbangan_id, piutang.jual_material_id, lap_kas.jual_material_id, lap_kas.aju_kas_id)
@@ -93,6 +100,7 @@ public class ApplicationDbContext : DbContext
 
         // Default kolom sesuai Lampiran B
         DefaultDatabase(modelBuilder.Entity<User>().Property(u => u.IsActive), true);
+        DefaultDatabase(modelBuilder.Entity<User>().Property(u => u.FailedLoginCount), 0);
         DefaultDatabase(modelBuilder.Entity<Material>().Property(m => m.IsActive), true);
         DefaultDatabase(modelBuilder.Entity<Customer>().Property(c => c.IsActive), true);
         DefaultDatabase(modelBuilder.Entity<Supplier>().Property(s => s.IsActive), true);

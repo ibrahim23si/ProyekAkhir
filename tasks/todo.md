@@ -687,10 +687,11 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.3: Migration lockout dan `activity_logs`
 **Kriteria terima:**
-- [ ] `User`: `FailedLoginCount` (int, default 0), `LockoutEnd` (DateTime?, UTC)
-- [ ] Entity `ActivityLog` + enum `AksiLog` (`tambah|ubah|hapus|approve|tolak`, varchar(20)); kolom sesuai spesifikasi bagian 5; `nilai_sebelum`/`nilai_sesudah` `jsonb`; FK `user_id` Restrict; index `created_at` dan `user_id`
-- [ ] Migration `TambahLockoutDanActivityLog`; data `users` lama: hitungan 0, tidak terkunci
+- [x] `User`: `FailedLoginCount` (int, default 0), `LockoutEnd` (DateTime?, UTC)
+- [x] Entity `ActivityLog` + enum `AksiLog` (`tambah|ubah|hapus|approve|tolak`, varchar(20)); kolom sesuai spesifikasi bagian 5; `nilai_sebelum`/`nilai_sesudah` `jsonb`; FK `user_id` Restrict; index `created_at` dan `user_id` — `role` berupa `string` (teks bebas, bukan enum) agar tetap tersimpan apa adanya
+- [x] Migration `TambahLockoutDanActivityLog`; data `users` lama: hitungan 0, tidak terkunci
 **Verifikasi:** migration diuji di salinan `proyekakhir_uji` (`\d users`, `\d activity_logs`), database utama tidak disentuh; `dotnet build`
+**Hasil:** build 0 warning. Migration hanya `AddColumn` ×2 + `CreateTable` + 2 index. Di salinan `proyekakhir_uji` (dibuat dengan `pg_dump` dari database utama): `users` + `failed_login_count integer not null default 0` dan `lockout_end timestamptz`; 7 akun → hitungan 0, tidak terkunci, sidik `users` identik sebelum/sesudah; `activity_logs` sesuai bagian 5 (jsonb, FK Restrict, index); 19 tabel + `__EFMigrationsHistory`. `Down` ke `HapusMaterialBatuKotor` → tabel & kolom hilang, `update` lagi → kembali. HTTP (port 5299 → salinan): login password salah → 200 "Email atau password tidak sesuai.", log tanpa error. 145 unit test lulus. Database utama tetap 6 migration, tanpa `activity_logs`. Salinan `proyekakhir_uji` **dipertahankan** untuk uji 13.4–13.8 dan dihapus di Checkpoint 13. **Database utama belum dimigrasi — Baim menjalankan `dotnet ef database update`.**
 **Ukuran:** S
 
 ### Tugas 13.4: Penguncian akun sementara (BR-35, BR-36)

@@ -24,6 +24,62 @@ namespace ProyekAkhir.Migrations
 
             modelBuilder.HasSequence("nomor_tiket_seq");
 
+            modelBuilder.Entity("ProyekAkhir.Models.Entities.ActivityLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Aksi")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("aksi");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("DataId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("data_id");
+
+                    b.Property<string>("Modul")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modul");
+
+                    b.Property<string>("NilaiSebelum")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nilai_sebelum");
+
+                    b.Property<string>("NilaiSesudah")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nilai_sesudah");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("role");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("activity_logs");
+                });
+
             modelBuilder.Entity("ProyekAkhir.Models.Entities.AjuKas", b =>
                 {
                     b.Property<long>("Id")
@@ -998,10 +1054,19 @@ namespace ProyekAkhir.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("email");
 
+                    b.Property<int>("FailedLoginCount")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("failed_login_count");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasDefaultValue(true)
                         .HasColumnName("is_active");
+
+                    b.Property<DateTime?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lockout_end");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1031,6 +1096,17 @@ namespace ProyekAkhir.Migrations
                         .IsUnique();
 
                     b.ToTable("users");
+                });
+
+            modelBuilder.Entity("ProyekAkhir.Models.Entities.ActivityLog", b =>
+                {
+                    b.HasOne("ProyekAkhir.Models.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ProyekAkhir.Models.Entities.AjuKas", b =>
