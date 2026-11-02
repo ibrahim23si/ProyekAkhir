@@ -707,11 +707,12 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.5: CAPTCHA buatan sendiri (BR-37)
 **Kriteria terima:**
-- [ ] Kelas murni pembuat kode angka acak dan gambar SVG (angka digambar sebagai garis, ada garis pengganggu; kode tidak muncul sebagai teks di SVG/HTML)
-- [ ] `AddSession`; jawaban disimpan di session, sekali pakai; endpoint gambar CAPTCHA + tombol "Ganti kode"
-- [ ] Login: CAPTCHA diperiksa sebelum password; salah/kosong → pesan di bawah isian, tidak menambah hitungan gagal; session habis → pesan kedaluwarsa + kode baru
-- [ ] Unit test pembuat kode dan pemeriksaan jawaban
+- [x] Kelas murni pembuat kode angka acak dan gambar SVG (angka digambar sebagai garis, ada garis pengganggu; kode tidak muncul sebagai teks di SVG/HTML) — `Services/Captcha.cs`: 5 angka dari `RandomNumberGenerator`, goresan per angka (kotak 10×16) diskalakan, diputar, digeser acak, 6 warna, 40 titik + 6 kurva pengganggu; SVG 170×56; jawaban dicocokkan waktu-tetap, spasi diabaikan
+- [x] `AddSession`; jawaban disimpan di session, sekali pakai; endpoint gambar CAPTCHA + tombol "Ganti kode" — session memori server, cookie `.ProyekAkhir.Sesi` HttpOnly, habis 20 menit tidak aktif; `GET /Akun/GambarCaptcha` (`image/svg+xml`, `no-store`) mengganti kode setiap diminta; "Ganti kode" memuat gambar baru lewat `site.js` (tanpa JS: muat ulang halaman Login)
+- [x] Login: CAPTCHA diperiksa sebelum password; salah/kosong → pesan di bawah isian, tidak menambah hitungan gagal; session habis → pesan kedaluwarsa + kode baru — kode dihapus dari session pada setiap kiriman (berhasil maupun gagal); isian CAPTCHA selalu dikosongkan
+- [x] Unit test pembuat kode dan pemeriksaan jawaban — `CaptchaTests` (14)
 **Verifikasi:** unit test; HTTP: tanpa CAPTCHA ditolak, CAPTCHA benar + password benar masuk, jawaban lama tidak bisa dipakai ulang
+**Hasil:** build 0 warning, 165 unit test lulus (+14). Gambar dicek visual (12 contoh, dirender ke PNG dengan Quick Look): terbaca, tidak terpotong — ukuran angka diperkecil setelah contoh pertama terpotong. HTTP (port 5299 → salinan; jawaban dibaca skrip uji dari bentuk garis SVG, hanya di scratchpad): benar+benar → masuk; salah → "Kode CAPTCHA tidak sesuai. Ketik kode yang baru.", hitungan gagal tetap 0; kosong → "Kode CAPTCHA wajib diisi."; tanpa memuat gambar → "Kode CAPTCHA kedaluwarsa. Ketik kode yang baru."; CAPTCHA salah + password salah → hitungan tetap 0; CAPTCHA benar + password salah → hitungan 1; jawaban yang sama dikirim lagi → kedaluwarsa; email kosong + CAPTCHA salah → kedua pesan tampil; jawaban berspasi → masuk; log tanpa error. jsdom: "Ganti kode" mengganti `src` gambar, mengosongkan isian, fokus ke isian, tidak berpindah halaman. **Belum dilihat di browser asli.**
 **Ukuran:** M
 
 ### Tugas 13.6: Activity log otomatis di `SaveChanges` (BR-38)

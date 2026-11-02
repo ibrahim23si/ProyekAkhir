@@ -17,6 +17,9 @@ namespace ProyekAkhir.Controllers;
 [AllowAnonymous]
 public class AkunController : Controller
 {
+    // Kunci session tempat jawaban CAPTCHA disimpan (BR-37)
+    private const string SesiCaptcha = "KodeCaptcha";
+
     private readonly ApplicationDbContext _db;
 
     public AkunController(ApplicationDbContext db)
@@ -39,6 +42,22 @@ public class AkunController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
+        // CAPTCHA diperiksa sebelum password dan langsung dihapus dari session, jadi satu kode hanya
+        // berlaku sekali. CAPTCHA salah tidak dihitung sebagai login gagal (BR-37).
+        var kodeCaptcha = HttpContext.Session.GetString(SesiCaptcha);
+        HttpContext.Session.Remove(SesiCaptcha);
+        if (!string.IsNullOrWhiteSpace(model.KodeCaptcha))
+        {
+            if (kodeCaptcha is null)
+            {
+                ModelState.AddModelError(nameof(model.KodeCaptcha), "Kode CAPTCHA kedaluwarsa. Ketik kode yang baru.");
+            }
+            else if (!Captcha.Cocok(model.KodeCaptcha, kodeCaptcha))
+            {
+                ModelState.AddModelError(nameof(model.KodeCaptcha), "Kode CAPTCHA tidak sesuai. Ketik kode yang baru.");
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -116,6 +135,16 @@ public class AkunController : Controller
         }
 
         return KeHalamanAwal();
+    }
+
+    // Gambar CAPTCHA baru; setiap kali diminta, kode lama di session diganti (BR-37)
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult GambarCaptcha()
+    {
+        var kode = Captcha.BuatKode();
+        HttpContext.Session.SetString(SesiCaptcha, kode);
+        return Content(Captcha.GambarSvg(kode, Random.Shared), "image/svg+xml");
     }
 
     [HttpPost]

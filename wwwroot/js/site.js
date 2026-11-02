@@ -115,3 +115,25 @@
         });
     });
 })();
+
+// Ganti gambar CAPTCHA tanpa memuat ulang halaman (Tugas 13.5).
+// Pemakaian di view: <a href="(halaman login)" data-ganti-captcha="IdGambar" data-isian-captcha="IdIsian">Ganti kode</a>
+(function () {
+    document.querySelectorAll('a[data-ganti-captcha]').forEach(function (tautan) {
+        const gambar = document.getElementById(tautan.dataset.gantiCaptcha);
+        const isian = document.getElementById(tautan.dataset.isianCaptcha);
+        if (!gambar) {
+            return;
+        }
+
+        tautan.addEventListener('click', function (e) {
+            e.preventDefault();
+            // Parameter waktu agar browser tidak memakai gambar lama dari cache
+            gambar.src = gambar.src.split('?')[0] + '?t=' + Date.now();
+            if (isian) {
+                isian.value = '';
+                isian.focus();
+            }
+        });
+    });
+})();

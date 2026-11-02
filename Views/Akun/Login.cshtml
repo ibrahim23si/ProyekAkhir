@@ -42,6 +42,21 @@
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
 
+            @* CAPTCHA buatan sendiri (BR-37). Gambar selalu baru setiap halaman dimuat; isian selalu dikosongkan. *@
+            <div class="mb-3">
+                <label asp-for="KodeCaptcha" class="form-label"></label>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img id="gambarCaptcha" src="@Url.Action("GambarCaptcha")?t=@DateTime.UtcNow.Ticks"
+                         width="170" height="56" alt="Kode CAPTCHA berupa 5 angka" class="border rounded" />
+                    @* Tanpa JavaScript tautan ini memuat ulang halaman Login (gambar baru) *@
+                    <a href="@Url.Action("Login", new { returnUrl = Model.ReturnUrl })" class="btn btn-outline-secondary btn-sm"
+                       data-ganti-captcha="gambarCaptcha" data-isian-captcha="KodeCaptcha">Ganti kode</a>
+                </div>
+                <input asp-for="KodeCaptcha" value="" class="form-control" inputmode="numeric" autocomplete="off"
+                       maxlength="5" placeholder="Ketik 5 angka pada gambar" />
+                <span asp-validation-for="KodeCaptcha" class="text-danger"></span>
+            </div>
+
             <button type="submit" class="btn btn-primary w-100">Login</button>
         </form>
     </div>

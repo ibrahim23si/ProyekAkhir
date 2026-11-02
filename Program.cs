@@ -29,6 +29,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Events.OnValidatePrincipal = ValidasiSesi.PeriksaAsync;
     });
 
+// Session menyimpan jawaban CAPTCHA login (Iterasi 5, BR-37). Disimpan di memori server:
+// bila aplikasi restart, kode yang sedang tampil kedaluwarsa dan pengguna mengetik kode baru.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = ".ProyekAkhir.Sesi";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+});
+
 // Dipakai ApplicationDbContext untuk mengisi created_by / updated_by
 builder.Services.AddHttpContextAccessor();
 
@@ -91,6 +102,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 

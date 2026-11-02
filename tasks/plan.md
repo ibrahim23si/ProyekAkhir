@@ -146,7 +146,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 13.2 Nama dan logo PT ITB di header (XS)
 - [x] 13.3 Migration lockout + `activity_logs` (S)
 - [x] 13.4 Penguncian akun sementara (S)
-- [ ] 13.5 CAPTCHA buatan sendiri (M)
+- [x] 13.5 CAPTCHA buatan sendiri (M)
 - [ ] 13.6 Activity log otomatis di `SaveChanges` (M)
 - [ ] 13.7 Activity log approve/tolak dan tandai lunas (S)
 - [ ] 13.8 Halaman Activity Log Super Admin (M)

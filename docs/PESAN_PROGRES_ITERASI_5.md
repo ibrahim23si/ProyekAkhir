@@ -73,7 +73,7 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 | 13.2 | Nama dan logo PT ITB | **Selesai** (2 Nov): logo dari WhatsApp; halaman Login menampilkan logo lengkap di atas form; navbar semua halaman berisi ikon ITB + "PT Inti Teknosarana Bangun"; judul tab browser "… - PT Inti Teknosarana Bangun" |
 | 13.3 | Migration kolom lockout + tabel `activity_logs` | **Selesai** (2 Nov): migration `TambahLockoutDanActivityLog`; skema persis seperti bagian 3 pesan ini; akun lama otomatis hitungan 0 dan tidak terkunci |
 | 13.4 | Penguncian akun (BR-35, BR-36) | **Selesai** (2 Nov): 5 kali salah → terkunci 15 menit; berhasil login → hitungan 0; pesan kunci hanya bila password benar |
-| 13.5 | CAPTCHA (BR-37) | Belum |
+| 13.5 | CAPTCHA (BR-37) | **Selesai** (2 Nov): gambar 5 angka acak + tombol "Ganti kode" di bawah isian password; diperiksa sebelum password; sekali pakai |
 | 13.6 | Activity log otomatis (BR-38) | Belum |
 | 13.7 | Activity log approve/tolak dan tandai lunas | Belum |
 | 13.8 | Halaman Activity Log Super Admin (BR-39) | Belum |
@@ -87,3 +87,10 @@ Bagian ini diisi setiap kali ada keputusan teknis kecil yang muncul saat membuat
 - **13.3:** kolom `role` di `activity_logs` berupa teks bebas VARCHAR(20) (bukan pilihan tetap seperti `users.role`), supaya catatan lama tetap terbaca walaupun daftar role berubah. Di ERD cukup ditulis `role` VARCHAR(20).
 - **13.2:** tulisan "SI Batu Andesit" diganti di **semua halaman** (navbar dan judul tab), bukan hanya halaman Login. Jika laporan memuat tangkapan layar antarmuka (mis. rancangan antarmuka/hasil implementasi), header-nya kini nama + logo PT ITB.
 - **13.4:** bunyi pesan akun terkunci: *"Akun dikunci sementara karena 5 kali gagal login berturut-turut. Coba lagi setelah pukul HH:mm WIB."* Bisa dipakai di skenario alternatif use case Login (Lampiran A) dan hasil yang diharapkan kasus uji. Percobaan salah yang dikirim bersamaan tetap dihitung tepat (diuji 10 percobaan sekaligus → berhenti di 5). Perubahan hitungan gagal tidak mengubah `updated_at` akun dan tidak dicatat di activity log.
+- **13.5:** rincian CAPTCHA untuk use case Login dan kasus uji:
+  - Form login kini berisi: Email, Password (dengan ikon mata), **Kode CAPTCHA** (gambar 5 angka + tombol "Ganti kode" + isian).
+  - Pesan: *"Kode CAPTCHA wajib diisi."* (kosong), *"Kode CAPTCHA tidak sesuai. Ketik kode yang baru."* (salah), *"Kode CAPTCHA kedaluwarsa. Ketik kode yang baru."* (kode sudah dipakai atau sesi habis, mis. halaman dibiarkan > 20 menit atau server dijalankan ulang).
+  - Setiap kali form dikirim (berhasil atau gagal), kode lama tidak berlaku dan gambar baru tampil.
+  - CAPTCHA salah **tidak** menambah hitungan login gagal; hanya password salah (dengan CAPTCHA benar) yang dihitung.
+  - Jika halaman login dibuka di dua tab, hanya kode di tab terakhir yang berlaku.
+  - Keterbatasan (boleh disebut di batasan sistem bila perlu): CAPTCHA sederhana buatan sendiri masih bisa dipecahkan program yang dibuat khusus; perlindungan utama terhadap penebakan password tetap penguncian akun (BR-35).
