@@ -6,7 +6,7 @@ Membangun aplikasi ASP.NET Core MVC + PostgreSQL sesuai `docs/SPESIFIKASI_SISTEM
 Rencana ini memecah 11 fase di spesifikasi bagian 8 menjadi tugas kecil (ukuran XS–M) yang masing-masing
 bisa dikerjakan, di-build, dan diverifikasi dalam satu langkah. Rincian tugas ada di `tasks/todo.md`.
 
-**Sumber kebenaran:** `docs/SPESIFIKASI_SISTEM.md` (dan Laporan Akhir PA draf 23; sebelumnya draf 21).
+**Sumber kebenaran:** `docs/SPESIFIKASI_SISTEM.md` (dan Laporan Akhir PA draf 31 sejak 2026-11-02; sebelumnya draf 23 dan draf 21).
 Checklist fase di spesifikasi bagian 8 tetap dicentang setelah satu fase selesai; `tasks/todo.md` adalah rincian per tugas.
 
 ## Kondisi awal (diperiksa 2026-10-21)
@@ -141,6 +141,24 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 12.7 Gross/tara/netto per baris Terima Raw & Pembentukan Base (migration)
 - [x] 12.8 Batu Kotor = Raw: material BTK/`non_stok` dihapus (migration)
 
+### Fase 13 – Iterasi 5 (draf 31, 2026-11-02)
+- [x] 13.1 Tombol tampilkan/sembunyikan password (XS)
+- [ ] 13.2 Nama dan logo PT ITB di header (XS) — menunggu file logo
+- [ ] 13.3 Migration lockout + `activity_logs` (S)
+- [ ] 13.4 Penguncian akun sementara (S)
+- [ ] 13.5 CAPTCHA buatan sendiri (M)
+- [ ] 13.6 Activity log otomatis di `SaveChanges` (M)
+- [ ] 13.7 Activity log approve/tolak dan tandai lunas (S)
+- [ ] 13.8 Halaman Activity Log Super Admin (M)
+- [ ] 13.9 Panduan uji manual, dokumen, log progres (S)
+- [ ] **Checkpoint 13**
+
+**Keputusan arsitektur Fase 13:**
+- Activity log dibuat di `ApplicationDbContext` (tempat `IsiAudit`): perubahan dibaca dari `ChangeTracker` sebelum disimpan, lalu baris log ditambahkan **setelah** simpan pertama (supaya `id` data baru sudah ada) dan disimpan dalam transaksi yang sama. Bila pemanggil belum membuka transaksi, `SaveChanges` membukanya sendiri.
+- Approve/tolak Jual Material, approve/tolak aju kas, dan tandai lunas piutang memakai `ExecuteUpdateAsync` (update bersyarat, tidak lewat `ChangeTracker`), jadi dicatat eksplisit lewat satu method bersama.
+- Aturan "kolom apa yang dicatat" dibuat kelas murni agar bisa diuji tanpa database (pola sama dengan `MutasiBuilder`).
+- CAPTCHA tanpa paket tambahan: angka digambar sebagai garis SVG (bukan teks), sehingga kode tidak bisa dibaca langsung dari HTML. Jawaban disimpan di session (`AddSession`), sekali pakai.
+
 ## Risiko dan mitigasi
 
 | Risiko | Dampak | Mitigasi |
@@ -153,6 +171,10 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 | Saldo stok salah karena mutasi tidak dihapus/ditulis ulang saat edit | Tinggi | Semua lewat `StokService` dalam satu DB transaction (BR-31); halaman Stok dibuat lebih awal (4.3) |
 | Bug validasi baru ketahuan di Fase 9 | Sedang | Kelas murni sudah ada di 4.1/5.1; pertimbangkan membuat project test lebih awal (lihat pertanyaan) |
 | Password/rahasia ikut ter-commit | Sedang | 0.4 dikerjakan sebelum commit yang berisi konfigurasi baru; cek `git diff` sebelum commit |
+| Activity log memperlambat simpan atau gagal sebagian | Sedang | Log disimpan di transaksi yang sama; bila gagal, perubahan data ikut batal. Uji dengan transaksi stok (Terima Raw) dan approval |
+| Password atau hash bocor ke activity log | Tinggi | Daftar kolom terlarang di kelas murni + unit test; cek isi `jsonb` di salinan database |
+| Super Admin terkunci dan tidak ada yang bisa membuka | Sedang | Kunci otomatis habis 15 menit; tidak ada buka kunci manual (di luar laporan) |
+| Session hilang (aplikasi restart) saat form login terbuka | Rendah | Pesan "Kode CAPTCHA kedaluwarsa" + kode baru, bukan error |
 
 ## Pertanyaan terbuka (perlu jawaban Baim)
 

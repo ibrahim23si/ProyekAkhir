@@ -88,3 +88,30 @@
         hitung();
     });
 })();
+
+// Tampilkan/sembunyikan password (Tugas 13.1).
+// Pemakaian di view: <button type="button" data-tampil-password="IdIsianPassword" hidden>…</button>
+// Tombol disembunyikan di HTML dan baru dimunculkan di sini, jadi tanpa JavaScript tidak ada tombol mati.
+(function () {
+    document.querySelectorAll('button[data-tampil-password]').forEach(function (tombol) {
+        const isian = document.getElementById(tombol.dataset.tampilPassword);
+        const mata = tombol.querySelector('[data-ikon="mata"]');
+        const mataCoret = tombol.querySelector('[data-ikon="mata-coret"]');
+        if (!isian) {
+            return;
+        }
+
+        tombol.hidden = false;
+        tombol.addEventListener('click', function () {
+            const tampil = isian.type === 'password';
+            isian.type = tampil ? 'text' : 'password';
+            const label = tampil ? 'Sembunyikan password' : 'Tampilkan password';
+            tombol.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+            tombol.setAttribute('aria-label', label);
+            tombol.title = label;
+            mata.classList.toggle('d-none', tampil);
+            mataCoret.classList.toggle('d-none', !tampil);
+            isian.focus();
+        });
+    });
+})();

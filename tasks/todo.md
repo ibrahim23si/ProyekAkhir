@@ -663,3 +663,87 @@ Catatan uji manual Baim (role Super Admin dan Admin Operasional). Keputusan Baim
 ### Checkpoint 12
 - [x] Build · semua test lulus · panduan uji manual diperbarui · log progres — 145 test, WB 9/9, `docs/hasil-whitebox.txt` dibuat ulang, `PENGUJIAN_WHITEBOX.md` (17 kelas, total 145), spesifikasi Fase 12 + log, panduan C3/C4/C4a, C6–C12, bagian E
 - [ ] Commit (dijalankan Baim)
+
+## Fase 13 – Iterasi 5 (draf 31, 2026-11-02)
+
+Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Pengguna Iterasi 5), pesan lengkap di `docs/PESAN_ITERASI_5.md`. Keputusan Baim 2026-11-02: kunci setelah **5** kali gagal berturut-turut selama **15 menit**; CAPTCHA **buatan sendiri** di server; logo PT ITB dari Baim. Kasus uji Black Box belum bernomor T di laporan, jadi panduan memakai label sementara **IT5-xx**.
+
+### Tugas 13.1: Tombol tampilkan/sembunyikan password
+**Kriteria terima:**
+- [x] Kolom password di Login punya tombol ikon mata; klik → teks terlihat, klik lagi → tersembunyi (ikon berganti) — `input-group` Bootstrap, ikon SVG inline (mata / mata dicoret), skrip `data-tampil-password` di `wwwroot/js/site.js`
+- [x] Tombol bisa dipakai dengan keyboard dan punya label untuk pembaca layar (`aria-label`, `aria-pressed`); tidak mengirim form — `<button type="button">`, label berganti "Tampilkan password" / "Sembunyikan password"
+- [x] Tanpa JavaScript, kolom tetap berupa password biasa — tombol ber-atribut `hidden`, dimunculkan oleh skrip
+**Verifikasi:** jsdom pada halaman Login asli (port 5299) + `dotnet build`
+**Hasil:** build 0 warning 0 error. jsdom (HTML + `site.js` dari port 5299): tanpa JS tombol tersembunyi dan isian `password`; dengan JS tombol tampil; klik 1 → `text`, `aria-pressed=true`, "Sembunyikan password", ikon mata dicoret, nilai tetap, fokus kembali ke isian; klik 2 → kembali `password`; klik tombol tidak mengirim form. Nama isian tidak berubah, jadi login dan validasi tetap. **Belum dilihat di browser asli.**
+**Ukuran:** XS
+
+### Tugas 13.2: Nama dan logo PT Inti Teknosarana Bangun
+**Kriteria terima:**
+- [ ] File logo dari Baim di `wwwroot/img/` (belum ada: `~/Downloads/logo.svg` tidak ditemukan pada 2026-11-02)
+- [ ] Halaman Login: logo + "PT Inti Teknosarana Bangun" di atas form, tanpa "SI Batu Andesit"
+- [ ] Judul tab dan `navbar-brand` di `_Layout` memakai nama (dan logo kecil) PT ITB
+**Verifikasi:** HTTP: Login dan Dashboard tidak lagi memuat "SI Batu Andesit"; file logo 200
+**Ukuran:** XS
+
+### Tugas 13.3: Migration lockout dan `activity_logs`
+**Kriteria terima:**
+- [ ] `User`: `FailedLoginCount` (int, default 0), `LockoutEnd` (DateTime?, UTC)
+- [ ] Entity `ActivityLog` + enum `AksiLog` (`tambah|ubah|hapus|approve|tolak`, varchar(20)); kolom sesuai spesifikasi bagian 5; `nilai_sebelum`/`nilai_sesudah` `jsonb`; FK `user_id` Restrict; index `created_at` dan `user_id`
+- [ ] Migration `TambahLockoutDanActivityLog`; data `users` lama: hitungan 0, tidak terkunci
+**Verifikasi:** migration diuji di salinan `proyekakhir_uji` (`\d users`, `\d activity_logs`), database utama tidak disentuh; `dotnet build`
+**Ukuran:** S
+
+### Tugas 13.4: Penguncian akun sementara (BR-35, BR-36)
+**Kriteria terima:**
+- [ ] Kelas murni untuk aturan kunci (gagal ke-5 → kunci 15 menit, berhasil → reset, selama terkunci tidak menambah hitungan, kunci habis → mulai dari 0)
+- [ ] `AkunController.Login` memakai aturan itu; pesan umum T002 tetap untuk email tidak terdaftar dan password salah
+- [ ] Akun terkunci + password benar → pesan kunci beserta jam bisa mencoba lagi (WIB); akun terkunci + password salah → pesan umum
+- [ ] Unit test aturan kunci
+**Verifikasi:** unit test; HTTP di salinan database: 5× salah → password benar ditolak dengan pesan kunci; `lockout_end` dimundurkan → login berhasil dan hitungan 0
+**Ukuran:** S
+
+### Tugas 13.5: CAPTCHA buatan sendiri (BR-37)
+**Kriteria terima:**
+- [ ] Kelas murni pembuat kode angka acak dan gambar SVG (angka digambar sebagai garis, ada garis pengganggu; kode tidak muncul sebagai teks di SVG/HTML)
+- [ ] `AddSession`; jawaban disimpan di session, sekali pakai; endpoint gambar CAPTCHA + tombol "Ganti kode"
+- [ ] Login: CAPTCHA diperiksa sebelum password; salah/kosong → pesan di bawah isian, tidak menambah hitungan gagal; session habis → pesan kedaluwarsa + kode baru
+- [ ] Unit test pembuat kode dan pemeriksaan jawaban
+**Verifikasi:** unit test; HTTP: tanpa CAPTCHA ditolak, CAPTCHA benar + password benar masuk, jawaban lama tidak bisa dipakai ulang
+**Ukuran:** M
+
+### Tugas 13.6: Activity log otomatis di `SaveChanges` (BR-38)
+**Kriteria terima:**
+- [ ] Kelas murni penyusun isi log: tambah = semua kolom (sesudah), ubah = kolom yang berubah saja (sebelum/sesudah), hapus = semua kolom (sebelum); tidak pernah memuat `password_hash`, `failed_login_count`, `lockout_end`; perubahan password ditandai `"(diubah)"`; kolom audit `created_*`/`updated_*` diabaikan; ubah tanpa kolom tersisa tidak dicatat
+- [ ] `ApplicationDbContext`: log ditulis dalam transaksi yang sama, `id` data baru terisi; `mutasi_stok` dan `activity_logs` sendiri tidak dicatat; tanpa pengguna login tidak dicatat
+- [ ] Unit test penyusun isi log
+**Verifikasi:** unit test; di salinan database lewat HTTP: tambah/ubah/hapus Produksi Raw, Terima Raw (header + detail), data master, pengguna (ganti password) tercatat dengan role dan nilai yang benar; tidak ada hash di `jsonb`; demo isi/hapus tidak membuat log
+**Ukuran:** M
+
+### Tugas 13.7: Activity log approve/tolak dan tandai lunas
+**Kriteria terima:**
+- [ ] Setujui/tolak Jual Material dan aju kas tercatat `approve`/`tolak` (status sebelum/sesudah, catatan penolakan) di transaksi yang sama
+- [ ] Tandai lunas piutang tercatat `ubah`
+- [ ] Baris `lap_kas`/`piutang` yang dibuat approval tercatat `tambah` lewat 13.6
+**Verifikasi:** HTTP di salinan database; keputusan ganda (T057) tidak membuat log kedua
+**Ukuran:** S
+
+### Tugas 13.8: Halaman Activity Log Super Admin (BR-39)
+**Kriteria terima:**
+- [ ] `ActivityLogController` `[Authorize(Roles = super_admin)]`, menu sendiri di `_Layout`; admin & kasir → AksesDitolak
+- [ ] Daftar terbaru dulu: waktu (WIB), pengguna, role, aksi, modul (nama ramah), id data; filter tanggal, pengguna, modul, aksi; dibagi per halaman
+- [ ] Detail: tabel nilai sebelum dan sesudah per kolom
+- [ ] Tidak ada tombol, action, atau route ubah/hapus
+**Verifikasi:** HTTP per role; filter dicek terhadap query SQL di salinan database
+**Ukuran:** M
+
+### Tugas 13.9: Panduan, dokumen, log progres
+**Kriteria terima:**
+- [ ] `docs/PANDUAN_UJI_MANUAL.md`: langkah IT5-xx untuk show password, logo, lockout, CAPTCHA, activity log
+- [ ] `docs/hasil-whitebox.txt` dan `docs/PENGUJIAN_WHITEBOX.md` diperbarui bila jumlah test berubah
+- [ ] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md` (status, migration)
+- [ ] Bagian "Keputusan baru untuk laporan" (Gambar 3.21, 3.22, Lampiran A, Lampiran B)
+**Ukuran:** S
+
+### Checkpoint 13
+- [ ] Build · semua test lulus (WB-01 s.d. WB-09 tetap) · panduan uji manual · log progres
+- [ ] Commit (dijalankan Baim)

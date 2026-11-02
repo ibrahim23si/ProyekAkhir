@@ -2,7 +2,7 @@
 
 Sistem Informasi Operasional Produksi dan Penjualan Batu Andesit – PT. Inti Teknosarana Bangun (RAD Tahap 2)
 
-Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 2026-10-27), terutama subbab 3.1.5 (proses To-Be), 3.2.4 (Penyesuaian Rancangan RAD Tahap 2), Lampiran A (use case scenario), Lampiran B (kamus data), dan subbab 3.4 (rancangan pengujian). Jika file ini bertentangan dengan laporan, **berhenti dan tanyakan ke Baim**. Jangan memilih sendiri.
+Sumber kebenaran: **Laporan Akhir PA draf 31** (diperbarui dari draf 23 pada 2026-11-02; Iterasi 5 RAD Tahap 2, Tabel 3.15 Test dan Masukan Pengguna Iterasi 5), terutama subbab 3.1.5 (proses To-Be), 3.2.4 (Penyesuaian Rancangan RAD Tahap 2), Lampiran A (use case scenario), Lampiran B (kamus data), dan subbab 3.4 (rancangan pengujian). Jika file ini bertentangan dengan laporan, **berhenti dan tanyakan ke Baim**. Jangan memilih sendiri.
 
 ---
 
@@ -133,8 +133,10 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
 | Approval Jual Material, approval aju kas | ✓ | | |
 | Laporan kas, piutang, aju kas | | | ✓ |
 | Laporan (lihat dan ekspor, sesuai kelompok) | ✓ semua | ✓ operasional | ✓ penjualan dan keuangan |
+| Activity log (lihat saja) | ✓ | | |
 
 - **Data master hanya Super Admin** *(draf 23: F-02, Tabel 3.12, Lampiran A, UAT-05; keputusan Baim 2026-10-27)*. Sebelumnya admin_operasional juga boleh.
+- **Activity log hanya Super Admin dan hanya bisa dilihat** *(draf 31, Iterasi 5; use case Melihat Activity Log)*. Tidak ada ubah atau hapus untuk role mana pun.
 - Gunakan konstanta `Roles.SuperAdmin = "super_admin"` dan seterusnya, lalu `[Authorize(Roles = ...)]` di controller atau action.
 - Akses tanpa izin diarahkan ke halaman `/Akun/AksesDitolak` yang berisi pesan **"Anda tidak memiliki izin untuk mengakses halaman ini."** (T011, T012).
 - Menu di `_Layout` hanya menampilkan item sesuai role.
@@ -281,6 +283,17 @@ Sumber kebenaran: **Laporan Akhir PA draf 23** (diperbarui dari draf 21 pada 202
   - **Tidak pernah memblokir penyimpanan.**
 - **BR-33:** saldo pada dashboard harus sama dengan saldo hasil perhitungan dari mutasi (T084).
 
+### Login dan activity log (Iterasi 5, draf 31, 2026-11-02)
+
+- **BR-35 (penguncian akun):** dihitung per akun. Setiap login gagal karena password salah menambah `failed_login_count`. Pada kegagalan ke-**5** berturut-turut, akun dikunci **15 menit** (`lockout_end` = waktu sekarang + 15 menit). Login berhasil mereset hitungan ke 0. Selama terkunci, percobaan tidak menambah hitungan dan tidak memperpanjang kunci. Setelah kunci habis, hitungan mulai dari 0.
+- **BR-36 (pesan login tetap umum):** email tidak terdaftar dan password salah tetap menampilkan "Email atau password tidak sesuai." (T002), termasuk saat akun terkunci. Pesan kunci *(disetujui Baim 2026-11-02)* hanya muncul bila password yang diketik **benar**, sehingga keberadaan email tidak bocor ke penebak password.
+- **BR-37 (CAPTCHA):** form login memuat CAPTCHA buatan sendiri di server (tanpa internet dan tanpa akun Google): gambar kode angka acak, jawabannya disimpan di session dan hanya berlaku satu kali. CAPTCHA diperiksa sebelum password; CAPTCHA salah tidak dihitung sebagai login gagal.
+- **BR-38 (activity log otomatis):** aktivitas **tambah, ubah, hapus, approve, tolak** oleh pengguna yang login dicatat di `activity_logs` dalam transaksi database yang sama dengan perubahan datanya. Isi: pengguna, role saat itu (teks), modul (nama tabel), id data, nilai sebelum dan sesudah (`jsonb`), waktu.
+  - `password_hash`, `failed_login_count`, dan `lockout_end` **tidak pernah** dicatat; perubahan password hanya ditandai `"password": "(diubah)"`.
+  - `mutasi_stok` tidak dicatat terpisah (dibuat sistem dari transaksi sumber, yang sudah tercatat).
+  - Perubahan tanpa pengguna login (seed, data demo, proses login) tidak dicatat.
+- **BR-39 (activity log hanya dibaca):** hanya Super Admin yang bisa melihat, dengan filter tanggal, pengguna, modul, dan aksi. Tidak ada halaman atau aksi ubah/hapus.
+
 ---
 
 ## 5. Model data (sama dengan Lampiran B – jangan diubah)
@@ -297,8 +310,26 @@ Semua `id` bertipe `BIGINT` identity. Kolom bertanda `?` boleh null. Unique inde
 | `password_hash` | VARCHAR(255) |
 | `role` | VARCHAR(20), nilai `super_admin` \| `admin_operasional` \| `kasir` |
 | `is_active` | BOOLEAN, default true |
+| `failed_login_count` | INT, default 0 *(Iterasi 5, BR-35)* |
+| `lockout_end` | TIMESTAMPTZ? *(Iterasi 5, BR-35; null = tidak terkunci)* |
 | `created_at` | TIMESTAMPTZ |
 | `updated_at` | TIMESTAMPTZ? |
+
+### Tabel `activity_logs` *(Iterasi 5, draf 31; disetujui Baim 2026-11-02)*
+
+Relasi **users 1 — N activity_logs**. Hanya ditambah, tidak pernah diubah atau dihapus oleh aplikasi.
+
+| Kolom | Tipe |
+|---|---|
+| `id` | |
+| `user_id` | FK → users |
+| `role` | VARCHAR(20), role saat aktivitas (teks, bukan FK) |
+| `aksi` | VARCHAR(20), nilai `tambah` \| `ubah` \| `hapus` \| `approve` \| `tolak` |
+| `modul` | VARCHAR(50), nama tabel, mis. `produksi_raw` |
+| `data_id` | BIGINT, id baris yang diubah |
+| `nilai_sebelum` | JSONB? (null untuk tambah) |
+| `nilai_sesudah` | JSONB? (null untuk hapus) |
+| `created_at` | TIMESTAMPTZ |
 
 ### Tabel `materials`
 
@@ -555,7 +586,7 @@ RAW dan TNH dikunci: kategori dan kelompok tidak bisa diubah, dan tidak bisa din
 
 | Controller | Halaman dan aksi |
 |---|---|
-| `AkunController` | Login (email, password), Logout, AksesDitolak |
+| `AkunController` | Login (email, password dengan tombol tampilkan/sembunyikan, CAPTCHA), Logout, AksesDitolak |
 | `PenggunaController` | Index, Create, Edit (password opsional saat edit), Nonaktifkan |
 | `MaterialController`, `CustomerController`, `SupplierController`, `TransporterController` | Index (cari), Create, Edit, Nonaktifkan/Aktifkan |
 | `TargetController` | Index, Create, Edit, Delete |
@@ -759,6 +790,21 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 
 **Selesai jika:** semua unit test lulus, WB-01 s.d. WB-09 tetap lulus, data lama dan data demo tidak berubah nettonya.
 
+### Fase 13 – Iterasi 5 (draf 31, 2026-11-02)
+
+Masukan pimpinan PT ITB pada pertemuan 2 November 2026 (Tabel 3.15). Keputusan Baim 2026-11-02: kunci setelah **5** kali gagal selama **15 menit**; CAPTCHA **buatan sendiri** di server; logo dari Baim. Rincian tugas di `tasks/todo.md`. Progres dan keputusan untuk laporan dicatat di `docs/PESAN_PROGRES_ITERASI_5.md` (diperbarui setiap tugas selesai, untuk Claude yang menulis laporan).
+
+- [x] Tombol tampilkan/sembunyikan password (ikon mata) di halaman Login.
+- [ ] Nama dan logo PT Inti Teknosarana Bangun menggantikan "SI Batu Andesit".
+- [ ] Migration: kolom `failed_login_count`, `lockout_end` di `users` dan tabel `activity_logs`.
+- [ ] Penguncian akun sementara (BR-35, BR-36).
+- [ ] CAPTCHA di form login (BR-37).
+- [ ] Activity log otomatis untuk tambah/ubah/hapus, serta approve/tolak yang memakai update bersyarat (BR-38).
+- [ ] Halaman Activity Log Super Admin dengan filter, tanpa ubah/hapus (BR-39).
+- [ ] Unit test, panduan uji manual, dokumen whitebox, log progres.
+
+**Selesai jika:** semua unit test lulus (WB-01 s.d. WB-09 tetap), migration diuji di salinan database, akun terkunci setelah 5 kali gagal dan terbuka setelah 15 menit, aktivitas tiap role tercatat dan hanya terlihat oleh Super Admin.
+
 ---
 
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
@@ -788,4 +834,5 @@ Centang `[x]` setelah selesai dan dibuild. Satu fase = satu sesi agent.
 | 2026-10-28 | 12 – Perbaikan hasil uji manual | Titik ribuan isian rupiah (`data-rupiah`); status Terima Raw/Base yang jelas; kolom cari Laporan/Stok/Approval (`Helpers/Cari.cs`, `SaringLaporan`); ekspor Excel .xlsx (`ExcelLaporan`, ClosedXML 0.105.1) menggantikan CSV; nomor tiket otomatis `0001…` dari sequence `nomor_tiket_seq` (migration `TambahUrutanNomorTiket`); gross/tara/netto di Produksi Raw & Tanah (migration `TambahGrossTaraProduksi`, data lama gross = tonase, tara = 0; aturan bersama `GrossTara`) | 147 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 27/10: Excel, nomor tiket otomatis tidak bisa diubah, gross/tara di Raw dan Tanah. Keputusan baru (dilaporkan): angka tidak ikut dicari; total kolom bukan-jumlah dikosongkan saat mencari; nomor tiket mulai 0001 dan melewati nomor lama, tidak dipakai ulang; T025/T074–T075 tidak bisa diuji lewat form; demo gross/tara = rit 25 t × tara 9,5 t. Migration diuji di salinan database; data demo & saldo identik sebelum/sesudah |
 | 2026-10-29 | 12 – Perbaikan hasil uji manual (12.7) | Gross/tara/netto per baris detail Terima Raw dan Pembentukan Base (migration `TambahGrossTaraDetail`, data lama gross = tonase, tara = 0); jumlah Raw diproses / produk akhir dihitung dari total netto, tidak diketik; daftar detail & laporan Terima Raw/Base menampilkan Gross/Tara/Netto | 148 unit test lulus (WB-01 s.d. WB-09 tetap). Keputusan Baim 29/10: gross/tara di setiap baris detail. Keputusan baru (dilaporkan): angka utama otomatis sehingga pesan BR-07/BR-10 tidak muncul lewat form (T028–T030, T071 tetap diuji whitebox); data demo detail tara = ⌈netto ÷ 25⌉ × 9,5 t |
 | 2026-10-29 | 12 – Perbaikan hasil uji manual (12.8) | Batu Kotor = Raw (keputusan Baim): enum `non_stok`/`batu_kotor` dihapus, seed BTK dihapus, RAW bernama "Raw (Batu Kotor)"; `MutasiBuilder.UntukTimbangan` tanpa pengecualian; Stok, saldo awal, laporan Mutasi tanpa penyaring non-stok; dashboard tanpa grafik/rincian Batu Kotor; laporan Jual Material tanpa filter & kolom Kelompok; demo: 21 tiket Raw (Batu Kotor) mengurangi stok RAW; migration `HapusMaterialBatuKotor` (hapus BTK, batal bila masih ada tiket BTK; ganti nama RAW) | 145 unit test lulus (WB-01 s.d. WB-09 tetap; −T085, −saldo non-stok, −grafik Batu Kotor). **Bertentangan dengan laporan draf 23 — laporan direvisi Baim** (BR-34, T085, Lampiran B, proses To-Be, dashboard). Keputusan baru (dilaporkan): migration menolak berjalan bila masih ada tiket BTK |
+| 2026-11-02 | Spesifikasi | Diselaraskan dengan draf 31 (Iterasi 5): hak akses activity log, BR-35 s.d. BR-39, kolom lockout `users`, tabel `activity_logs`, Fase 13 | Diperbarui atas permintaan Baim; kode belum diubah. Kasus uji Black Box Iterasi 5 belum bernomor T di laporan, panduan memakai label sementara |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |

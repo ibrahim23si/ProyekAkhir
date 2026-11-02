@@ -108,7 +108,7 @@ Repository GitHub (private):
 
 Setiap tugas selesai, berikan blok perintah `git add` / `git commit -m "..."` / `git push` yang sudah terisi lengkap untuk saya tempel sendiri. Jangan memakai pesan contoh seperti "Tugas X.Y: ...".
 
-Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base), dan `HapusMaterialBatuKotor` (Tugas 12.8, hapus material BTK, batal bila masih ada tiket BTK). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
+Migration: `InitialSchemaTahap2` (Fase 1), `TambahNopolProduksiRaw` (Tugas 4.8), `TambahUrutanNomorTiket` (Tugas 12.5, sequence nomor tiket otomatis), `TambahGrossTaraProduksi` (Tugas 12.6, kolom gross/tara Produksi Raw & Tanah), `TambahGrossTaraDetail` (Tugas 12.7, gross/tara per baris Terima Raw & Pembentukan Base), dan `HapusMaterialBatuKotor` (Tugas 12.8, hapus material BTK, batal bila masih ada tiket BTK). Direncanakan: `TambahLockoutDanActivityLog` (Tugas 13.3, kolom lockout `users` + tabel `activity_logs`). Migration diterapkan manual dengan `dotnet ef database update` (tidak otomatis saat aplikasi start).
 
 Akun aplikasi lokal: `superadmin@gmail.com` (Super Admin), `admin.uji@contoh.com` (Admin Operasional), `kasir.uji@contoh.com` (Kasir). Password lokalnya tidak ditulis di file yang ikut git.
 
@@ -118,6 +118,9 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 - `dotnet run -- demo hapus` menghapus data demo saja
 
 ## 6. Status terakhir yang terkonfirmasi
+
+Per 2026-11-02: sumber kebenaran sekarang **Laporan Akhir PA draf 31** (Iterasi 5 RAD Tahap 2, pesan di `docs/PESAN_ITERASI_5.md`). **Fase 13 – Iterasi 5** direncanakan (show password, nama + logo PT ITB, penguncian akun 5 kali gagal / 15 menit, CAPTCHA buatan sendiri, Activity Log khusus Super Admin); spesifikasi, `tasks/plan.md`, dan `tasks/todo.md` sudah diperbarui, kode belum diubah.
+
 
 Per 2026-10-29:
 
@@ -131,6 +134,7 @@ Per 2026-10-29:
 ## 7. Pekerjaan berikutnya
 
 - Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan keputusan di `tasks/plan.md`. Centang tugas di sana setelah selesai.
+- Fase 13 – Iterasi 5 (draf 31): rencana dikonfirmasi Baim 2026-11-02. Setiap tugas selesai, perbarui `docs/PESAN_PROGRES_ITERASI_5.md` (tabel progres + keputusan baru) agar Claude penulis laporan tahu.
 - Sisa: tindak lanjut hasil uji manual 10.1 dari saya (tangkapan layar / nomor langkah yang tidak sesuai), lalu tutup Fase 10.
 - Belum dicek di browser/Excel: JavaScript (baris dinamis, netto, total, isian yang muncul/tersembunyi, titik ribuan rupiah), grafik dashboard, dan file ekspor Excel .xlsx (menggantikan CSV sejak Tugas 12.4).
 - Model latihan `Pegawai` **tidak dipakai** karena tidak termasuk ruang lingkup. Jangan membuatnya.
