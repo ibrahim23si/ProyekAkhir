@@ -679,10 +679,11 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.2: Nama dan logo PT Inti Teknosarana Bangun
 **Kriteria terima:**
-- [ ] File logo dari Baim di `wwwroot/img/` (belum ada: `~/Downloads/logo.svg` tidak ditemukan pada 2026-11-02)
-- [ ] Halaman Login: logo + "PT Inti Teknosarana Bangun" di atas form, tanpa "SI Batu Andesit"
-- [ ] Judul tab dan `navbar-brand` di `_Layout` memakai nama (dan logo kecil) PT ITB
+- [x] File logo dari Baim di `wwwroot/img/` — dari WhatsApp (2 Nov, 552×220 JPEG, berisi ikon ITB + tulisan nama): `logo-itb.jpg` utuh, `logo-itb-ikon.jpg` potongan ikon 145×150 (`sips`). File `images.png` sebelumnya ternyata logo Wikimedia, tidak dipakai
+- [x] Halaman Login: logo + "PT Inti Teknosarana Bangun" di atas form, tanpa "SI Batu Andesit" — logo utuh (maks. lebar 280px) di atas "Masuk ke Sistem"
+- [x] Judul tab dan `navbar-brand` di `_Layout` memakai nama (dan logo kecil) PT ITB — ikon 32px + "PT Inti Teknosarana Bangun"; judul tab "<Halaman> - PT Inti Teknosarana Bangun"
 **Verifikasi:** HTTP: Login dan Dashboard tidak lagi memuat "SI Batu Andesit"; file logo 200
+**Hasil:** build 0 warning. HTTP (port 5299): judul "Login - PT Inti Teknosarana Bangun", 0 kemunculan "SI Batu Andesit" di seluruh view, kedua logo 200 `image/jpeg`. **Belum dilihat di browser asli** (tidak ada browser headless di Mac ini).
 **Ukuran:** XS
 
 ### Tugas 13.3: Migration lockout dan `activity_logs`
@@ -696,11 +697,12 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.4: Penguncian akun sementara (BR-35, BR-36)
 **Kriteria terima:**
-- [ ] Kelas murni untuk aturan kunci (gagal ke-5 → kunci 15 menit, berhasil → reset, selama terkunci tidak menambah hitungan, kunci habis → mulai dari 0)
-- [ ] `AkunController.Login` memakai aturan itu; pesan umum T002 tetap untuk email tidak terdaftar dan password salah
-- [ ] Akun terkunci + password benar → pesan kunci beserta jam bisa mencoba lagi (WIB); akun terkunci + password salah → pesan umum
-- [ ] Unit test aturan kunci
+- [x] Kelas murni untuk aturan kunci (gagal ke-5 → kunci 15 menit, berhasil → reset, selama terkunci tidak menambah hitungan, kunci habis → mulai dari 0) — `Services/KunciLogin.cs` (`SetelahGagal`, `Terkunci`, `PesanTerkunci`)
+- [x] `AkunController.Login` memakai aturan itu; pesan umum T002 tetap untuk email tidak terdaftar dan password salah — hitungan disimpan dengan update bersyarat (`ExecuteUpdate` hanya bila status masih sama, ulang bila kalah balapan), jadi tidak menyentuh `updated_at` dan tidak masuk activity log
+- [x] Akun terkunci + password benar → pesan kunci beserta jam bisa mencoba lagi (WIB); akun terkunci + password salah → pesan umum
+- [x] Unit test aturan kunci — `KunciLoginTests` (6)
 **Verifikasi:** unit test; HTTP di salinan database: 5× salah → password benar ditolak dengan pesan kunci; `lockout_end` dimundurkan → login berhasil dan hitungan 0
+**Hasil:** 151 unit test lulus (+6). HTTP (port 5299 → salinan `proyekakhir_uji`, password `admin.uji` di salinan diganti password uji): salah 1–4 → hitungan 1–4 pesan umum; benar → masuk, hitungan 0; salah 5× → hitungan 5, kunci sampai +15 menit; terkunci + salah → pesan umum, hitungan & kunci tidak berubah; terkunci + benar → "Akun dikunci sementara … Coba lagi setelah pukul 10:28 WIB."; email tak terdaftar → pesan umum; kunci habis + salah → hitungan 1; kunci habis + benar → masuk, hitungan 0; **10 percobaan salah bersamaan** → hitungan tepat 5 dan terkunci; `updated_at` tidak berubah; log tanpa error.
 **Ukuran:** S
 
 ### Tugas 13.5: CAPTCHA buatan sendiri (BR-37)

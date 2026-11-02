@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SI Batu Andesit</title>
+    <title>@ViewData["Title"] - PT Inti Teknosarana Bangun</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -24,7 +24,11 @@
     <header>
         <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index">SI Batu Andesit</a>
+                @* Nama dan logo perusahaan menggantikan "SI Batu Andesit" (Iterasi 5, Tugas 13.2) *@
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Dashboard" asp-action="Index">
+                    <img src="~/img/logo-itb-ikon.jpg" alt="" width="32" height="33" class="me-2" />
+                    <span>PT Inti Teknosarana Bangun</span>
+                </a>
 
                 @if (sudahLogin)
                 {

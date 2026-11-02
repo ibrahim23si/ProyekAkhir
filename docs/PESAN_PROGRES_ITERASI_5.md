@@ -70,9 +70,9 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 | Tugas | Isi | Status |
 |---|---|---|
 | 13.1 | Tombol tampilkan/sembunyikan password | **Selesai** (2 Nov): ikon mata di kanan kolom password; klik → password terlihat dan ikon berganti mata dicoret, klik lagi → tersembunyi |
-| 13.2 | Nama dan logo PT ITB | Menunggu file logo (file `images.png` yang diberikan ternyata logo Wikimedia, bukan PT ITB) |
+| 13.2 | Nama dan logo PT ITB | **Selesai** (2 Nov): logo dari WhatsApp; halaman Login menampilkan logo lengkap di atas form; navbar semua halaman berisi ikon ITB + "PT Inti Teknosarana Bangun"; judul tab browser "… - PT Inti Teknosarana Bangun" |
 | 13.3 | Migration kolom lockout + tabel `activity_logs` | **Selesai** (2 Nov): migration `TambahLockoutDanActivityLog`; skema persis seperti bagian 3 pesan ini; akun lama otomatis hitungan 0 dan tidak terkunci |
-| 13.4 | Penguncian akun (BR-35, BR-36) | Belum |
+| 13.4 | Penguncian akun (BR-35, BR-36) | **Selesai** (2 Nov): 5 kali salah → terkunci 15 menit; berhasil login → hitungan 0; pesan kunci hanya bila password benar |
 | 13.5 | CAPTCHA (BR-37) | Belum |
 | 13.6 | Activity log otomatis (BR-38) | Belum |
 | 13.7 | Activity log approve/tolak dan tandai lunas | Belum |
@@ -85,3 +85,5 @@ Bagian ini diisi setiap kali ada keputusan teknis kecil yang muncul saat membuat
 
 - **13.1:** tombol mata hanya muncul jika JavaScript browser aktif; tanpa JavaScript kolom password tetap biasa (bisa ditulis di skenario Login sebagai langkah opsional: "pengguna dapat menekan ikon mata untuk melihat password yang diketik").
 - **13.3:** kolom `role` di `activity_logs` berupa teks bebas VARCHAR(20) (bukan pilihan tetap seperti `users.role`), supaya catatan lama tetap terbaca walaupun daftar role berubah. Di ERD cukup ditulis `role` VARCHAR(20).
+- **13.2:** tulisan "SI Batu Andesit" diganti di **semua halaman** (navbar dan judul tab), bukan hanya halaman Login. Jika laporan memuat tangkapan layar antarmuka (mis. rancangan antarmuka/hasil implementasi), header-nya kini nama + logo PT ITB.
+- **13.4:** bunyi pesan akun terkunci: *"Akun dikunci sementara karena 5 kali gagal login berturut-turut. Coba lagi setelah pukul HH:mm WIB."* Bisa dipakai di skenario alternatif use case Login (Lampiran A) dan hasil yang diharapkan kasus uji. Percobaan salah yang dikirim bersamaan tetap dihitung tepat (diuji 10 percobaan sekaligus → berhenti di 5). Perubahan hitungan gagal tidak mengubah `updated_at` akun dan tidak dicatat di activity log.

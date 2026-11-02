@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyekAkhir.Data;
 using ProyekAkhir.Models.Entities;
 using ProyekAkhir.Models.Enums;
+using ProyekAkhir.Services;
 using ProyekAkhir.ViewModels;
 
 namespace ProyekAkhir.Controllers;
@@ -52,10 +53,24 @@ public class AkunController : Controller
             ? PasswordVerificationResult.Failed
             : hasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
 
-        // Pesan sama untuk email tidak terdaftar dan password salah (Lampiran A, T002)
+        var sekarang = DateTime.UtcNow;
+
+        // Pesan sama untuk email tidak terdaftar dan password salah, termasuk saat akun terkunci (T002, BR-36)
         if (user is null || hasil == PasswordVerificationResult.Failed)
         {
+            if (user is not null)
+            {
+                await CatatGagalAsync(user.Id, new StatusKunci(user.FailedLoginCount, user.LockoutEnd), sekarang);
+            }
+
             ModelState.AddModelError(string.Empty, "Email atau password tidak sesuai.");
+            return View(model);
+        }
+
+        // Password benar tetapi akun masih terkunci (BR-35)
+        if (KunciLogin.Terkunci(user.LockoutEnd, sekarang))
+        {
+            ModelState.AddModelError(string.Empty, KunciLogin.PesanTerkunci(user.LockoutEnd!.Value));
             return View(model);
         }
 
@@ -63,6 +78,16 @@ public class AkunController : Controller
         {
             ModelState.AddModelError(string.Empty, "Akun Anda tidak aktif. Hubungi Super Admin.");
             return View(model);
+        }
+
+        // Login berhasil: hitungan gagal direset (BR-35)
+        if (user.FailedLoginCount != 0 || user.LockoutEnd is not null)
+        {
+            await _db.Users
+                .Where(u => u.Id == user.Id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.FailedLoginCount, 0)
+                    .SetProperty(u => u.LockoutEnd, (DateTime?)null));
         }
 
         // Hash lama diperbarui ke format terbaru bila diminta PasswordHasher
@@ -105,6 +130,37 @@ public class AkunController : Controller
     public IActionResult AksesDitolak()
     {
         return View();
+    }
+
+    // Menambah hitungan gagal dengan update bersyarat: hanya berhasil bila status di database masih
+    // sama dengan yang dibaca. Bila dua percobaan datang bersamaan, yang kalah membaca ulang lalu mencoba lagi,
+    // sehingga tidak ada percobaan yang lolos dari hitungan.
+    private async Task CatatGagalAsync(long idUser, StatusKunci status, DateTime sekarang)
+    {
+        for (var coba = 0; coba < 5; coba++)
+        {
+            var baru = KunciLogin.SetelahGagal(status, sekarang);
+            if (baru == status)
+            {
+                return;
+            }
+
+            var berubah = await _db.Users
+                .Where(u => u.Id == idUser && u.FailedLoginCount == status.Hitungan && u.LockoutEnd == status.KunciSampai)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(u => u.FailedLoginCount, baru.Hitungan)
+                    .SetProperty(u => u.LockoutEnd, baru.KunciSampai));
+            if (berubah > 0)
+            {
+                return;
+            }
+
+            status = await _db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == idUser)
+                .Select(u => new StatusKunci(u.FailedLoginCount, u.LockoutEnd))
+                .SingleAsync();
+        }
     }
 
     // Halaman awal setelah login untuk semua role (T001, T005–T007)
