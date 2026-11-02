@@ -34,8 +34,8 @@ Agar dapat diuji tanpa database, logika tersebut ditulis sebagai **kelas murni**
 | Project uji | `ProyekAkhir.Tests`, terpisah dari project aplikasi dan mereferensikan `ProyekAkhir.csproj` |
 | Platform | .NET SDK 10.0.402, target `net10.0` |
 | Sistem operasi | macOS 27.0.1, Apple Silicon (arm64) |
-| Versi aplikasi yang diuji | commit `67ba9ec` ditambah perubahan Tugas 12.8 (Fase 12: perbaikan hasil uji manual) |
-| Tanggal pengujian | 28 Oktober 2026 (ulang setelah Fase 12; WB-01 s.d. WB-09 tidak berubah) |
+| Versi aplikasi yang diuji | commit `7c1203a` (Fase 13: Iterasi 5 — penguncian akun, CAPTCHA, activity log) |
+| Tanggal pengujian | 2 November 2026 (ulang setelah Iterasi 5; WB-01 s.d. WB-09 tidak berubah) |
 
 ## 3. Hasil pengujian jalur WB-01 s.d. WB-09
 
@@ -92,7 +92,11 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `CariTests` | 10 | Kolom cari Laporan/Stok/Approval: setiap kata harus muncul, total laporan dihitung ulang (Tugas 12.3) |
 | `ExcelLaporanTests` | 5 | Ekspor Excel .xlsx (Tugas 12.4): judul/periode, header tebal, sel tanggal dan angka asli berformat, baris total, teks seperti rumus tetap teks |
 | `ProduksiTanahTests` | 2 | Tonase Produksi Tanah tidak negatif (BR-05) |
-| **Total** | **145** | **145 lulus, 0 gagal** |
+| `KunciLoginTests` | 6 | Iterasi 5: akun dikunci 15 menit setelah 5 kali gagal, login gagal saat terkunci tidak memperpanjang kunci, hitungan mulai lagi setelah kunci habis, pesan jam buka kunci WIB (BR-35, BR-36) |
+| `CaptchaTests` | 14 | Iterasi 5: kode 5 angka acak, pencocokan jawaban (spasi diabaikan), gambar SVG tanpa teks kode, koordinat bertitik desimal (BR-37) |
+| `ActivityLogBuilderTests` | 16 | Iterasi 5: isi log tambah/ubah/hapus, hanya kolom berubah saat ubah, password tidak pernah dicatat (hanya "(diubah)"), kolom audit/lockout diabaikan, `mutasi_stok` hanya saldo awal (BR-38) |
+| `ActivityLogTampilanTests` | 14 | Iterasi 5: tabel nilai sebelum/sesudah, 50 baris per halaman, batas hari WIB untuk filter tanggal (BR-39) |
+| **Total** | **195** | **195 lulus, 0 gagal** |
 
 ## 5. Cara menjalankan ulang
 
@@ -115,4 +119,4 @@ Seluruh jalur whitebox WB-01 s.d. WB-09 lulus. Hasil ini menunjukkan bahwa:
 3. Transaksi yang valid menghasilkan mutasi stok dengan arah dan tonase yang benar. Transaksi yang tidak valid **tidak menghasilkan mutasi sama sekali**, sehingga saldo stok tidak berubah.
 4. Pembentukan Base hanya diterima jika jumlah produk akhir sama dengan jumlah seluruh bahan.
 
-Ditambah 136 unit test pendukung (termasuk perbaikan Fase 12), seluruhnya 145 test lulus tanpa kegagalan. Test T085 (Batu Kotor tanpa stok, draf 23) dihapus karena Batu Kotor kini = Raw (keputusan 29/10/2026).
+Ditambah 186 unit test pendukung (termasuk perbaikan Fase 12 dan fitur Iterasi 5: penguncian akun, CAPTCHA, dan activity log), seluruhnya 195 test lulus tanpa kegagalan. Test T085 (Batu Kotor tanpa stok, draf 23) dihapus karena Batu Kotor kini = Raw (keputusan 29/10/2026).

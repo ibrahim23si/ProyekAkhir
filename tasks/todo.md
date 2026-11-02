@@ -747,12 +747,12 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.9: Panduan, dokumen, log progres
 **Kriteria terima:**
-- [ ] `docs/PANDUAN_UJI_MANUAL.md`: langkah IT5-xx untuk show password, logo, lockout, CAPTCHA, activity log
-- [ ] `docs/hasil-whitebox.txt` dan `docs/PENGUJIAN_WHITEBOX.md` diperbarui bila jumlah test berubah
-- [ ] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md` (status, migration)
-- [ ] Bagian "Keputusan baru untuk laporan" (Gambar 3.21, 3.22, Lampiran A, Lampiran B)
+- [x] `docs/PANDUAN_UJI_MANUAL.md`: langkah IT5-xx untuk show password, logo, lockout, CAPTCHA, activity log — bagian G (IT5-01 s.d. IT5-23); Persiapan + langkah `dotnet ef database update`; A2–A4 kini dengan Kode CAPTCHA; A5 menu SA + Activity Log
+- [x] `docs/hasil-whitebox.txt` dan `docs/PENGUJIAN_WHITEBOX.md` diperbarui bila jumlah test berubah — dibuat ulang dari keluaran asli (9 WB + 195), tabel +4 kelas (`KunciLoginTests` 6, `CaptchaTests` 14, `ActivityLogBuilderTests` 16, `ActivityLogTampilanTests` 14), lingkungan commit `7c1203a`, 2 Nov 2026
+- [x] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md` (status, migration)
+- [x] Bagian "Keputusan baru untuk laporan" (Gambar 3.21, 3.22, Lampiran A, Lampiran B) — `docs/PESAN_PROGRES_ITERASI_5.md` bagian 6–7
 **Ukuran:** S
 
 ### Checkpoint 13
-- [ ] Build · semua test lulus (WB-01 s.d. WB-09 tetap) · panduan uji manual · log progres
+- [x] Build · semua test lulus (WB-01 s.d. WB-09 tetap) · panduan uji manual · log progres — build 0 warning, 195 test, salinan `proyekakhir_uji` dihapus
 - [ ] Commit (dijalankan Baim)

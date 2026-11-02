@@ -119,13 +119,13 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 ## 6. Status terakhir yang terkonfirmasi
 
-Per 2026-11-02: sumber kebenaran sekarang **Laporan Akhir PA draf 31** (Iterasi 5 RAD Tahap 2, pesan di `docs/PESAN_ITERASI_5.md`). **Fase 13 – Iterasi 5** direncanakan (show password, nama + logo PT ITB, penguncian akun 5 kali gagal / 15 menit, CAPTCHA buatan sendiri, Activity Log khusus Super Admin); spesifikasi, `tasks/plan.md`, dan `tasks/todo.md` sudah diperbarui, kode belum diubah.
+Per 2026-11-02: sumber kebenaran sekarang **Laporan Akhir PA draf 31** (Iterasi 5 RAD Tahap 2, pesan di `docs/PESAN_ITERASI_5.md`). **Fase 13 – Iterasi 5 selesai**: tombol tampilkan password, logo PT ITB (navbar hanya ikon, permintaan Baim), penguncian akun 5 kali gagal / 15 menit, CAPTCHA buatan sendiri, Activity Log khusus Super Admin (termasuk saldo awal stok). `dotnet test`: 195 test lulus. Progres dan keputusan untuk laporan: `docs/PESAN_PROGRES_ITERASI_5.md` (berikan ke Claude penulis laporan). Database utama sudah memakai migration `TambahLockoutDanActivityLog` (dicek 2026-11-02). Login kini wajib CAPTCHA; uji manual Iterasi 5 di panduan bagian G (IT5-xx, label sementara).
 
 
 Per 2026-10-29:
 
 - Fase 0 s.d. 9, Fase 11 (penyesuaian draf 23: data master hanya Super Admin, kartu saldo di dashboard; bagian Batu Kotor `non_stok` dibatalkan Tugas 12.8), dan Fase 12 (perbaikan hasil uji manual: titik ribuan rupiah, petunjuk Terima Raw, kolom cari, ekspor Excel, nomor tiket otomatis, gross/tara Produksi, Terima Raw, dan Pembentukan Base; **Batu Kotor = Raw**, material BTK dihapus) selesai. Laporan draf 23 masih memuat BR-34/T085 dan perlu direvisi Baim (lihat `docs/PESAN_REVISI_LAPORAN_BATU_KOTOR.md`). Fase 10: 10.2 dan 10.3 selesai, 10.1 (uji manual) masih berjalan dengan panduan `docs/PANDUAN_UJI_MANUAL.md`.
-- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 145 test lulus, termasuk whitebox WB-01 s.d. WB-09.
+- `dotnet build` sukses tanpa warning; `dotnet test` di `ProyekAkhir.Tests`: 195 test lulus (per 2026-11-02), termasuk whitebox WB-01 s.d. WB-09.
 - Saat menguji lewat HTTP, agent memakai salinan aplikasi di port 5299 (bukan 5215 milik saya) dan mematikannya lagi; uji yang mengubah data massal memakai salinan database, bukan database utama.
 - Setiap keputusan baru agent dilaporkan di bagian "Keputusan baru untuk laporan" agar laporan bisa disesuaikan.
 - Aplikasi terhubung ke PostgreSQL dan diuji lewat HTTP di setiap tugas (rincian di `tasks/todo.md`).
@@ -134,7 +134,8 @@ Per 2026-10-29:
 ## 7. Pekerjaan berikutnya
 
 - Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan keputusan di `tasks/plan.md`. Centang tugas di sana setelah selesai.
-- Fase 13 – Iterasi 5 (draf 31): rencana dikonfirmasi Baim 2026-11-02. Setiap tugas selesai, perbarui `docs/PESAN_PROGRES_ITERASI_5.md` (tabel progres + keputusan baru) agar Claude penulis laporan tahu.
+- Fase 13 – Iterasi 5 (draf 31) selesai 2026-11-02. Jika ada perubahan lanjutan Iterasi 5, perbarui juga `docs/PESAN_PROGRES_ITERASI_5.md` (tabel progres + keputusan baru) agar Claude penulis laporan tahu.
+- Belum dicek di browser asli: tombol mata dan "Ganti kode" (diuji jsdom), tampilan Activity Log dan Login (dicek lewat render Quick Look).
 - Sisa: tindak lanjut hasil uji manual 10.1 dari saya (tangkapan layar / nomor langkah yang tidak sesuai), lalu tutup Fase 10.
 - Belum dicek di browser/Excel: JavaScript (baris dinamis, netto, total, isian yang muncul/tersembunyi, titik ribuan rupiah), grafik dashboard, dan file ekspor Excel .xlsx (menggantikan CSV sejak Tugas 12.4).
 - Model latihan `Pegawai` **tidak dipakai** karena tidak termasuk ruang lingkup. Jangan membuatnya.

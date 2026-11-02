@@ -8,8 +8,9 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 
 1. Docker Desktop menyala dan container `db-proyekakhir` berjalan.
 2. Data demo terisi. Jika belum, jalankan `dotnet run -- demo isi` dari folder project. Data demo berisi juga 21 tiket **Raw (Batu Kotor)** yang dijual langsung dan customer "Umum"; jika data demo dibuat sebelum 29/10/2026, segarkan dengan `dotnet run -- demo hapus` lalu `dotnet run -- demo isi` (perubahan uji manual pada data demo ikut hilang, data lain tidak).
-3. Jalankan aplikasi: `dotnet run`, lalu buka http://localhost:5215.
-4. Akun uji (password lokal tidak ditulis di sini karena file ini ikut git; gunakan password yang diatur Baim):
+3. **Iterasi 5 (sekali saja):** pastikan migration terbaru sudah diterapkan dengan `dotnet ef database update` (menambah kolom penguncian akun di `users` dan tabel `activity_logs`). Jika sudah, perintah ini hanya menampilkan "No migrations were applied". Tanpa migration ini halaman Login error.
+4. Jalankan aplikasi: `dotnet run`, lalu buka http://localhost:5215. Jika aplikasi sudah berjalan sebelum Iterasi 5, hentikan dulu (`Ctrl+C`) lalu jalankan ulang, dan tekan `Cmd+Shift+R` di browser.
+5. Akun uji (password lokal tidak ditulis di sini karena file ini ikut git; gunakan password yang diatur Baim):
 
 | Role | Email |
 |---|---|
@@ -26,10 +27,10 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | No | Langkah | Hasil yang diharapkan | OK | Catatan |
 |---|---|---|---|---|
 | A1 | Buka http://localhost:5215 tanpa login | Diarahkan ke halaman Login | [ ] | |
-| A2 | Login dengan password salah (T002) | "Email atau password tidak sesuai." | [ ] | |
-| A3 | Login dengan email/password kosong (T003, T004) | Pesan wajib isi di bawah kolom | [ ] | |
-| A4 | Login benar sebagai tiap role | Masuk Dashboard; nama dan badge role tampil di kanan atas | [ ] | |
-| A5 | Perhatikan menu tiap role | SA: Dashboard, Stok, Laporan, Data Master, Approval, Target, Pengguna · Admin: Dashboard, Stok, Laporan, Produksi, Timbangan (**tanpa** Data Master, draf 23) · Kasir: Dashboard, Stok, Laporan, Penjualan, Kas | [ ] | |
+| A2 | Login dengan password salah, Kode CAPTCHA diisi benar (T002) | "Email atau password tidak sesuai." | [ ] | |
+| A3 | Login dengan email/password kosong, Kode CAPTCHA diisi benar (T003, T004) | Pesan wajib isi di bawah kolom | [ ] | |
+| A4 | Login benar (email, password, dan Kode CAPTCHA) sebagai tiap role | Masuk Dashboard; nama dan badge role tampil di kanan atas | [ ] | |
+| A5 | Perhatikan menu tiap role | SA: Dashboard, Stok, Laporan, Data Master, Approval, Target, Pengguna, **Activity Log** · Admin: Dashboard, Stok, Laporan, Produksi, Timbangan (**tanpa** Data Master, draf 23) · Kasir: Dashboard, Stok, Laporan, Penjualan, Kas | [ ] | |
 | A6 | Sebagai Kasir, ketik alamat `/ProduksiRaw` (T011, T012) | "Anda tidak memiliki izin untuk mengakses halaman ini." | [ ] | |
 | A7 | Sebagai Admin, ketik alamat `/Laporan/Keuangan?jenis=Kas` (T013) | Akses ditolak | [ ] | |
 | A7a | Sebagai Admin, ketik alamat `/Material` dan `/Customer` (draf 23: data master hanya Super Admin) | Akses ditolak | [ ] | |
@@ -138,6 +139,36 @@ Bagian bertanda 🖥️ **hanya bisa dicek di browser** (JavaScript, grafik, Exc
 | F5 | Setujui penjualan → piutang terbentuk | Super Admin | [ ] |
 | F6 | Lihat piutang, tandai lunas | Kasir | [ ] |
 | F7 | Cek Dashboard: produksi, penjualan, stok berubah sesuai | Super Admin | [ ] |
+
+## G. Iterasi 5: login dan Activity Log (masukan pimpinan 2/11/2026, draf 31)
+
+Nomor **IT5-xx** adalah label sementara; nomor kasus uji T resmi ditentukan di laporan. Mulai sekarang **setiap login wajib mengisi Kode CAPTCHA** (5 angka pada gambar). Untuk langkah penguncian, pakai akun uji (mis. `admin.uji@contoh.com`), **jangan** akun Super Admin, karena akun yang terkunci baru bisa dipakai lagi setelah 15 menit.
+
+| No | Langkah | Hasil yang diharapkan | OK | Catatan |
+|---|---|---|---|---|
+| IT5-01 🖥️ | Halaman Login: ketik password, klik ikon mata di kanan kolom password, lalu klik lagi | Klik pertama: password terlihat, ikon berganti mata dicoret. Klik kedua: tersembunyi lagi. Form tidak terkirim | [ ] | |
+| IT5-02 🖥️ | Perhatikan header halaman Login dan halaman lain setelah login | Tidak ada tulisan "SI Batu Andesit". Navbar hanya berisi **ikon logo ITB** (tanpa tulisan). Halaman Login menampilkan logo lengkap PT Inti Teknosarana Bangun di atas "Masuk ke Sistem". Judul tab: "… - PT Inti Teknosarana Bangun" | [ ] | |
+| IT5-03 🖥️ | Halaman Login: lihat gambar CAPTCHA, ketik sesuatu di Kode CAPTCHA, lalu klik **Ganti kode** | Gambar 5 angka berganti, isian Kode CAPTCHA kosong lagi, halaman tidak dimuat ulang | [ ] | |
+| IT5-04 | Login dengan email dan password benar, Kode CAPTCHA kosong | "Kode CAPTCHA wajib diisi." | [ ] | |
+| IT5-05 | Login dengan email dan password benar, Kode CAPTCHA salah | "Kode CAPTCHA tidak sesuai. Ketik kode yang baru."; gambar berganti; isian CAPTCHA kosong | [ ] | |
+| IT5-06 | Buka halaman Login, hentikan aplikasi (`Ctrl+C`) dan jalankan lagi, lalu kirim form dengan kode dari gambar lama | "Kode CAPTCHA kedaluwarsa. Ketik kode yang baru." | [ ] | |
+| IT5-07 | Akun uji: login dengan password salah (CAPTCHA benar) sebanyak 4 kali, lalu password benar | 4× "Email atau password tidak sesuai."; percobaan ke-5 (benar) masuk Dashboard. Logout | [ ] | |
+| IT5-08 | Akun uji yang sama: password salah (CAPTCHA benar) 5 kali berturut-turut | Kelima-limanya "Email atau password tidak sesuai." (hitungan dari IT5-07 sudah kembali 0 setelah login berhasil) | [ ] | |
+| IT5-09 | Setelah IT5-08, login dengan password **benar** | "Akun dikunci sementara karena 5 kali gagal login berturut-turut. Coba lagi setelah pukul HH:mm WIB." (sekitar 15 menit dari IT5-08) | [ ] | |
+| IT5-10 | Masih terkunci, login dengan password **salah** | Tetap "Email atau password tidak sesuai." (tidak memberi tahu bahwa akun terkunci) | [ ] | |
+| IT5-11 | Login dengan email yang tidak terdaftar | "Email atau password tidak sesuai." | [ ] | |
+| IT5-12 | Akun lain (mis. Kasir) tetap bisa login selama akun uji terkunci | Masuk Dashboard (penguncian per akun) | [ ] | |
+| IT5-13 | Tunggu sampai jam pada IT5-09 lewat, lalu login akun uji dengan password benar | Masuk Dashboard | [ ] | |
+| IT5-14 | Sebagai Admin dan Kasir: cari menu Activity Log, lalu ketik alamat `/ActivityLog` | Menu tidak ada; "Anda tidak memiliki izin untuk mengakses halaman ini." | [ ] | |
+| IT5-15 | Admin: tambah satu Produksi Raw. Super Admin: buka **Activity Log** | Baris teratas: pengguna Admin, role Admin Operasional, aksi **Tambah**, modul Produksi Raw. "Lihat" → semua kolom di "Nilai sesudah", "Nilai sebelum" berisi "-" | [ ] | |
+| IT5-16 | Admin: ubah gross Produksi Raw tadi. Super Admin: buka rinciannya | Aksi **Ubah**; hanya kolom yang berubah (gross, tonase, produktivitas) tampil dan disorot kuning, dengan nilai lama dan baru | [ ] | |
+| IT5-17 | Admin: hapus Produksi Raw tadi. Super Admin: buka rinciannya | Aksi **Hapus**; semua kolom ada di "Nilai sebelum" | [ ] | |
+| IT5-18 | Super Admin: setujui satu Jual Material dan tolak satu lainnya (dengan catatan), lalu buka Activity Log | Baris **Approve** Jual Material + Tambah Laporan Kas (atau Piutang untuk tempo); baris **Tolak** dengan catatan penolakan di nilai sesudah | [ ] | |
+| IT5-19 | Kasir: tandai lunas satu piutang. Super Admin: buka Activity Log | Aksi Ubah modul Piutang, role Kasir, status belum lunas → lunas | [ ] | |
+| IT5-20 | Super Admin: menu Pengguna → Ubah akun uji, isi Password **sama dengan password lamanya** (agar tetap bisa dipakai), simpan, lalu buka rincian di Activity Log | Kolom `password`: "(disembunyikan)" → "(diubah)". Tidak ada teks hash/acak password | [ ] | |
+| IT5-21 | Admin: isi lalu hapus satu Saldo Awal di menu Stok. Super Admin: buka Activity Log | Dua baris modul **Saldo Awal Stok** (Tambah, Hapus). Transaksi lain tidak menambah baris mutasi stok | [ ] | |
+| IT5-22 | Activity Log: coba filter Pengguna = Kasir, Modul = Piutang, Aksi = Ubah, dan rentang tanggal | Hanya baris yang sesuai filter; jumlah aktivitas berubah; tombol Sebelumnya/Berikutnya muncul bila lebih dari 50 baris | [ ] | |
+| IT5-23 | Perhatikan halaman Activity Log dan rinciannya | Tidak ada tombol tambah, ubah, atau hapus di mana pun | [ ] | |
 
 ## Setelah pengujian
 

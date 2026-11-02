@@ -150,8 +150,8 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - [x] 13.6 Activity log otomatis di `SaveChanges` (M)
 - [x] 13.7 Activity log approve/tolak dan tandai lunas (S)
 - [x] 13.8 Halaman Activity Log Super Admin (M)
-- [ ] 13.9 Panduan uji manual, dokumen, log progres (S)
-- [ ] **Checkpoint 13**
+- [x] 13.9 Panduan uji manual, dokumen, log progres (S)
+- [x] **Checkpoint 13**
 
 **Keputusan arsitektur Fase 13:**
 - Activity log dibuat di `ApplicationDbContext` (tempat `IsiAudit`): perubahan dibaca dari `ChangeTracker` sebelum disimpan, lalu baris log ditambahkan **setelah** simpan pertama (supaya `id` data baru sudah ada) dan disimpan dalam transaksi yang sama. Bila pemanggil belum membuka transaksi, `SaveChanges` membukanya sendiri.
