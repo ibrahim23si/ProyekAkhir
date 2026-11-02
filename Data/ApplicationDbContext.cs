@@ -142,19 +142,124 @@ public class ApplicationDbContext : DbContext
         }
     }
 
-    // Audit otomatis (F-19, NF-04). SaveChangesAsync(CancellationToken) dan SaveChanges()
-    // tanpa parameter juga berakhir di dua method ini.
+    // Audit otomatis (F-19, NF-04) dan activity log (Iterasi 5, BR-38). SaveChangesAsync(CancellationToken)
+    // dan SaveChanges() tanpa parameter juga berakhir di dua method ini.
+    // Log ditulis setelah simpan pertama (id data baru baru ada sesudah disimpan), dalam transaksi yang sama:
+    // bila log gagal disimpan, perubahan datanya ikut batal.
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         IsiAudit();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        var calon = KumpulkanCalonLog();
+        if (calon.Count == 0)
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        using var trx = Database.CurrentTransaction is null ? Database.BeginTransaction() : null;
+        var hasil = base.SaveChanges(acceptAllChangesOnSuccess);
+        TambahLog(calon);
+        base.SaveChanges(acceptAllChangesOnSuccess);
+        trx?.Commit();
+        return hasil;
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         IsiAudit();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var calon = KumpulkanCalonLog();
+        if (calon.Count == 0)
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        await using var trx = Database.CurrentTransaction is null ? await Database.BeginTransactionAsync(cancellationToken) : null;
+        var hasil = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        TambahLog(calon);
+        await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (trx is not null)
+        {
+            await trx.CommitAsync(cancellationToken);
+        }
+
+        return hasil;
     }
+
+    // Perubahan yang akan dicatat. Ubah dan hapus dibaca sebelum disimpan (nilai lama hilang setelah simpan).
+    // Tambah dibaca setelah simpan: sebelum itu id dan FK ke data baru lain (mis. detail ke header) masih sementara.
+    private sealed record CalonLog(EntityEntry Entry, AksiLog Aksi, string Modul, IsiLog? Isi, long? DataId);
+
+    private List<CalonLog> KumpulkanCalonLog()
+    {
+        var hasil = new List<CalonLog>();
+
+        // Tanpa pengguna login (seed, data demo, proses login) tidak dicatat
+        if (IdPenggunaLogin() is null || RoleLogin() is null)
+        {
+            return hasil;
+        }
+
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            AksiLog? aksi = entry.State switch
+            {
+                EntityState.Added => AksiLog.Tambah,
+                EntityState.Modified => AksiLog.Ubah,
+                EntityState.Deleted => AksiLog.Hapus,
+                _ => null,
+            };
+            var modul = entry.Metadata.GetTableName();
+            if (aksi is null || modul is null || !ActivityLogBuilder.DicatatModul(modul))
+            {
+                continue;
+            }
+
+            if (aksi == AksiLog.Tambah)
+            {
+                hasil.Add(new CalonLog(entry, AksiLog.Tambah, modul, null, null));
+                continue;
+            }
+
+            var isi = IsiLogDari(entry, aksi.Value);
+            if (isi is not null)
+            {
+                hasil.Add(new CalonLog(entry, aksi.Value, modul, isi, IdData(entry)));
+            }
+        }
+
+        return hasil;
+    }
+
+    private void TambahLog(List<CalonLog> calon)
+    {
+        var sekarang = DateTime.UtcNow;
+        foreach (var c in calon)
+        {
+            var isi = (c.Isi ?? IsiLogDari(c.Entry, c.Aksi))!.Value;
+            ActivityLogs.Add(new ActivityLog
+            {
+                UserId = IdPenggunaLogin()!.Value,
+                Role = RoleLogin()!,
+                Aksi = c.Aksi,
+                Modul = c.Modul,
+                DataId = c.DataId ?? IdData(c.Entry),
+                NilaiSebelum = isi.Sebelum,
+                NilaiSesudah = isi.Sesudah,
+                CreatedAt = sekarang,
+            });
+        }
+    }
+
+    private static IsiLog? IsiLogDari(EntityEntry entry, AksiLog aksi) =>
+        ActivityLogBuilder.Susun(aksi, entry.Properties.Select(p => new KolomData(
+            p.Metadata.GetColumnName(),
+            aksi == AksiLog.Tambah ? null : p.OriginalValue,
+            aksi == AksiLog.Hapus ? null : p.CurrentValue)));
+
+    // Semua tabel memakai kolom id BIGINT
+    private static long IdData(EntityEntry entry) => Convert.ToInt64(entry.Property("Id").CurrentValue);
+
+    // Role saat aktivitas dilakukan (claim Role, mis. "super_admin")
+    private string? RoleLogin() => _httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.Role);
 
     // Kolom audit tiap tabel berbeda (mis. piutang hanya punya updated_by),
     // jadi setiap kolom hanya diisi jika entity tersebut memilikinya.

@@ -74,7 +74,7 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 | 13.3 | Migration kolom lockout + tabel `activity_logs` | **Selesai** (2 Nov): migration `TambahLockoutDanActivityLog`; skema persis seperti bagian 3 pesan ini; akun lama otomatis hitungan 0 dan tidak terkunci |
 | 13.4 | Penguncian akun (BR-35, BR-36) | **Selesai** (2 Nov): 5 kali salah → terkunci 15 menit; berhasil login → hitungan 0; pesan kunci hanya bila password benar |
 | 13.5 | CAPTCHA (BR-37) | **Selesai** (2 Nov): gambar 5 angka acak + tombol "Ganti kode" di bawah isian password; diperiksa sebelum password; sekali pakai |
-| 13.6 | Activity log otomatis (BR-38) | Belum |
+| 13.6 | Activity log otomatis (BR-38) | **Selesai** (2 Nov): tambah/ubah/hapus semua modul tercatat otomatis beserta role; log dan datanya satu transaksi |
 | 13.7 | Activity log approve/tolak dan tandai lunas | Belum |
 | 13.8 | Halaman Activity Log Super Admin (BR-39) | Belum |
 | 13.9 | Panduan uji manual (IT5-xx) dan dokumen | Belum |
@@ -94,3 +94,12 @@ Bagian ini diisi setiap kali ada keputusan teknis kecil yang muncul saat membuat
   - CAPTCHA salah **tidak** menambah hitungan login gagal; hanya password salah (dengan CAPTCHA benar) yang dihitung.
   - Jika halaman login dibuka di dua tab, hanya kode di tab terakhir yang berlaku.
   - Keterbatasan (boleh disebut di batasan sistem bila perlu): CAPTCHA sederhana buatan sendiri masih bisa dipecahkan program yang dibuat khusus; perlindungan utama terhadap penebakan password tetap penguncian akun (BR-35).
+- **13.6:** rincian isi activity log (bisa dipakai di kamus data Lampiran B dan uraian fitur):
+  - Kolom `modul` berisi nama tabel database, mis. `produksi_raw`, `terima_raw_detail`, `users`, `materials`, `lap_kas`. Di halaman Activity Log (13.8) ditampilkan dengan nama yang mudah dibaca.
+  - Isi `nilai_sebelum`/`nilai_sesudah` berupa pasangan *nama kolom: nilai*, contoh ubah Produksi Raw: sebelum `{"gross": 30.00, "tonase": 20.00, "produktivitas_per_jam": 10.00}`, sesudah `{"gross": 35, "tonase": 25, "produktivitas_per_jam": 12.5}`.
+  - Kolom `id`, `created_at`, `created_by`, `updated_at`, `updated_by` tidak dimasukkan ke nilai sebelum/sesudah (sudah tercermin di `data_id`, pengguna, dan waktu log).
+  - Perubahan password tercatat `"password": "(disembunyikan)"` → `"(diubah)"`.
+  - Menyimpan tanpa mengubah apa pun tidak membuat log.
+  - Transaksi berdetail (Terima Raw, Pembentukan Base) menghasilkan satu log per baris: tambah = header + setiap detail; ubah = ubah header + hapus detail lama + tambah detail baru; hapus = header + setiap detail.
+  - Baris yang dibuat otomatis oleh sistem dari aksi pengguna (mis. baris `lap_kas` atau `piutang` saat approval) ikut tercatat atas nama pengguna yang melakukan aksi itu. Pengecualian: `mutasi_stok`.
+  - Data demo (`dotnet run -- demo isi`) tidak membuat log, karena tidak ada pengguna login.
