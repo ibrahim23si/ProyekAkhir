@@ -42,4 +42,9 @@ public static class Format
     // Tanggal hari ini menurut Jakarta, mis. untuk tanggal approval (BR-20)
     // dan nomor transaksi JM-/AK-yyyyMMdd (BR-18, BR-23).
     public static DateOnly HariIniJakarta() => DateOnly.FromDateTime(KeJakarta(DateTime.UtcNow));
+
+    // Pukul 00:00 WIB pada tanggal itu, dalam UTC. Untuk menyaring kolom TIMESTAMPTZ per tanggal Jakarta
+    // (filter tanggal Activity Log): created_at >= AwalHariUtc(dari) && created_at < AwalHariUtc(sampai + 1 hari).
+    public static DateTime AwalHariUtc(DateOnly tanggal) =>
+        TimeZoneInfo.ConvertTimeToUtc(tanggal.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified), Jakarta);
 }

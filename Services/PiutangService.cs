@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProyekAkhir.Data;
+using ProyekAkhir.Models.Entities;
 using ProyekAkhir.Models.Enums;
 
 namespace ProyekAkhir.Services;
@@ -47,6 +48,9 @@ public class PiutangService
     // Mengembalikan false jika piutang tidak ada atau sudah lunas.
     public async Task<bool> TandaiLunasAsync(long id, DateOnly tanggalLunas, long idKasir)
     {
+        // Transaksi agar status dan activity log tersimpan bersama
+        await using var trx = await _db.Database.BeginTransactionAsync();
+
         var berubah = await _db.Piutang
             .Where(p => p.Id == id && p.Status == StatusPiutang.BelumLunas)
             .ExecuteUpdateAsync(s => s
@@ -54,6 +58,17 @@ public class PiutangService
                 .SetProperty(p => p.TanggalLunas, tanggalLunas)
                 .SetProperty(p => p.UpdatedBy, idKasir)
                 .SetProperty(p => p.UpdatedAt, DateTime.UtcNow));
-        return berubah > 0;
+        if (berubah == 0)
+        {
+            return false;
+        }
+
+        // Update bersyarat tidak lewat ChangeTracker, jadi dicatat sendiri (BR-38)
+        _db.CatatAktivitas<Piutang>(AksiLog.Ubah, id,
+            new Dictionary<string, object?> { ["status"] = StatusPiutang.BelumLunas, ["tanggal_lunas"] = null },
+            new Dictionary<string, object?> { ["status"] = StatusPiutang.Lunas, ["tanggal_lunas"] = tanggalLunas });
+        await _db.SaveChangesAsync();
+        await trx.CommitAsync();
+        return true;
     }
 }

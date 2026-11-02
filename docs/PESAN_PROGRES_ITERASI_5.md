@@ -22,7 +22,7 @@ Ini mengisi placeholder di draf 31 dan melengkapi Tabel 3.15 Test dan Masukan Pe
 | 4 | Pesan saat akun terkunci | Pesan "akun dikunci sementara sampai pukul HH:mm" **hanya muncul jika password yang diketik benar**. Jika password salah, tetap muncul pesan umum "Email atau password tidak sesuai." Dengan begitu, orang yang menebak password tidak tahu email mana yang terdaftar |
 | 5 | CAPTCHA salah | Ditolak dengan pesan di bawah isian CAPTCHA, **tidak dihitung** sebagai login gagal. Kode CAPTCHA hanya berlaku sekali |
 | 6 | Nama kolom baru di `users` | `failed_login_count` (jumlah percobaan login gagal) dan `lockout_end` (batas waktu penguncian) |
-| 7 | Yang tidak dicatat di activity log | `password_hash`, `failed_login_count`, `lockout_end` (perubahan password hanya ditandai "(diubah)"); tabel `mutasi_stok` (dibuat sistem dari transaksi sumber yang sudah tercatat); perubahan tanpa pengguna login (seed, data demo, proses login) |
+| 7 | Yang tidak dicatat di activity log | `password_hash`, `failed_login_count`, `lockout_end` (perubahan password hanya ditandai "(diubah)"); tabel `mutasi_stok` (dibuat sistem dari transaksi sumber yang sudah tercatat) **kecuali saldo awal stok**, yang diinput langsung Admin Operasional sehingga tetap dicatat; perubahan tanpa pengguna login (seed, data demo, proses login) |
 | 8 | Isi nilai sebelum/sesudah | Tambah = semua kolom (sesudah); ubah = **hanya kolom yang berubah**; hapus = semua kolom (sebelum). Baris detail (mis. detail Terima Raw) dicatat per baris |
 | 9 | Logo | Logo PT ITB dari Baim menggantikan tulisan "SI Batu Andesit" |
 
@@ -75,8 +75,8 @@ Jumlah tabel database bertambah dari 18 menjadi **19**.
 | 13.4 | Penguncian akun (BR-35, BR-36) | **Selesai** (2 Nov): 5 kali salah → terkunci 15 menit; berhasil login → hitungan 0; pesan kunci hanya bila password benar |
 | 13.5 | CAPTCHA (BR-37) | **Selesai** (2 Nov): gambar 5 angka acak + tombol "Ganti kode" di bawah isian password; diperiksa sebelum password; sekali pakai |
 | 13.6 | Activity log otomatis (BR-38) | **Selesai** (2 Nov): tambah/ubah/hapus semua modul tercatat otomatis beserta role; log dan datanya satu transaksi |
-| 13.7 | Activity log approve/tolak dan tandai lunas | Belum |
-| 13.8 | Halaman Activity Log Super Admin (BR-39) | Belum |
+| 13.7 | Activity log approve/tolak dan tandai lunas | **Selesai** (2 Nov): approve/tolak Jual Material dan aju kas, serta tandai lunas piutang, tercatat; keputusan ganda tidak tercatat dua kali |
+| 13.8 | Halaman Activity Log Super Admin (BR-39) | **Selesai** (2 Nov): menu "Activity Log" khusus Super Admin; daftar + filter + halaman detail; tidak ada ubah/hapus |
 | 13.9 | Panduan uji manual (IT5-xx) dan dokumen | Belum |
 
 ## 6. Keputusan baru dari pengerjaan kode
@@ -103,3 +103,15 @@ Bagian ini diisi setiap kali ada keputusan teknis kecil yang muncul saat membuat
   - Transaksi berdetail (Terima Raw, Pembentukan Base) menghasilkan satu log per baris: tambah = header + setiap detail; ubah = ubah header + hapus detail lama + tambah detail baru; hapus = header + setiap detail.
   - Baris yang dibuat otomatis oleh sistem dari aksi pengguna (mis. baris `lap_kas` atau `piutang` saat approval) ikut tercatat atas nama pengguna yang melakukan aksi itu. Pengecualian: `mutasi_stok`.
   - Data demo (`dotnet run -- demo isi`) tidak membuat log, karena tidak ada pengguna login.
+- **13.7:** contoh log keputusan (bisa dipakai di uraian fitur atau hasil pengujian):
+  - Approve Jual Material tempo menghasilkan dua log: `approve jual_material` (`{"status": "pending"}` → `{"status": "approved"}`) dan `tambah piutang`. Approve tunai/transfer/deposito: `approve jual_material` + `tambah lap_kas` (debit). Approve aju kas: `approve aju_kas` + `tambah lap_kas` (kredit).
+  - Tolak: `tolak` dengan nilai sesudah `{"status": "rejected", "catatan_reject": "…"}`.
+  - Tandai lunas piutang oleh Kasir dicatat sebagai **ubah** (`belum_lunas` → `lunas` + tanggal lunas). Aksi `approve`/`tolak` khusus untuk keputusan Super Admin.
+  - Penolakan Jual Material/aju kas dan tandai lunas kini juga berjalan dalam satu transaksi database bersama log-nya (sebelumnya satu perintah update tanpa transaksi). Ini menguatkan NF-03 tanpa mengubah perilaku yang terlihat pengguna.
+- **13.8:** rincian halaman untuk use case **Melihat Activity Log** (Lampiran A) dan rancangan antarmuka:
+  - Menu **"Activity Log"** di navbar Super Admin (setelah "Pengguna"). Admin Operasional dan Kasir tidak melihat menunya; jika membuka alamatnya langsung, muncul "Anda tidak memiliki izin untuk mengakses halaman ini."
+  - Halaman daftar: filter **Dari, Sampai** (tanggal WIB; bawaan = awal bulan berjalan s.d. hari ini), **Pengguna**, **Modul**, **Aksi**, tombol "Tampilkan"; jumlah aktivitas; tabel kolom Waktu (WIB), Pengguna, Role, Aksi (label berwarna), Modul, ID Data, tombol "Lihat"; 50 baris per halaman dengan tombol Sebelumnya/Berikutnya; terbaru di atas.
+  - Halaman **Rincian Activity Log**: waktu, pengguna (nama dan email), role saat aktivitas, aksi, modul, ID data, lalu tabel *Kolom – Nilai sebelum – Nilai sesudah* (kolom yang berubah disorot kuning).
+  - Nama modul yang tampil: Pengguna, Material, Customer, Supplier, Transporter, Target, Produksi Raw, Produksi Tanah, Terima Raw, Terima Raw (detail), Pembentukan Base, Pembentukan Base (detail), Saldo Awal Stok, Timbangan, Jual Material, Piutang, Aju Kas, Laporan Kas.
+  - **Keputusan baru:** saldo awal stok ikut dicatat (lihat keputusan no. 7), karena merupakan input Admin Operasional, bukan mutasi otomatis.
+  - Header aplikasi (navbar) kini **hanya logo ITB tanpa tulisan nama PT** (permintaan Baim 2 Nov). Logo lengkap dengan tulisan nama tetap tampil di halaman Login. Footer tetap "© 2026 - PT. Inti Teknosarana Bangun".

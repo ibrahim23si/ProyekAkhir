@@ -726,19 +726,23 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 
 ### Tugas 13.7: Activity log approve/tolak dan tandai lunas
 **Kriteria terima:**
-- [ ] Setujui/tolak Jual Material dan aju kas tercatat `approve`/`tolak` (status sebelum/sesudah, catatan penolakan) di transaksi yang sama
-- [ ] Tandai lunas piutang tercatat `ubah`
-- [ ] Baris `lap_kas`/`piutang` yang dibuat approval tercatat `tambah` lewat 13.6
+- [x] Setujui/tolak Jual Material dan aju kas tercatat `approve`/`tolak` (status sebelum/sesudah, catatan penolakan) di transaksi yang sama — `ApplicationDbContext.CatatAktivitas<T>()` (modul diambil dari nama tabel entity); **tolak** Jual Material/aju kas kini dibungkus transaksi (sebelumnya satu `ExecuteUpdate` tanpa transaksi)
+- [x] Tandai lunas piutang tercatat `ubah` — `{"status": "belum_lunas", "tanggal_lunas": null}` → `{"status": "lunas", "tanggal_lunas": "…"}`, juga dibungkus transaksi
+- [x] Baris `lap_kas`/`piutang` yang dibuat approval tercatat `tambah` lewat 13.6
 **Verifikasi:** HTTP di salinan database; keputusan ganda (T057) tidak membuat log kedua
+**Hasil:** build 0 warning, 180 unit test lulus (+1 `Json_UntukApproval_EnumMenjadiTeksDatabase`). HTTP (port 5299 → salinan): Kasir tambah aju kas → `tambah aju_kas`; SA setujui JM tempo → `approve jual_material` + `tambah piutang`; setujui JM tunai → `approve` + `tambah lap_kas` debit; tolak JM → `tolak` dengan `catatan_reject`; setujui aju kas → `approve` + `tambah lap_kas` kredit; tolak aju kas → `tolak`; Kasir tandai lunas → `ubah piutang`; semua role tercatat benar. Setujui/tolak/tandai lunas **kedua kali** → tidak ada log baru (1 log per keputusan). Atomik: constraint uji menolak log `jual_material` → tolak 500, status tetap `pending`. Log aplikasi tanpa error.
 **Ukuran:** S
 
 ### Tugas 13.8: Halaman Activity Log Super Admin (BR-39)
 **Kriteria terima:**
-- [ ] `ActivityLogController` `[Authorize(Roles = super_admin)]`, menu sendiri di `_Layout`; admin & kasir → AksesDitolak
-- [ ] Daftar terbaru dulu: waktu (WIB), pengguna, role, aksi, modul (nama ramah), id data; filter tanggal, pengguna, modul, aksi; dibagi per halaman
-- [ ] Detail: tabel nilai sebelum dan sesudah per kolom
-- [ ] Tidak ada tombol, action, atau route ubah/hapus
+- [x] `ActivityLogController` `[Authorize(Roles = super_admin)]`, menu sendiri di `_Layout`; admin & kasir → AksesDitolak
+- [x] Daftar terbaru dulu: waktu (WIB), pengguna, role, aksi, modul (nama ramah), id data; filter tanggal, pengguna, modul, aksi; dibagi per halaman — 50 per halaman (`ActivityLogTampilan`), periode default bulan berjalan, batas hari WIB lewat `Format.AwalHariUtc`, pilihan modul = modul yang pernah tercatat (`Label.Modul`), badge warna per aksi
+- [x] Detail: tabel nilai sebelum dan sesudah per kolom — kolom yang berubah disorot pada aksi ubah/approve/tolak
+- [x] Tidak ada tombol, action, atau route ubah/hapus — hanya dua action `[HttpGet]`
+- [x] **Tambahan:** saldo awal stok (`mutasi_stok` bersumber `saldo_awal`) ikut dicatat; mutasi otomatis lain tetap tidak — celah 13.6 yang ditemukan saat menyusun nama modul
+- [x] **Permintaan Baim:** navbar hanya logo (tanpa tulisan nama PT); nama PT dipindah ke `alt` gambar
 **Verifikasi:** HTTP per role; filter dicek terhadap query SQL di salinan database
+**Hasil:** build 0 warning, 195 unit test lulus (+15: `ActivityLogTampilanTests` 14, `DicatatModul_MutasiHanyaSaldoAwal` diperluas). HTTP (port 5299 → salinan): admin/kasir `/ActivityLog` dan `/Detail` → AksesDitolak, menu tidak tampil; SA 200; GET Edit/Delete/Create → 404, POST Index/Detail/Delete → 405. Saldo awal BAY tambah/ubah/hapus → 3 log `mutasi_stok` (label "Saldo Awal Stok"). Dengan 123 log uji sementara (dihapus lagi): 7 kombinasi filter **sama dengan SQL**; log 23:59:59 WIB masuk 31 Okt, 00:00 WIB masuk 1 Nov; 120 log → 3 halaman (50/50/20), filter terbawa saat pindah halaman, `halaman=99`/`-5` dibatasi; urutan terbaru dulu; detail berisi `<script>` tampil ter-encode; detail ubah pengguna → name + password "(disembunyikan)/(diubah)"; id tak ada → 404. Tampilan dicek visual (Quick Look + Bootstrap lokal): daftar, detail, Login; filter Aksi semula terpotong → lebar kolom diperbaiki. Log aplikasi tanpa error.
 **Ukuran:** M
 
 ### Tugas 13.9: Panduan, dokumen, log progres

@@ -23,6 +23,14 @@ public class ApprovalService
 
     private readonly ApplicationDbContext _db;
 
+    // Isi nilai sebelum/sesudah activity log untuk keputusan approval (BR-38)
+    private static readonly Dictionary<string, object?> StatusSebelum = Status(StatusApproval.Pending);
+
+    private static Dictionary<string, object?> Status(StatusApproval status) => new() { ["status"] = status };
+
+    private static Dictionary<string, object?> Ditolak(string catatan) =>
+        new() { ["status"] = StatusApproval.Rejected, ["catatan_reject"] = catatan.Trim() };
+
     public ApprovalService(ApplicationDbContext db)
     {
         _db = db;
@@ -43,6 +51,9 @@ public class ApprovalService
         {
             return await AdaAsync(id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
         }
+
+        // Update bersyarat tidak lewat ChangeTracker, jadi dicatat sendiri (BR-38)
+        _db.CatatAktivitas<JualMaterial>(AksiLog.Approve, id, StatusSebelum, Status(StatusApproval.Approved));
 
         var data = await _db.JualMaterial.AsNoTracking().SingleAsync(j => j.Id == id);
         if (data.MetodeBayar == MetodeBayar.Tempo)
@@ -80,6 +91,9 @@ public class ApprovalService
             throw new ArgumentException("Catatan penolakan wajib diisi.", nameof(catatan));
         }
 
+        // Transaksi agar status dan activity log tersimpan bersama
+        await using var trx = await _db.Database.BeginTransactionAsync();
+
         var berubah = await _db.JualMaterial
             .Where(j => j.Id == id && j.Status == StatusApproval.Pending)
             .ExecuteUpdateAsync(s => s
@@ -92,6 +106,9 @@ public class ApprovalService
             return await AdaAsync(id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
         }
 
+        _db.CatatAktivitas<JualMaterial>(AksiLog.Tolak, id, StatusSebelum, Ditolak(catatan));
+        await _db.SaveChangesAsync();
+        await trx.CommitAsync();
         return HasilApproval.Berhasil;
     }
 
@@ -110,6 +127,8 @@ public class ApprovalService
         {
             return await _db.AjuKas.AnyAsync(a => a.Id == id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
         }
+
+        _db.CatatAktivitas<AjuKas>(AksiLog.Approve, id, StatusSebelum, Status(StatusApproval.Approved));
 
         var data = await _db.AjuKas.AsNoTracking().SingleAsync(a => a.Id == id);
         _db.LapKas.Add(new LapKas
@@ -134,6 +153,8 @@ public class ApprovalService
             throw new ArgumentException("Catatan penolakan wajib diisi.", nameof(catatan));
         }
 
+        await using var trx = await _db.Database.BeginTransactionAsync();
+
         var berubah = await _db.AjuKas
             .Where(a => a.Id == id && a.Status == StatusApproval.Pending)
             .ExecuteUpdateAsync(s => s
@@ -146,6 +167,9 @@ public class ApprovalService
             return await _db.AjuKas.AnyAsync(a => a.Id == id) ? HasilApproval.BukanPending : HasilApproval.TidakDitemukan;
         }
 
+        _db.CatatAktivitas<AjuKas>(AksiLog.Tolak, id, StatusSebelum, Ditolak(catatan));
+        await _db.SaveChangesAsync();
+        await trx.CommitAsync();
         return HasilApproval.Berhasil;
     }
 

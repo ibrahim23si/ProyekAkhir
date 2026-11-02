@@ -27,8 +27,10 @@ public static class ActivityLogBuilder
         "id", "created_at", "created_by", "updated_at", "updated_by", "failed_login_count", "lockout_end",
     ];
 
-    // mutasi_stok dibuat sistem dari transaksi sumber yang sudah tercatat; activity_logs tidak mencatat dirinya sendiri
-    private static readonly HashSet<string> ModulTidakDicatat = ["mutasi_stok", "activity_logs"];
+    public const string ModulMutasi = "mutasi_stok";
+
+    // activity_logs tidak mencatat dirinya sendiri
+    private static readonly HashSet<string> ModulTidakDicatat = ["activity_logs"];
 
     private static readonly JsonSerializerOptions OpsiJson = new()
     {
@@ -36,7 +38,10 @@ public static class ActivityLogBuilder
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static bool DicatatModul(string modul) => !ModulTidakDicatat.Contains(modul);
+    // mutasi_stok dibuat sistem dari transaksi sumber yang sudah tercatat, kecuali saldo awal stok
+    // yang diinput langsung oleh Admin Operasional (sumber_tipe saldo_awal)
+    public static bool DicatatModul(string modul, bool saldoAwal = false) =>
+        !ModulTidakDicatat.Contains(modul) && (modul != ModulMutasi || saldoAwal);
 
     // Tambah = semua kolom (sesudah); ubah = kolom yang nilainya berubah; hapus = semua kolom (sebelum).
     // Null jika tidak ada yang perlu dicatat (mis. ubah yang hanya menyentuh kolom audit atau lockout).
@@ -91,7 +96,8 @@ public static class ActivityLogBuilder
         };
     }
 
-    public static string Json(IReadOnlyDictionary<string, object?> nilai) => JsonSerializer.Serialize(nilai, OpsiJson);
+    public static string Json(IReadOnlyDictionary<string, object?> nilai) =>
+        JsonSerializer.Serialize(nilai.ToDictionary(p => p.Key, p => Nilai(p.Value)), OpsiJson);
 
     // Enum dicatat sama seperti di database, mis. "admin_operasional"
     private static object? Nilai(object? nilai) => nilai is Enum e ? NamaSnakeCase.ToSnakeCase(e.ToString()) : nilai;

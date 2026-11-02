@@ -1,0 +1,51 @@
+@using ProyekAkhir.Services
+@model ProyekAkhir.Models.Entities.ActivityLog
+@{
+    ViewData["Title"] = "Rincian Activity Log";
+    var baris = (List<BarisNilai>)ViewBag.Baris;
+}
+
+<h1 class="h4 mb-3">Rincian Activity Log</h1>
+
+<dl class="row mb-4">
+    <dt class="col-sm-3">Waktu (WIB)</dt>
+    <dd class="col-sm-9">@Format.Waktu(Model.CreatedAt)</dd>
+    <dt class="col-sm-3">Pengguna</dt>
+    <dd class="col-sm-9">@Model.User?.Name (@Model.User?.Email)</dd>
+    <dt class="col-sm-3">Role saat aktivitas</dt>
+    <dd class="col-sm-9">@Roles.NamaTampilan(Model.Role)</dd>
+    <dt class="col-sm-3">Aksi</dt>
+    <dd class="col-sm-9"><span class="badge @Label.AksiBadge(Model.Aksi)">@Label.Aksi(Model.Aksi)</span></dd>
+    <dt class="col-sm-3">Modul</dt>
+    <dd class="col-sm-9">@Label.Modul(Model.Modul) <span class="text-muted small">(@Model.Modul)</span></dd>
+    <dt class="col-sm-3">ID Data</dt>
+    <dd class="col-sm-9">@Model.DataId</dd>
+</dl>
+
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Kolom</th>
+                <th>Nilai sebelum</th>
+                <th>Nilai sesudah</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (baris.Count == 0)
+            {
+                <tr><td colspan="3" class="text-center text-muted">Tidak ada nilai yang dicatat.</td></tr>
+            }
+            @foreach (var b in baris)
+            {
+                <tr class="@(b.Berubah && Model.Aksi != ProyekAkhir.Models.Enums.AksiLog.Tambah && Model.Aksi != ProyekAkhir.Models.Enums.AksiLog.Hapus ? "table-warning" : "")">
+                    <td><code>@b.Kolom</code></td>
+                    <td class="text-break">@b.Sebelum</td>
+                    <td class="text-break">@b.Sesudah</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Kembali</a>

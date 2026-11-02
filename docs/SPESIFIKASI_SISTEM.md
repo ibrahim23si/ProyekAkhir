@@ -290,7 +290,7 @@ Sumber kebenaran: **Laporan Akhir PA draf 31** (diperbarui dari draf 23 pada 202
 - **BR-37 (CAPTCHA):** form login memuat CAPTCHA buatan sendiri di server (tanpa internet dan tanpa akun Google): gambar kode angka acak, jawabannya disimpan di session dan hanya berlaku satu kali. CAPTCHA diperiksa sebelum password; CAPTCHA salah tidak dihitung sebagai login gagal.
 - **BR-38 (activity log otomatis):** aktivitas **tambah, ubah, hapus, approve, tolak** oleh pengguna yang login dicatat di `activity_logs` dalam transaksi database yang sama dengan perubahan datanya. Isi: pengguna, role saat itu (teks), modul (nama tabel), id data, nilai sebelum dan sesudah (`jsonb`), waktu.
   - `password_hash`, `failed_login_count`, dan `lockout_end` **tidak pernah** dicatat; perubahan password hanya ditandai `"password": "(diubah)"`.
-  - `mutasi_stok` tidak dicatat terpisah (dibuat sistem dari transaksi sumber, yang sudah tercatat).
+  - `mutasi_stok` tidak dicatat terpisah (dibuat sistem dari transaksi sumber, yang sudah tercatat), **kecuali saldo awal stok** (`sumber_tipe = saldo_awal`) yang diinput langsung Admin Operasional *(Tugas 13.8)*.
   - Perubahan tanpa pengguna login (seed, data demo, proses login) tidak dicatat.
 - **BR-39 (activity log hanya dibaca):** hanya Super Admin yang bisa melihat, dengan filter tanggal, pengguna, modul, dan aksi. Tidak ada halaman atau aksi ubah/hapus.
 
@@ -588,6 +588,7 @@ RAW dan TNH dikunci: kategori dan kelompok tidak bisa diubah, dan tidak bisa din
 |---|---|
 | `AkunController` | Login (email, password dengan tombol tampilkan/sembunyikan, CAPTCHA), Logout, AksesDitolak |
 | `PenggunaController` | Index, Create, Edit (password opsional saat edit), Nonaktifkan |
+| `ActivityLogController` | Index (filter tanggal WIB, pengguna, modul, aksi; 50 per halaman), Detail (nilai sebelum/sesudah). Hanya GET, khusus Super Admin |
 | `MaterialController`, `CustomerController`, `SupplierController`, `TransporterController` | Index (cari), Create, Edit, Nonaktifkan/Aktifkan |
 | `TargetController` | Index, Create, Edit, Delete |
 | `ProduksiRawController` | Index (filter tanggal dan sumber), Create, Edit, Delete. Field supplier dan jam tampil atau tersembunyi sesuai sumber, dengan validasi server tetap berlaku |
@@ -799,8 +800,8 @@ Masukan pimpinan PT ITB pada pertemuan 2 November 2026 (Tabel 3.15). Keputusan B
 - [x] Migration: kolom `failed_login_count`, `lockout_end` di `users` dan tabel `activity_logs`.
 - [x] Penguncian akun sementara (BR-35, BR-36).
 - [x] CAPTCHA di form login (BR-37).
-- [ ] Activity log otomatis untuk tambah/ubah/hapus, serta approve/tolak yang memakai update bersyarat (BR-38).
-- [ ] Halaman Activity Log Super Admin dengan filter, tanpa ubah/hapus (BR-39).
+- [x] Activity log otomatis untuk tambah/ubah/hapus, serta approve/tolak yang memakai update bersyarat (BR-38).
+- [x] Halaman Activity Log Super Admin dengan filter, tanpa ubah/hapus (BR-39).
 - [ ] Unit test, panduan uji manual, dokumen whitebox, log progres.
 
 **Selesai jika:** semua unit test lulus (WB-01 s.d. WB-09 tetap), migration diuji di salinan database, akun terkunci setelah 5 kali gagal dan terbuka setelah 15 menit, aktivitas tiap role tercatat dan hanya terlihat oleh Super Admin.

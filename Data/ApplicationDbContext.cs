@@ -208,7 +208,8 @@ public class ApplicationDbContext : DbContext
                 _ => null,
             };
             var modul = entry.Metadata.GetTableName();
-            if (aksi is null || modul is null || !ActivityLogBuilder.DicatatModul(modul))
+            var saldoAwal = entry.Entity is MutasiStok { SumberTipe: SumberTipe.SaldoAwal };
+            if (aksi is null || modul is null || !ActivityLogBuilder.DicatatModul(modul, saldoAwal))
             {
                 continue;
             }
@@ -254,6 +255,32 @@ public class ApplicationDbContext : DbContext
             p.Metadata.GetColumnName(),
             aksi == AksiLog.Tambah ? null : p.OriginalValue,
             aksi == AksiLog.Hapus ? null : p.CurrentValue)));
+
+    // Mencatat aktivitas yang tidak lewat ChangeTracker, mis. approve/tolak dan tandai lunas yang memakai
+    // update bersyarat (ExecuteUpdate). Baris log ikut tersimpan pada SaveChanges berikutnya, jadi pemanggil
+    // menjalankannya di dalam transaksi yang sama dengan perubahannya (BR-38).
+    public void CatatAktivitas<TEntity>(AksiLog aksi, long dataId,
+        IReadOnlyDictionary<string, object?>? sebelum, IReadOnlyDictionary<string, object?>? sesudah)
+    {
+        var idPengguna = IdPenggunaLogin();
+        var role = RoleLogin();
+        if (idPengguna is null || role is null)
+        {
+            return;
+        }
+
+        ActivityLogs.Add(new ActivityLog
+        {
+            UserId = idPengguna.Value,
+            Role = role,
+            Aksi = aksi,
+            Modul = Model.FindEntityType(typeof(TEntity))!.GetTableName()!,
+            DataId = dataId,
+            NilaiSebelum = sebelum is null ? null : ActivityLogBuilder.Json(sebelum),
+            NilaiSesudah = sesudah is null ? null : ActivityLogBuilder.Json(sesudah),
+            CreatedAt = DateTime.UtcNow,
+        });
+    }
 
     // Semua tabel memakai kolom id BIGINT
     private static long IdData(EntityEntry entry) => Convert.ToInt64(entry.Property("Id").CurrentValue);
