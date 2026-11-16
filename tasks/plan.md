@@ -159,6 +159,29 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 - Aturan "kolom apa yang dicatat" dibuat kelas murni agar bisa diuji tanpa database (pola sama dengan `MutasiBuilder`).
 - CAPTCHA tanpa paket tambahan: angka digambar sebagai garis SVG (bukan teks), sehingga kode tidak bisa dibaca langsung dari HTML. Jawaban disimpan di session (`AddSession`), sekali pakai.
 
+### Fase 14 – Security Testing (2026-11-16)
+Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
+- [ ] 14.1 Pindahkan skrip inline ke file `wwwroot/js/` (S)
+- [ ] 14.2 Ganti atribut `style` dengan class CSS (XS)
+- [ ] 14.3 Middleware header keamanan (S)
+- [ ] 14.4 Password tidak kembali ke `value` + periksa halaman tanpa pelanggaran CSP (S)
+- [ ] 14.5 Fondasi integration test: `WebApplicationFactory`, database uji, CAPTCHA tetap (M)
+- [ ] 14.6 Kasus uji ST-01 s.d. ST-12 (M)
+- [ ] 14.7 ZAP baseline sesudah dan perbandingan (ST-13) (XS)
+- [ ] 14.8 Dokumen progres, panduan, whitebox, log (S)
+- [ ] **Checkpoint 14**
+
+**Keputusan arsitektur Fase 14 (usulan, menunggu konfirmasi Baim):**
+- Header keamanan dipasang di **satu middleware** `Helpers/HeaderKeamanan.cs` (dipanggil `app.UseHeaderKeamanan()`), diletakkan paling awal di pipeline supaya berlaku juga untuk file statis, halaman error, dan halaman status 404/400. Nilai header ditulis sebagai konstanta di satu tempat, sehingga test dan dokumen mengutip sumber yang sama.
+- CSP persis seperti pesan: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'`. **Tanpa `'unsafe-inline'` dan tanpa nonce**: semua skrip menjadi file statis.
+- Data grafik dashboard dikirim dalam `<script type="application/json" id="data-dashboard">` (blok data, tidak dijalankan browser sehingga tidak dihalangi CSP), lalu dibaca `JSON.parse` di `wwwroot/js/dashboard.js`. Isinya tetap dari `Json.Serialize` (meng-encode `<` sehingga aman dari penutupan tag).
+- Lebar progress bar (nilai dihitung server) diatur skrip lewat `element.style.width` dari `data-persen`. Mengubah gaya lewat JavaScript (CSSOM) tidak dihalangi `style-src 'self'`; yang dihalangi hanya atribut `style="..."` dan tag `<style>`. Persentase tetap tampil sebagai teks bila JavaScript mati.
+- `<script type="importmap"></script>` kosong di `_Layout` dihapus: tidak dipakai, dan sebagai skrip inline akan memunculkan pelanggaran CSP.
+- Tambahan dari `.agents/references/security-checklist.md`: `Referrer-Policy: strict-origin-when-cross-origin` (dilaporkan sebagai keputusan baru). HSTS sudah aktif di luar Development, tidak diubah. Cookie login/session tetap `HttpOnly` + `SameSite=Lax` bawaan; `Secure` wajib tidak dipaksakan karena aplikasi lokal berjalan di HTTP.
+- Integration test memakai `WebApplicationFactory<Program>` (paket `Microsoft.AspNetCore.Mvc.Testing` versi 10.0.x **di project test saja**). Aplikasi hanya perlu satu baris `public partial class Program;` agar kelas `Program` terlihat dari project test.
+- Database integration test: **PostgreSQL asli, bukan InMemory**, karena update bersyarat (`ExecuteUpdate`) penguncian akun, sequence nomor tiket, dan `jsonb` activity log tidak didukung InMemory. Database terpisah `proyekakhir_uji_keamanan` di container yang sama, dibuat lewat migration saat test mulai dan dihapus saat selesai. Fixture **menolak berjalan** bila nama database sama dengan `proyekakhir`.
+- CAPTCHA saat test: jawaban tersimpan di session server dan tidak bisa dibaca dari luar. Usulan: pembuatan kode CAPTCHA dipindah ke service kecil yang didaftarkan di DI (`PembuatKodeCaptcha`), lalu di test diganti dengan kode tetap. Perilaku aplikasi tidak berubah. Pemeriksaan jawaban (`Captcha.Cocok`) tetap kode asli.
+
 ## Risiko dan mitigasi
 
 | Risiko | Dampak | Mitigasi |
@@ -175,6 +198,11 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 | Password atau hash bocor ke activity log | Tinggi | Daftar kolom terlarang di kelas murni + unit test; cek isi `jsonb` di salinan database |
 | Super Admin terkunci dan tidak ada yang bisa membuka | Sedang | Kunci otomatis habis 15 menit; tidak ada buka kunci manual (di luar laporan) |
 | Session hilang (aplikasi restart) saat form login terbuka | Rendah | Pesan "Kode CAPTCHA kedaluwarsa" + kode baru, bukan error |
+| CSP memblokir skrip, grafik, atau tampilan setelah diaktifkan | Tinggi | Pindahkan skrip dan gaya dulu (14.1, 14.2), baru aktifkan CSP (14.3); cek tidak ada `<script>` tanpa `src` dan `style="` di `Views/`; console browser asli dicek Baim |
+| COEP `require-corp` memblokir sumber daya | Rendah | Semua skrip, CSS, gambar, dan font berasal dari origin sendiri; bila ada yang terblokir, lapor ke Baim dulu, tidak diam-diam dilonggarkan |
+| Integration test menyentuh database utama | Tinggi | Database uji bernama lain; fixture menolak berjalan bila namanya `proyekakhir`; dihapus setelah test |
+| Hasil ZAP sesudah tidak sebanding dengan sebelum | Sedang | Perintah, konfigurasi, dan target sama (`host.docker.internal:5215`, aplikasi Baim) |
+| Hasil uji keamanan ditulis tanpa dijalankan | Tinggi | Setiap ST-xx di dokumen merujuk nama test atau keluaran asli; yang tidak dijalankan ditulis "belum dijalankan" |
 
 ## Pertanyaan terbuka (perlu jawaban Baim)
 
@@ -188,3 +216,7 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
 6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).
 7. ~~**Nopol untuk Raw dari supplier?**~~ **Diputuskan Baim 2026-10-25: ya, perlu dicatat.** Perubahan skema `produksi_raw` (kolom `nopol`) + migration baru; Lampiran B perlu direvisi Baim. Diputuskan: wajib untuk tambang maupun supplier (tugas 4.8, selesai). (2026-10-21) Perusahaan minta nopol (plat BM) tercatat. Nopol **sudah** ada di tiket Timbangan (Lampiran B `timbangan.nopol`, BR-11 wajib) untuk semua material keluar. **Perlu dikonfirmasi Baim ke perusahaan:** apakah truk yang membawa Raw **masuk** dari supplier juga perlu dicatat nopolnya? Jika ya, ini perubahan skema (`produksi_raw`) dan Lampiran B.
+8. **Fase 14 – Integration test (ST-01 s.d. ST-12):** boleh membuat database uji terpisah `proyekakhir_uji_keamanan` di container `db-proyekakhir` (dibuat dan dihapus otomatis oleh test)? Alternatifnya ST-xx hanya dijalankan manual oleh Baim dengan panduan bagian H.
+9. **Fase 14 – CAPTCHA di test:** boleh pembuatan kode CAPTCHA dipindah ke service DI kecil agar test bisa memakai kode tetap (perilaku aplikasi sama)?
+10. **Fase 14 – Scan ZAP "sesudah":** dijalankan Baim di aplikasinya (port 5215, sama dengan scan sebelum), atau agent menjalankannya dengan perintah yang sama?
+11. **Fase 14 – Pemeriksaan browser:** di Mac ini belum ada browser headless. Pemeriksaan console CSP dilakukan Baim di browser asli (agent memberi daftar halaman), atau agent memasang Playwright + Chromium di scratchpad untuk memeriksanya otomatis?

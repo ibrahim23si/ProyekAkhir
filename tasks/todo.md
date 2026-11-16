@@ -756,3 +756,97 @@ Masukan pimpinan PT ITB pada 2 November 2026 (Tabel 3.15 Test dan Masukan Penggu
 ### Checkpoint 13
 - [x] Build · semua test lulus (WB-01 s.d. WB-09 tetap) · panduan uji manual · log progres — build 0 warning, 195 test, salinan `proyekakhir_uji` dihapus
 - [ ] Commit (dijalankan Baim)
+
+---
+
+## Fase 14 – Security Testing (pengujian keempat, 2026-11-16)
+
+Atas arahan dosen, laporan menambah Security Testing (pesan `docs/PESAN_SECURITY_TESTING.md`). ZAP baseline pertama 16 November 2026: **0 FAIL, 9 WARN, 59 PASS** (`docs/security/zap-baseline-sebelum.*`): Medium = CSP (10038), anti-clickjacking (10020); Low = X-Content-Type-Options (10021), Permissions-Policy (10063), COOP/CORP/COEP (90004); Info = 10031, 10049, 10111, 10112. Kasus uji keamanan memakai label sementara **ST-xx**. **Hasil hanya ditulis setelah benar-benar dijalankan.**
+
+### Tugas 14.1: Pindahkan skrip inline ke file JavaScript
+**Kriteria terima:**
+- [ ] Skrip inline `JualMaterial/Form`, `ProduksiRaw/Form`, `Timbangan/Form` dipindah ke file di `wwwroot/js/` (satu file per halaman atau digabung dengan `site.js` bila kecil), dimuat dengan `asp-append-version`
+- [ ] Dashboard: data grafik di `<script type="application/json" id="data-dashboard">` (isi tetap dari `Json.Serialize`), kode Chart.js di `wwwroot/js/dashboard.js`
+- [ ] `<script type="importmap"></script>` kosong di `_Layout` dihapus
+- [ ] Tidak ada lagi `<script>` tanpa `src` di `Views/` selain blok `application/json`; tidak ada atribut `on...=` atau `javascript:`
+**Verifikasi:** `grep` di `Views/`; HTTP (port 5299): file JS 200, halaman memuat file tersebut; jsdom: perilaku sama seperti sebelumnya (isian tersembunyi/muncul, netto, total, titik ribuan); `dotnet build`
+**Ukuran:** S
+
+### Tugas 14.2: Ganti atribut `style` dengan class CSS
+**Kriteria terima:**
+- [ ] `Akun/Login` (logo maks. 280px) → class di `wwwroot/css/site.css`
+- [ ] `TerimaRaw/Form` dan `PembentukanBase/Form` (lebar kolom `th`) → class lebar kolom
+- [ ] `Dashboard/Index` progress bar: `data-persen`, lebar diatur skrip lewat `element.style.width`; angka persen tetap tampil sebagai teks
+- [ ] Tidak ada `style="` dan `<style` di `Views/`
+**Verifikasi:** `grep`; tampilan Login, Terima Raw, Pembentukan Base, Dashboard dibandingkan sebelum/sesudah (Quick Look atau browser); `dotnet build`
+**Ukuran:** XS
+
+### Tugas 14.3: Middleware header keamanan
+**Kriteria terima:**
+- [ ] `Helpers/HeaderKeamanan.cs` + `app.UseHeaderKeamanan()` paling awal di `Program.cs`, berlaku untuk semua respons (halaman, file statis, gambar CAPTCHA, halaman status 404/400, redirect)
+- [ ] `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'`
+- [ ] `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`
+- [ ] `Permissions-Policy` mematikan kamera, mikrofon, geolokasi, pembayaran, USB, dan sejenisnya
+- [ ] `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp` (bila merusak sesuatu → lapor Baim, tidak dilonggarkan diam-diam)
+- [ ] `Referrer-Policy: strict-origin-when-cross-origin` (tambahan dari checklist, dilaporkan sebagai keputusan baru)
+- [ ] Nilai header berupa konstanta di satu kelas; unit test memastikan CSP tidak memuat `'unsafe-inline'`/`'unsafe-eval'`
+**Verifikasi:** HTTP (port 5299): `curl -I` ke `/Akun/Login`, `/Akun/GambarCaptcha`, satu file `/lib/...`, `/css/site.css`, alamat salah (404), `/` (redirect) → semua header ada; unit test; `dotnet build`
+**Ukuran:** S
+
+### Tugas 14.4: Password login dan pemeriksaan halaman tanpa pelanggaran CSP
+**Kriteria terima:**
+- [ ] Login gagal (password salah, CAPTCHA salah, akun terkunci): HTML respons tidak memuat password yang dikirim, isian Password tanpa `value` (temuan ZAP 10031); email tetap di-encode Razor
+- [ ] Semua halaman tiap role dibuka dengan CSP aktif: baris dinamis Terima Raw/Base, netto, total, isian muncul/tersembunyi (Produksi Raw, Timbangan, Jual Material), titik ribuan rupiah, grafik dashboard, progress bar, tombol mata, "Ganti kode" CAPTCHA, validasi form
+- [ ] Tidak ada error/pelanggaran CSP di console (cara pemeriksaan menunggu jawaban pertanyaan 11 di `tasks/plan.md`)
+**Verifikasi:** HTTP + jsdom (port 5299); console browser asli; daftar halaman yang dicek ditulis di Hasil
+**Ukuran:** S
+
+### Tugas 14.5: Fondasi integration test
+*(menunggu jawaban pertanyaan 8 dan 9 di `tasks/plan.md`)*
+**Kriteria terima:**
+- [ ] `ProyekAkhir.Tests`: paket `Microsoft.AspNetCore.Mvc.Testing` 10.0.x (versi dipatok); aplikasi: `public partial class Program;`
+- [ ] Fixture `WebApplicationFactory<Program>`: connection string dari user-secrets aplikasi dengan nama database diganti `proyekakhir_uji_keamanan`; membuat database lewat migration di awal, menghapusnya di akhir; **menolak berjalan** bila nama database `proyekakhir`
+- [ ] Akun uji per role dibuat di database uji (password uji hanya di kode test, bukan password asli)
+- [ ] Pembuatan kode CAPTCHA lewat service DI (`PembuatKodeCaptcha`); di test diganti kode tetap; perilaku aplikasi sama (unit test `CaptchaTests` tetap lulus)
+- [ ] Helper test: ambil anti-forgery token + cookie dari form, login per role
+**Verifikasi:** satu test asap (GET `/Akun/Login` 200 + header keamanan); database utama tidak berubah (jumlah baris tabel utama sebelum/sesudah); database uji hilang setelah test; `dotnet build`, `dotnet test`
+**Ukuran:** M
+
+### Tugas 14.6: Kasus uji ST-01 s.d. ST-12
+**Kriteria terima:** satu method test per ST, nama jelas (mis. `ST01_LimaKaliPasswordSalah_AkunTerkunci15Menit`)
+- [ ] ST-01 (A07) 5 kali password salah → terkunci 15 menit; password benar ditolak dengan pesan kunci (BR-35)
+- [ ] ST-02 (A07) email tidak terdaftar dan password salah → pesan sama "Email atau password tidak sesuai." (BR-36)
+- [ ] ST-03 (A07) CAPTCHA salah → ditolak, `failed_login_count` tidak bertambah (BR-37)
+- [ ] ST-04 (A07) kode CAPTCHA yang sudah dipakai dikirim ulang → "kedaluwarsa"
+- [ ] ST-05 (A01) dashboard dan halaman transaksi tanpa login → redirect ke `/Akun/Login`
+- [ ] ST-06 (A01) Kasir dan Admin Operasional membuka Activity Log dan Pengguna → "Anda tidak memiliki izin untuk mengakses halaman ini."
+- [ ] ST-07 (A01) POST/DELETE ke alamat ubah/hapus activity log → 404/405
+- [ ] ST-08 (A01) akun dinonaktifkan saat masih login → permintaan berikutnya diarahkan ke Login
+- [ ] ST-09 (A02) `password_hash` berformat hash ASP.NET Identity (bukan password asli); `activity_logs` tidak memuat password asli maupun hash
+- [ ] ST-10 (A03) `' OR '1'='1` di email login → tidak masuk; di kolom cari (Laporan, Stok, Approval, Activity Log) → 200 tanpa error
+- [ ] ST-11 (A03) `<script>alert(1)</script>` di kolom keterangan → daftar menampilkan `&lt;script&gt;` (ter-encode), tidak ada tag skrip mentah
+- [ ] ST-12 (A01/CSRF) POST form tanpa anti-forgery token → 400
+- [ ] Bila ada ST yang gagal: dicatat apa adanya, diperbaiki di aplikasi, lalu diuji ulang (keduanya ditulis di Hasil)
+**Verifikasi:** `dotnet test` (keluaran asli disimpan); database utama tidak berubah
+**Ukuran:** M
+
+### Tugas 14.7: ZAP baseline sesudah dan perbandingan (ST-13)
+*(menunggu jawaban pertanyaan 10 di `tasks/plan.md`)*
+**Kriteria terima:**
+- [ ] Scan ulang dengan perintah yang sama (`zap-baseline.py -t http://host.docker.internal:5215 ... -I`) → `docs/security/zap-baseline-sesudah.html` dan `.json`
+- [ ] Tabel perbandingan PASS/WARN/FAIL dan peringatan per risiko (sebelum vs sesudah), diambil dari file JSON, bukan diketik ulang
+- [ ] Peringatan Medium 10038 dan 10020 hilang; peringatan yang masih tersisa dijelaskan apa adanya
+**Verifikasi:** file JSON sebelum/sesudah
+**Ukuran:** XS
+
+### Tugas 14.8: Dokumen progres, panduan, log
+**Kriteria terima:**
+- [ ] `docs/PESAN_PROGRES_SECURITY.md` (pola `PESAN_PROGRES_ITERASI_5.md`): header dan nilainya, perbandingan ZAP, hasil ST-xx apa adanya (termasuk yang gagal dan perbaikannya), keputusan baru, batasan (ZAP tidak memindai halaman setelah login karena CAPTCHA)
+- [ ] `docs/PANDUAN_UJI_MANUAL.md` bagian H: langkah manual ST-xx untuk Baim (cek header di DevTools, console CSP, CSRF, XSS di data uji)
+- [ ] `docs/hasil-whitebox.txt` dan `docs/PENGUJIAN_WHITEBOX.md` diperbarui dari keluaran asli bila jumlah test berubah
+- [ ] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md` (status, jumlah test)
+**Ukuran:** S
+
+### Checkpoint 14
+- [ ] Build 0 warning · semua test lulus (WB-01 s.d. WB-09 tetap) · ZAP sesudah tersimpan · dokumen progres · database uji dihapus
+- [ ] Commit (dijalankan Baim)

@@ -662,6 +662,10 @@ RAW dan TNH dikunci: kategori dan kelompok tidak bisa diubah, dan tidak bisa din
   | T074–T075 (nomor tiket unik) | BR-13 |
   | T076–T077 (tiket sudah diproses atau non-jual tidak bisa diproses Kasir) | BR-16 |
   | ~~T085~~ (tiket Batu Kotor tanpa mengubah saldo) | ~~BR-34~~ dihapus 2026-10-29: tiket Batu Kotor = tiket RAW, mengurangi saldo RAW (BR-15) |
+- **Security Testing (pengujian keempat, Fase 14, arahan dosen 2026-11-16):** dua bagian.
+  1. **OWASP ZAP baseline scan** sebelum dan sesudah perbaikan header keamanan (`docs/security/zap-baseline-sebelum.*` dan `zap-baseline-sesudah.*`). ZAP hanya menjangkau halaman tanpa login (Login, CAPTCHA, file statis) karena login wajib CAPTCHA.
+  2. **Kasus uji keamanan fungsional ST-01 s.d. ST-13** (label sementara, nomor final ditentukan Baim; aspek OWASP Top 10 2021): autentikasi (BR-35 s.d. BR-37), kontrol akses, kriptografi password, SQL injection, XSS, CSRF, konfigurasi. ST-01 s.d. ST-12 dibuat sebagai integration test (`WebApplicationFactory`) di `ProyekAkhir.Tests` dengan database uji terpisah, ST-13 adalah perbandingan hasil ZAP.
+  - Hasil uji keamanan **hanya ditulis setelah benar-benar dijalankan**, termasuk yang gagal beserta perbaikannya.
 
 ---
 
@@ -806,6 +810,21 @@ Masukan pimpinan PT ITB pada pertemuan 2 November 2026 (Tabel 3.15). Keputusan B
 
 **Selesai jika:** semua unit test lulus (WB-01 s.d. WB-09 tetap), migration diuji di salinan database, akun terkunci setelah 5 kali gagal dan terbuka setelah 15 menit, aktivitas tiap role tercatat dan hanya terlihat oleh Super Admin.
 
+### Fase 14 – Security Testing (pengujian keempat, 2026-11-16)
+
+Atas arahan dosen, laporan menambah **Security Testing** sebagai pengujian keempat (Blackbox, Whitebox, UAT, Security). Pesan lengkap dari Claude penulis laporan: `docs/PESAN_SECURITY_TESTING.md`. ZAP baseline pertama (16 November 2026, `docs/security/zap-baseline-sebelum.*`): **0 FAIL, 9 WARN, 59 PASS**, dua peringatan Medium (CSP, anti-clickjacking). Rincian tugas di `tasks/todo.md`. Progres dan keputusan untuk laporan dicatat di `docs/PESAN_PROGRES_SECURITY.md`.
+
+- [ ] Skrip inline (`JualMaterial/Form`, `Dashboard/Index`, `ProduksiRaw/Form`, `Timbangan/Form`, dan `importmap` kosong di `_Layout`) dipindah ke `wwwroot/js/`; data grafik dashboard lewat blok `<script type="application/json">`.
+- [ ] Atribut `style="..."` di view diganti class CSS; lebar progress bar dashboard diatur skrip dari atribut `data-*`.
+- [ ] Satu middleware header keamanan untuk semua respons: CSP tanpa `'unsafe-inline'`, `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, COOP, CORP, COEP, `Referrer-Policy`.
+- [ ] Nilai password tidak pernah dikembalikan ke atribut `value` saat login gagal.
+- [ ] Semua halaman diperiksa tanpa pelanggaran CSP (baris dinamis, netto, titik ribuan, grafik, tombol mata, CAPTCHA).
+- [ ] Integration test ST-01 s.d. ST-12 di database uji terpisah (database utama tidak disentuh).
+- [ ] ZAP baseline ulang ("sesudah") dan perbandingan sebelum/sesudah (ST-13).
+- [ ] `docs/PESAN_PROGRES_SECURITY.md`, panduan uji manual bagian H, dokumen whitebox, log progres.
+
+**Selesai jika:** `dotnet build` 0 warning, semua test lulus (WB-01 s.d. WB-09 tetap), tidak ada `'unsafe-inline'` di CSP, tidak ada error CSP di console browser, ZAP sesudah tanpa peringatan Medium, dan hasil ST-xx tercatat apa adanya.
+
 ---
 
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
@@ -838,3 +857,4 @@ Masukan pimpinan PT ITB pada pertemuan 2 November 2026 (Tabel 3.15). Keputusan B
 | 2026-11-02 | Spesifikasi | Diselaraskan dengan draf 31 (Iterasi 5): hak akses activity log, BR-35 s.d. BR-39, kolom lockout `users`, tabel `activity_logs`, Fase 13 | Diperbarui atas permintaan Baim; kode belum diubah. Kasus uji Black Box Iterasi 5 belum bernomor T di laporan, panduan memakai label sementara |
 | 2026-11-02 | 13 – Iterasi 5 (draf 31) | Tombol tampilkan/sembunyikan password; logo PT ITB (Login: logo lengkap, navbar: ikon saja); penguncian akun 5×/15 menit (`KunciLogin`, update bersyarat); CAPTCHA 5 angka buatan sendiri (`Captcha`, session, sekali pakai); migration `TambahLockoutDanActivityLog` (`users.failed_login_count`, `users.lockout_end`, tabel `activity_logs`, 19 tabel); activity log otomatis di `SaveChanges` satu transaksi (`ActivityLogBuilder`) + approve/tolak/tandai lunas lewat `CatatAktivitas`; halaman Activity Log Super Admin (filter, 50 per halaman, rincian sebelum/sesudah, hanya GET); panduan uji bagian G (IT5-01 s.d. IT5-23) | 195 unit test lulus (WB-01 s.d. WB-09 tetap). Semua diuji lewat HTTP di salinan `proyekakhir_uji` (dihapus di Checkpoint 13). Keputusan Baim 2/11: 5×/15 menit, CAPTCHA buatan sendiri, pesan kunci hanya bila password benar, nama kolom lockout, navbar hanya ikon logo. Keputusan baru (dilaporkan di `docs/PESAN_PROGRES_ITERASI_5.md` bagian 6–7): saldo awal stok ikut dicatat, tolak/tandai lunas kini satu transaksi, CAPTCHA salah tidak dihitung gagal. Database utama sudah dimigrasi Baim (7 migration, dicek 2/11) |
 | 2026-10-26 | 9 – Whitebox testing | WB-01 s.d. WB-09 lulus (9/9), seluruh unit test 119/119; bukti `docs/hasil-whitebox.txt`; dokumen siap laporan `docs/PENGUJIAN_WHITEBOX.md` | Project test dibuat sejak 4.1 dan bertambah tiap fase. Project test berada di luar folder aplikasi dan punya repo private sendiri: github.com/ibrahim23si/ProyekAkhir.Tests (2026-10-26). Uraian jalur perlu dicocokkan Baim dengan Tabel 3.27 di laporan |
+| 2026-11-16 | Spesifikasi | Fase 14 – Security Testing ditambahkan (bagian 7 dan 8, `tasks/plan.md`, `tasks/todo.md`) dari `docs/PESAN_SECURITY_TESTING.md` | Kode belum diubah, menunggu konfirmasi Baim atas rencana dan pertanyaan terbuka 8–11 di `tasks/plan.md` |
