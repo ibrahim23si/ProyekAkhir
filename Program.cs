@@ -66,6 +66,8 @@ builder.Services.AddScoped<AjuKasService>();
 builder.Services.AddScoped<KasService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<LaporanService>();
+// Kode CAPTCHA acak; integration test menggantinya dengan kode tetap (Fase 14)
+builder.Services.AddSingleton<PembuatKodeCaptcha>();
 
 var app = builder.Build();
 
@@ -78,6 +80,10 @@ if (args.Length >= 2 && args[0] == "demo")
     await DemoData.JalankanAsync(app.Services, args[1]);
     return;
 }
+
+// Header keamanan (CSP, anti-clickjacking, dll.) untuk semua respons, termasuk file statis dan halaman error.
+// Dipasang paling awal agar berlaku untuk semua middleware sesudahnya (Fase 14, Helpers/HeaderKeamanan.cs).
+app.UseHeaderKeamanan();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -114,3 +120,6 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+// Agar project ProyekAkhir.Tests bisa menjalankan aplikasi lewat WebApplicationFactory<Program> (Fase 14)
+public partial class Program;

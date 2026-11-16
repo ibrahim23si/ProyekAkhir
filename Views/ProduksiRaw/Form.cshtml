@@ -31,7 +31,7 @@
             </div>
 
             @* Tampil hanya untuk sumber supplier (BR-02) *@
-            <div class="mb-3" id="isian-supplier">
+            <div class="mb-3" id="isian-supplier" data-nilai-supplier="@SumberRaw.Supplier">
                 <label asp-for="SupplierId" class="form-label"></label>
                 <select asp-for="SupplierId" class="form-select" asp-items="ViewBag.PilihanSupplier">
                     <option value="">-- Pilih supplier --</option>
@@ -92,22 +92,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        // Hanya mengatur tampilan; aturan tetap divalidasi di server
-        (function () {
-            const radios = document.querySelectorAll('input[name="Sumber"]');
-            const supplier = document.getElementById('isian-supplier');
-            const jam = document.getElementById('isian-jam');
-
-            function atur() {
-                const terpilih = document.querySelector('input[name="Sumber"]:checked');
-                const dariSupplier = terpilih && terpilih.value === '@SumberRaw.Supplier';
-                supplier.hidden = !dariSupplier;
-                jam.hidden = dariSupplier;
-            }
-
-            radios.forEach(r => r.addEventListener('change', atur));
-            atur();
-        })();
-    </script>
+    <script src="~/js/produksi-raw.js" asp-append-version="true"></script>
 }

@@ -30,12 +30,13 @@ Agar dapat diuji tanpa database, logika tersebut ditulis sebagai **kelas murni**
 
 | Komponen | Keterangan |
 |---|---|
-| Kerangka uji | xUnit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1 |
+| Kerangka uji | xUnit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1; integration test keamanan: Microsoft.AspNetCore.Mvc.Testing 10.0.4 (`WebApplicationFactory`) |
 | Project uji | `ProyekAkhir.Tests`, terpisah dari project aplikasi dan mereferensikan `ProyekAkhir.csproj` |
 | Platform | .NET SDK 10.0.402, target `net10.0` |
 | Sistem operasi | macOS 27.0.1, Apple Silicon (arm64) |
-| Versi aplikasi yang diuji | commit `7c1203a` (Fase 13: Iterasi 5 — penguncian akun, CAPTCHA, activity log) |
-| Tanggal pengujian | 2 November 2026 (ulang setelah Iterasi 5; WB-01 s.d. WB-09 tidak berubah) |
+| Versi aplikasi yang diuji | commit `7414d8b` + perubahan Fase 14 (Security Testing: header keamanan, CSP tanpa skrip/gaya inline) |
+| Database integration test | PostgreSQL 17 (container `db-proyekakhir`), database sementara `proyekakhir_uji_keamanan` yang dibuat lewat migration saat test mulai dan dihapus setelah selesai; database utama tidak disentuh |
+| Tanggal pengujian | 16 November 2026 (ulang setelah Fase 14; WB-01 s.d. WB-09 tidak berubah) |
 
 ## 3. Hasil pengujian jalur WB-01 s.d. WB-09
 
@@ -96,7 +97,9 @@ Selain sembilan jalur WB, aturan bisnis lain yang dapat dipisahkan dari database
 | `CaptchaTests` | 14 | Iterasi 5: kode 5 angka acak, pencocokan jawaban (spasi diabaikan), gambar SVG tanpa teks kode, koordinat bertitik desimal (BR-37) |
 | `ActivityLogBuilderTests` | 16 | Iterasi 5: isi log tambah/ubah/hapus, hanya kolom berubah saat ubah, password tidak pernah dicatat (hanya "(diubah)"), kolom audit/lockout diabaikan, `mutasi_stok` hanya saldo awal (BR-38) |
 | `ActivityLogTampilanTests` | 14 | Iterasi 5: tabel nilai sebelum/sesudah, 50 baris per halaman, batas hari WIB untuk filter tanggal (BR-39) |
-| **Total** | **195** | **195 lulus, 0 gagal** |
+| `HeaderKeamananTests` | 20 | Fase 14: CSP tanpa `'unsafe-inline'`/`'unsafe-eval'`, semua direktif target ada, header temuan ZAP beserta nilainya, Permissions-Policy mematikan kamera/mikrofon/lokasi |
+| `Integrasi/SecurityTests` | 49 | Fase 14, integration test aplikasi lengkap + PostgreSQL: ST-01 s.d. ST-12 (penguncian akun, pesan umum, CAPTCHA, kontrol akses, sesi akun nonaktif, hash password, SQL injection, XSS, CSRF), header keamanan di semua jenis respons, password tidak dikembalikan ke form |
+| **Total** | **264** | **264 lulus, 0 gagal** |
 
 ## 5. Cara menjalankan ulang
 
@@ -106,8 +109,14 @@ Dari folder `~/Developer/CSharp/ProyekAkhir.Tests`:
 # hanya sembilan jalur WB
 dotnet test --filter "FullyQualifiedName~.WB0" --logger "console;verbosity=normal"
 
-# seluruh unit test
+# seluruh test (butuh container db-proyekakhir menyala untuk integration test)
 dotnet test --logger "console;verbosity=normal"
+
+# unit test saja, tanpa database
+dotnet test --filter "Kategori!=Integrasi"
+
+# integration test keamanan saja (ST-01 s.d. ST-12)
+dotnet test --filter "Kategori=Integrasi" --logger "console;verbosity=normal"
 ```
 
 ## 6. Kesimpulan
@@ -119,4 +128,4 @@ Seluruh jalur whitebox WB-01 s.d. WB-09 lulus. Hasil ini menunjukkan bahwa:
 3. Transaksi yang valid menghasilkan mutasi stok dengan arah dan tonase yang benar. Transaksi yang tidak valid **tidak menghasilkan mutasi sama sekali**, sehingga saldo stok tidak berubah.
 4. Pembentukan Base hanya diterima jika jumlah produk akhir sama dengan jumlah seluruh bahan.
 
-Ditambah 186 unit test pendukung (termasuk perbaikan Fase 12 dan fitur Iterasi 5: penguncian akun, CAPTCHA, dan activity log), seluruhnya 195 test lulus tanpa kegagalan. Test T085 (Batu Kotor tanpa stok, draf 23) dihapus karena Batu Kotor kini = Raw (keputusan 29/10/2026).
+Ditambah 186 unit test pendukung (termasuk perbaikan Fase 12 dan fitur Iterasi 5: penguncian akun, CAPTCHA, dan activity log), 20 unit test header keamanan, dan 49 integration test keamanan (Fase 14), seluruhnya 264 test lulus tanpa kegagalan. Test T085 (Batu Kotor tanpa stok, draf 23) dihapus karena Batu Kotor kini = Raw (keputusan 29/10/2026).

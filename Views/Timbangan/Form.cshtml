@@ -73,7 +73,7 @@
                 <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.PilihanCustomer">
                     <option value="">-- Pilih customer --</option>
                 </select>
-                <div class="form-text" id="info-customer">Wajib untuk Jual Material; opsional untuk jenis lain.</div>
+                <div class="form-text" id="info-customer" data-nilai-jual="@JenisKeluar.Jual">Wajib untuk Jual Material; opsional untuk jenis lain.</div>
                 <span asp-validation-for="CustomerId" class="text-danger"></span>
             </div>
 
@@ -106,7 +106,7 @@
                 </div>
                 <div class="col-sm-4 mb-3">
                     <label class="form-label" for="netto">Netto (ton)</label>
-                    <input id="netto" class="form-control" readonly tabindex="-1" />
+                    <input id="netto" class="form-control" readonly tabindex="-1" data-netto-gross="Gross" data-netto-tara="Tara" />
                     <div class="form-text">Gross − tara, dihitung ulang saat disimpan.</div>
                 </div>
             </div>
@@ -125,45 +125,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        // Hanya tampilan: netto berjalan dan tanda wajib customer. Validasi final tetap di server.
-        (function () {
-            const formatAngka = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const gross = document.getElementById('Gross');
-            const tara = document.getElementById('Tara');
-            const netto = document.getElementById('netto');
-            const infoCustomer = document.getElementById('info-customer');
-
-            function angka(input) {
-                const nilai = parseFloat(input.value);
-                return isNaN(nilai) ? null : nilai;
-            }
-
-            function hitung() {
-                const g = angka(gross), t = angka(tara);
-                if (g === null || t === null) {
-                    netto.value = '';
-                    netto.classList.remove('is-invalid');
-                    return;
-                }
-                const n = Math.round((g - t) * 100) / 100;
-                netto.value = formatAngka.format(n);
-                // Tara > gross ditolak server (BR-12); di sini hanya diberi tanda
-                netto.classList.toggle('is-invalid', n < 0);
-            }
-
-            function aturCustomer() {
-                const terpilih = document.querySelector('input[name="JenisKeluar"]:checked')
-                    || document.querySelector('input[type="hidden"][name="JenisKeluar"]');
-                const jual = terpilih && terpilih.value === '@JenisKeluar.Jual';
-                infoCustomer.textContent = jual ? 'Wajib untuk Jual Material.' : 'Opsional untuk jenis ini.';
-            }
-
-            gross.addEventListener('input', hitung);
-            tara.addEventListener('input', hitung);
-            document.querySelectorAll('input[name="JenisKeluar"]').forEach(r => r.addEventListener('change', aturCustomer));
-            hitung();
-            aturCustomer();
-        })();
-    </script>
+    <script src="~/js/timbangan.js" asp-append-version="true"></script>
 }

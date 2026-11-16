@@ -21,10 +21,12 @@ public class AkunController : Controller
     private const string SesiCaptcha = "KodeCaptcha";
 
     private readonly ApplicationDbContext _db;
+    private readonly PembuatKodeCaptcha _pembuatKode;
 
-    public AkunController(ApplicationDbContext db)
+    public AkunController(ApplicationDbContext db, PembuatKodeCaptcha pembuatKode)
     {
         _db = db;
+        _pembuatKode = pembuatKode;
     }
 
     [HttpGet]
@@ -142,7 +144,7 @@ public class AkunController : Controller
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult GambarCaptcha()
     {
-        var kode = Captcha.BuatKode();
+        var kode = _pembuatKode.Buat();
         HttpContext.Session.SetString(SesiCaptcha, kode);
         return Content(Captcha.GambarSvg(kode, Random.Shared), "image/svg+xml");
     }

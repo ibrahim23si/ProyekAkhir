@@ -170,6 +170,30 @@ Nomor **IT5-xx** adalah label sementara; nomor kasus uji T resmi ditentukan di l
 | IT5-22 | Activity Log: coba filter Pengguna = Kasir, Modul = Piutang, Aksi = Ubah, dan rentang tanggal | Hanya baris yang sesuai filter; jumlah aktivitas berubah; tombol Sebelumnya/Berikutnya muncul bila lebih dari 50 baris | [ ] | |
 | IT5-23 | Perhatikan halaman Activity Log dan rinciannya | Tidak ada tombol tambah, ubah, atau hapus di mana pun | [ ] | |
 
+## H. Security Testing (Fase 14, 16/11/2026)
+
+Nomor **ST-xx** adalah label sementara; nomor final ditentukan di laporan. ST-01 s.d. ST-12 **sudah dijalankan otomatis** sebagai integration test (`dotnet test --filter "Kategori=Integrasi"` di `ProyekAkhir.Tests`, hasil di `docs/hasil-whitebox.txt` bagian 3). Langkah di bawah ini untuk mengulang secara manual di browser bila diperlukan (mis. untuk tangkapan layar laporan). Pakai **akun uji**, bukan akun Super Admin, untuk ST-01. Untuk ST-11, hapus lagi data uji setelah selesai.
+
+Cara membuka DevTools di Chrome/Edge: klik kanan → **Inspect** (atau `Cmd+Option+I`), tab **Network** untuk header, tab **Console** untuk error CSP.
+
+| No | Langkah | Hasil yang diharapkan | OK | Catatan |
+|---|---|---|---|---|
+| ST-01 | Akun uji: password salah (CAPTCHA benar) 5 kali, lalu password benar | Sama dengan IT5-08 dan IT5-09: akun dikunci 15 menit (BR-35) | [ ] | |
+| ST-02 | Login dengan email tidak terdaftar, lalu dengan email terdaftar + password salah | Keduanya "Email atau password tidak sesuai." (BR-36) | [ ] | |
+| ST-03 | Akun uji: Kode CAPTCHA salah 3 kali (password apa saja), lalu login benar | Setiap kali "Kode CAPTCHA tidak sesuai…"; akun **tidak** terkunci, login benar berhasil (BR-37) | [ ] | |
+| ST-04 | Login dengan password salah dan CAPTCHA benar. Di halaman berikutnya, ketik **kode lama** (kode dari gambar sebelumnya) | "Kode CAPTCHA tidak sesuai…" atau "kedaluwarsa"; kode hanya berlaku sekali | [ ] | |
+| ST-05 🖥️ | Logout, lalu ketik alamat `/Dashboard`, `/ProduksiRaw`, `/Kas`, `/Pengguna` | Selalu diarahkan ke halaman Login | [ ] | |
+| ST-06 | Login Kasir lalu Admin Operasional, ketik `/ActivityLog` dan `/Pengguna` | "Anda tidak memiliki izin untuk mengakses halaman ini." | [ ] | |
+| ST-07 | Super Admin: ketik `/ActivityLog/Edit/1` dan `/ActivityLog/Delete/1` | Halaman "tidak ditemukan" (404); tidak ada tombol ubah/hapus | [ ] | |
+| ST-08 🖥️ | Browser A: login akun uji. Browser B (atau jendela Incognito): Super Admin menonaktifkan akun uji. Browser A: klik menu apa saja | Browser A langsung kembali ke halaman Login | [ ] | |
+| ST-09 | Terminal: `docker exec -it db-proyekakhir psql -U appuser -d proyekakhir -c "select email, left(password_hash, 20) from users"` | Kolom berisi teks acak berawalan `AQAAAA…` (hash), bukan password. Rincian Activity Log ubah pengguna hanya "(diubah)" | [ ] | |
+| ST-10 | Login dengan email `' OR '1'='1` dan password `' OR '1'='1`; lalu ketik `' OR '1'='1` di kolom Cari Laporan, Stok, dan Approval | Login: "Format email tidak valid." / tidak masuk. Cari: halaman tampil normal tanpa error (hasil kosong) | [ ] | |
+| ST-11 🖥️ | Admin: tambah Produksi Raw dengan Keterangan `<script>alert(1)</script>`, buka daftar Produksi Raw, lalu **hapus** data itu | Keterangan tampil sebagai teks `<script>alert(1)</script>`; **tidak** muncul kotak alert | [ ] | |
+| ST-12 🖥️ | Buka form Produksi Raw, DevTools → Elements, hapus `<input name="__RequestVerificationToken">`, lalu klik Simpan | Halaman "permintaan tidak valid" (400); data tidak tersimpan | [ ] | |
+| ST-13a | Bandingkan `docs/security/zap-baseline-sebelum.html` dan `zap-baseline-sesudah.html` | Peringatan Medium (CSP, anti-clickjacking) dan Low (X-Content-Type-Options, Permissions-Policy, COOP/CORP/COEP) tidak ada lagi di hasil sesudah | [ ] | |
+| ST-13b 🖥️ | DevTools → Network → klik permintaan halaman Login → Headers | Ada `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Cross-Origin-Embedder-Policy`, `Referrer-Policy` | [ ] | |
+| ST-13c 🖥️ | DevTools → Console terbuka, lalu buka Dashboard, form Terima Raw (tambah baris, isi gross/tara), Timbangan, Jual Material (ketik harga), Aju Kas (ketik nominal) | Grafik tampil, netto/total/titik ribuan berjalan seperti biasa; **tidak ada** pesan merah "Refused to … Content Security Policy" | [ ] | |
+
 ## Setelah pengujian
 
 - Data yang dibuat saat pengujian tetap tersimpan. Untuk kembali ke data demo yang bersih: `dotnet run -- demo hapus` lalu `dotnet run -- demo isi`. Data uji lama di luar data demo **tidak** ikut terhapus.

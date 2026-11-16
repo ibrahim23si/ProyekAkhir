@@ -29,3 +29,22 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Pengganti atribut style="..." di view (Tugas 14.2), karena CSP style-src 'self' memblokir gaya inline */
+.logo-login {
+  max-width: 280px;
+  height: auto;
+}
+
+/* Lebar kolom tabel baris dinamis Terima Raw dan Pembentukan Base */
+.kolom-no {
+  width: 3rem;
+}
+
+.kolom-angka {
+  width: 9rem;
+}
+
+.kolom-aksi {
+  width: 6rem;
+}

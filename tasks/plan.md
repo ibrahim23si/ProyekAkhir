@@ -161,17 +161,17 @@ Ukuran: XS = 1 file, S = 1–2 file, M = 3–5 file.
 
 ### Fase 14 – Security Testing (2026-11-16)
 Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
-- [ ] 14.1 Pindahkan skrip inline ke file `wwwroot/js/` (S)
-- [ ] 14.2 Ganti atribut `style` dengan class CSS (XS)
-- [ ] 14.3 Middleware header keamanan (S)
-- [ ] 14.4 Password tidak kembali ke `value` + periksa halaman tanpa pelanggaran CSP (S)
-- [ ] 14.5 Fondasi integration test: `WebApplicationFactory`, database uji, CAPTCHA tetap (M)
-- [ ] 14.6 Kasus uji ST-01 s.d. ST-12 (M)
+- [x] 14.1 Pindahkan skrip inline ke file `wwwroot/js/` (S)
+- [x] 14.2 Ganti atribut `style` dengan class CSS (XS)
+- [x] 14.3 Middleware header keamanan (S)
+- [x] 14.4 Password tidak kembali ke `value` + periksa halaman tanpa pelanggaran CSP (S)
+- [x] 14.5 Fondasi integration test: `WebApplicationFactory`, database uji, CAPTCHA tetap (M)
+- [x] 14.6 Kasus uji ST-01 s.d. ST-12 (M)
 - [ ] 14.7 ZAP baseline sesudah dan perbandingan (ST-13) (XS)
-- [ ] 14.8 Dokumen progres, panduan, whitebox, log (S)
+- [x] 14.8 Dokumen progres, panduan, whitebox, log (S)
 - [ ] **Checkpoint 14**
 
-**Keputusan arsitektur Fase 14 (usulan, menunggu konfirmasi Baim):**
+**Keputusan arsitektur Fase 14 (dikonfirmasi Baim 2026-11-16, pertanyaan 8–11):**
 - Header keamanan dipasang di **satu middleware** `Helpers/HeaderKeamanan.cs` (dipanggil `app.UseHeaderKeamanan()`), diletakkan paling awal di pipeline supaya berlaku juga untuk file statis, halaman error, dan halaman status 404/400. Nilai header ditulis sebagai konstanta di satu tempat, sehingga test dan dokumen mengutip sumber yang sama.
 - CSP persis seperti pesan: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'`. **Tanpa `'unsafe-inline'` dan tanpa nonce**: semua skrip menjadi file statis.
 - Data grafik dashboard dikirim dalam `<script type="application/json" id="data-dashboard">` (blok data, tidak dijalankan browser sehingga tidak dihalangi CSP), lalu dibaca `JSON.parse` di `wwwroot/js/dashboard.js`. Isinya tetap dari `Json.Serialize` (meng-encode `<` sehingga aman dari penutupan tag).
@@ -216,7 +216,7 @@ Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
 5. **Data master: hapus atau nonaktif? Diputuskan 2026-10-21: Nonaktifkan/Aktifkan saja** (ikut spesifikasi bagian 6), tanpa tombol hapus. **Tindakan Baim:** revisi Lampiran A use case Kelola Data Master skenario 4 ("Menghapus data master") menjadi menonaktifkan.
 6. **Kategori material. Diputuskan 2026-10-21: Raw dan Tanah dikunci.** Material baru hanya kategori `olahan` atau `base` (kelompok otomatis `sub`). Kode, kelompok, dan kategori material yang sudah ada tidak bisa diubah, hanya nama dan status. Material berkategori raw/tanah tidak bisa dinonaktifkan (dibutuhkan BR-30 dan BR-09).
 7. ~~**Nopol untuk Raw dari supplier?**~~ **Diputuskan Baim 2026-10-25: ya, perlu dicatat.** Perubahan skema `produksi_raw` (kolom `nopol`) + migration baru; Lampiran B perlu direvisi Baim. Diputuskan: wajib untuk tambang maupun supplier (tugas 4.8, selesai). (2026-10-21) Perusahaan minta nopol (plat BM) tercatat. Nopol **sudah** ada di tiket Timbangan (Lampiran B `timbangan.nopol`, BR-11 wajib) untuk semua material keluar. **Perlu dikonfirmasi Baim ke perusahaan:** apakah truk yang membawa Raw **masuk** dari supplier juga perlu dicatat nopolnya? Jika ya, ini perubahan skema (`produksi_raw`) dan Lampiran B.
-8. **Fase 14 – Integration test (ST-01 s.d. ST-12):** boleh membuat database uji terpisah `proyekakhir_uji_keamanan` di container `db-proyekakhir` (dibuat dan dihapus otomatis oleh test)? Alternatifnya ST-xx hanya dijalankan manual oleh Baim dengan panduan bagian H.
-9. **Fase 14 – CAPTCHA di test:** boleh pembuatan kode CAPTCHA dipindah ke service DI kecil agar test bisa memakai kode tetap (perilaku aplikasi sama)?
-10. **Fase 14 – Scan ZAP "sesudah":** dijalankan Baim di aplikasinya (port 5215, sama dengan scan sebelum), atau agent menjalankannya dengan perintah yang sama?
-11. **Fase 14 – Pemeriksaan browser:** di Mac ini belum ada browser headless. Pemeriksaan console CSP dilakukan Baim di browser asli (agent memberi daftar halaman), atau agent memasang Playwright + Chromium di scratchpad untuk memeriksanya otomatis?
+8. ~~Integration test~~ **Diputuskan Baim 2026-11-16: boleh** membuat database uji `proyekakhir_uji_keamanan` (dibuat dan dihapus otomatis). Pertanyaan semula: boleh membuat database uji terpisah `proyekakhir_uji_keamanan` di container `db-proyekakhir` (dibuat dan dihapus otomatis oleh test)? Alternatifnya ST-xx hanya dijalankan manual oleh Baim dengan panduan bagian H.
+9. ~~CAPTCHA di test~~ **Diputuskan Baim 2026-11-16: ya**, service DI dengan kode tetap di test. Pertanyaan semula: boleh pembuatan kode CAPTCHA dipindah ke service DI kecil agar test bisa memakai kode tetap (perilaku aplikasi sama)?
+10. ~~Scan ZAP sesudah~~ **Diputuskan Baim 2026-11-16: agent menjalankan** dengan perintah yang sama. Pertanyaan semula: dijalankan Baim di aplikasinya (port 5215, sama dengan scan sebelum), atau agent menjalankannya dengan perintah yang sama?
+11. ~~Pemeriksaan browser~~ **Diputuskan Baim 2026-11-16: agent memasang Playwright + Chromium di folder sementara** (scratchpad, tidak ikut git). Pertanyaan semula: di Mac ini belum ada browser headless. Pemeriksaan console CSP dilakukan Baim di browser asli (agent memberi daftar halaman), atau agent memasang Playwright + Chromium di scratchpad untuk memeriksanya otomatis?

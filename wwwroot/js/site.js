@@ -137,3 +137,14 @@
         });
     });
 })();
+
+// Lebar progress bar dari atribut data-persen (Tugas 14.2).
+// Pemakaian di view: <div class="progress-bar" data-persen="42.5"></div>
+// Atribut style="width: …" diblokir CSP style-src 'self', sedangkan gaya yang diatur JavaScript tidak.
+// Tanpa JavaScript bar kosong, tetapi persentase tetap tampil sebagai teks di atasnya.
+(function () {
+    document.querySelectorAll('[data-persen]').forEach(function (bar) {
+        const persen = Math.min(Math.max(parseFloat(bar.dataset.persen) || 0, 0), 100);
+        bar.style.width = persen + '%';
+    });
+})();

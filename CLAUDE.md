@@ -119,6 +119,8 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 ## 6. Status terakhir yang terkonfirmasi
 
+Per 2026-11-16: **Fase 14 – Security Testing** (pengujian keempat, arahan dosen; pesan `docs/PESAN_SECURITY_TESTING.md`) hampir selesai: header keamanan satu middleware (`Helpers/HeaderKeamanan.cs`, CSP tanpa `'unsafe-inline'`), tidak ada lagi skrip/gaya inline di view, integration test ST-01 s.d. ST-12 lulus. `dotnet test`: **264 test lulus** (integration test butuh container `db-proyekakhir` menyala; unit saja: `--filter "Kategori!=Integrasi"`). Sisa: Tugas 14.7 (ZAP baseline resmi "sesudah" di port 5215). Progres untuk laporan: `docs/PESAN_PROGRES_SECURITY.md`. Uji manual keamanan di panduan bagian H (ST-xx, label sementara).
+
 Per 2026-11-02: sumber kebenaran sekarang **Laporan Akhir PA draf 31** (Iterasi 5 RAD Tahap 2, pesan di `docs/PESAN_ITERASI_5.md`). **Fase 13 – Iterasi 5 selesai**: tombol tampilkan password, logo PT ITB (navbar hanya ikon, permintaan Baim), penguncian akun 5 kali gagal / 15 menit, CAPTCHA buatan sendiri, Activity Log khusus Super Admin (termasuk saldo awal stok). `dotnet test`: 195 test lulus. Progres dan keputusan untuk laporan: `docs/PESAN_PROGRES_ITERASI_5.md` (berikan ke Claude penulis laporan). Database utama sudah memakai migration `TambahLockoutDanActivityLog` (dicek 2026-11-02). Login kini wajib CAPTCHA; uji manual Iterasi 5 di panduan bagian G (IT5-xx, label sementara).
 
 
@@ -134,6 +136,7 @@ Per 2026-10-29:
 ## 7. Pekerjaan berikutnya
 
 - Rincian tugas per fase (kriteria terima, verifikasi, urutan) ada di `tasks/todo.md`; ringkasan, risiko, dan keputusan di `tasks/plan.md`. Centang tugas di sana setelah selesai.
+- Fase 14 – Security Testing: perubahan lanjutan dicatat juga di `docs/PESAN_PROGRES_SECURITY.md` (untuk Claude penulis laporan). Pemeriksaan browser memakai Playwright + Chromium headless di scratchpad (tidak ikut git).
 - Fase 13 – Iterasi 5 (draf 31) selesai 2026-11-02. Jika ada perubahan lanjutan Iterasi 5, perbarui juga `docs/PESAN_PROGRES_ITERASI_5.md` (tabel progres + keputusan baru) agar Claude penulis laporan tahu.
 - Belum dicek di browser asli: tombol mata dan "Ganti kode" (diuji jsdom), tampilan Activity Log dan Login (dicek lewat render Quick Look).
 - Sisa: tindak lanjut hasil uji manual 10.1 dari saya (tangkapan layar / nomor langkah yang tidak sesuai), lalu tutup Fase 10.
