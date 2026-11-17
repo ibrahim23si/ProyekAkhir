@@ -837,7 +837,7 @@ Atas arahan dosen, laporan menambah Security Testing (pesan `docs/PESAN_SECURITY
 **Ukuran:** M
 
 ### Tugas 14.7: ZAP baseline sesudah dan perbandingan (ST-13)
-*(Baim 2026-11-16: dijalankan agent dengan perintah yang sama)*
+*(Baim 2026-11-17, arahan Claude lokal: scan resmi dijalankan **Copilot** dengan perintah yang sama; agent membaca file JSON hasilnya lalu melengkapi perbandingan. Menggantikan keputusan 16/11)*
 **Kriteria terima:**
 - [ ] Scan ulang dengan perintah yang sama (`zap-baseline.py -t http://host.docker.internal:5215 ... -I`) → `docs/security/zap-baseline-sesudah.html` dan `.json`
 - [ ] Tabel perbandingan PASS/WARN/FAIL dan peringatan per risiko (sebelum vs sesudah), diambil dari file JSON, bukan diketik ulang

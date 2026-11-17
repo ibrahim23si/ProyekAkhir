@@ -19,7 +19,7 @@ Aturan kerja:
 | 14.4 | Password tidak kembali ke form saat login gagal; 105 halaman diperiksa di browser tanpa pelanggaran CSP | Selesai |
 | 14.5 | Integration test dengan `WebApplicationFactory` dan database uji terpisah | Selesai |
 | 14.6 | ST-01 s.d. ST-12 sebagai integration test | Selesai, semua lulus |
-| 14.7 | ZAP baseline "sesudah" (ST-13) | Pratinjau di salinan aplikasi sudah dijalankan; **scan resmi di port 5215 belum dijalankan** (menunggu aplikasi Baim dinyalakan ulang dengan kode baru) |
+| 14.7 | ZAP baseline "sesudah" (ST-13) | Pratinjau di salinan aplikasi sudah dijalankan oleh agent kode. **Scan resmi di port 5215 dijalankan Copilot** (arahan Claude lokal, 17/11/2026) dan **belum dijalankan**; aplikasi di 5215 sudah memakai kode baru (dicek 17/11) |
 | 14.8 | Dokumen, panduan uji bagian H, dokumen whitebox | Selesai (bagian 4 file ini dilengkapi setelah scan resmi) |
 
 ## 2. Header keamanan yang ditambahkan
@@ -81,7 +81,7 @@ Perintah sama dengan scan sebelum: `zap-baseline.py -t http://host.docker.intern
 | 10031 | Informational | User Controllable HTML Element Attribute (Potential XSS) | 3 | 3 |
 | | | **Jumlah per risiko** | **Medium 2, Low 5, Info 6** | **Medium 0, Low 0, Info 6** |
 
-Peringatan Informational yang tersisa bukan kerentanan: 10111/10112 hanya menandai adanya form login dan cookie sesi, 10049 menandai konten yang tidak di-cache, dan 10031 dijelaskan di bagian 3. Pratinjau dijalankan pada salinan aplikasi (kode yang sama, database salinan) dan **bukan** hasil resmi. Hasil resmi disimpan di `docs/security/zap-baseline-sesudah.html` dan `.json` setelah dijalankan.
+Peringatan Informational yang tersisa bukan kerentanan: 10111/10112 hanya menandai adanya form login dan cookie sesi, 10049 menandai konten yang tidak di-cache, dan 10031 dijelaskan di bagian 3. Pratinjau dijalankan pada salinan aplikasi (kode yang sama, database salinan) dan **bukan** hasil resmi. Hasil resmi dijalankan Copilot dengan perintah yang sama dan disimpan di `docs/security/zap-baseline-sesudah.html` dan `.json`; kolom "Sesudah resmi" diisi dari file JSON itu setelah tersedia.
 
 ## 5. Hasil kasus uji keamanan fungsional
 
