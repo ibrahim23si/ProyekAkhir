@@ -839,11 +839,11 @@ Atas arahan dosen, laporan menambah Security Testing (pesan `docs/PESAN_SECURITY
 ### Tugas 14.7: ZAP baseline sesudah dan perbandingan (ST-13)
 *(Baim 2026-11-17, arahan Claude lokal: scan resmi dijalankan **Copilot** dengan perintah yang sama; agent membaca file JSON hasilnya lalu melengkapi perbandingan. Menggantikan keputusan 16/11)*
 **Kriteria terima:**
-- [ ] Scan ulang dengan perintah yang sama (`zap-baseline.py -t http://host.docker.internal:5215 ... -I`) → `docs/security/zap-baseline-sesudah.html` dan `.json`
-- [ ] Tabel perbandingan PASS/WARN/FAIL dan peringatan per risiko (sebelum vs sesudah), diambil dari file JSON, bukan diketik ulang
-- [ ] Peringatan Medium 10038 dan 10020 hilang; peringatan yang masih tersisa dijelaskan apa adanya
+- [x] Scan ulang dengan perintah yang sama (`zap-baseline.py -t http://host.docker.internal:5215 ... -I`) → `docs/security/zap-baseline-sesudah.html` dan `.json`
+- [x] Tabel perbandingan PASS/WARN/FAIL dan peringatan per risiko (sebelum vs sesudah), diambil dari file JSON, bukan diketik ulang
+- [x] Peringatan Medium 10038 dan 10020 hilang; peringatan yang masih tersisa dijelaskan apa adanya
 **Verifikasi:** file JSON sebelum/sesudah
-**Hasil sementara:** pratinjau dengan perintah sama ke salinan port 5298 (scratchpad, bukan file resmi): 0 FAIL, 4 WARN, 64 PASS; Medium 0, Low 0, Informational 6 (10031, 10049 ×3, 10111, 10112). Scan resmi port 5215 menunggu aplikasi Baim dinyalakan ulang dengan kode baru.
+**Hasil:** scan resmi dijalankan Copilot (arahan Claude lokal) di aplikasi Baim port 5215 dengan kode Fase 14, 17/11/2026 08:54 WIB: 33 URL, **0 FAIL, 4 WARN, 64 PASS** (sebelum: 0/9/59). Dari JSON: Medium 2 → 0, Low 5 → 0, Informational 6 → 6 (10031, 10049 ×3, 10111, 10112). `zap.yaml` hanya berbeda di nama file laporan. Pratinjau agent (salinan 5298) sama. Perbandingan di `docs/PESAN_PROGRES_SECURITY.md` bagian 4.
 **Ukuran:** XS
 
 ### Tugas 14.8: Dokumen progres, panduan, log
@@ -856,5 +856,5 @@ Atas arahan dosen, laporan menambah Security Testing (pesan `docs/PESAN_SECURITY
 **Ukuran:** S
 
 ### Checkpoint 14
-- [ ] Build 0 warning · semua test lulus (WB-01 s.d. WB-09 tetap) · ZAP sesudah tersimpan · dokumen progres · database uji dihapus
+- [x] Build 0 warning · semua test lulus (WB-01 s.d. WB-09 tetap) · ZAP sesudah tersimpan · dokumen progres · database uji dihapus — build 0 warning, 264 test, ZAP sesudah 0 FAIL/4 WARN/64 PASS, `proyekakhir_uji_keamanan` dihapus otomatis tiap test, salinan `proyekakhir_uji` dihapus 17/11
 - [ ] Commit (dijalankan Baim)

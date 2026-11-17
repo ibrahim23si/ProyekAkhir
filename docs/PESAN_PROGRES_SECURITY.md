@@ -19,8 +19,8 @@ Aturan kerja:
 | 14.4 | Password tidak kembali ke form saat login gagal; 105 halaman diperiksa di browser tanpa pelanggaran CSP | Selesai |
 | 14.5 | Integration test dengan `WebApplicationFactory` dan database uji terpisah | Selesai |
 | 14.6 | ST-01 s.d. ST-12 sebagai integration test | Selesai, semua lulus |
-| 14.7 | ZAP baseline "sesudah" (ST-13) | Pratinjau di salinan aplikasi sudah dijalankan oleh agent kode. **Scan resmi di port 5215 dijalankan Copilot** (arahan Claude lokal, 17/11/2026) dan **belum dijalankan**; aplikasi di 5215 sudah memakai kode baru (dicek 17/11) |
-| 14.8 | Dokumen, panduan uji bagian H, dokumen whitebox | Selesai (bagian 4 file ini dilengkapi setelah scan resmi) |
+| 14.7 | ZAP baseline "sesudah" (ST-13) | Selesai. Scan resmi dijalankan Copilot (arahan Claude lokal) di port 5215, 17/11/2026 08:54 WIB: **0 FAIL, 4 WARN, 64 PASS**, Medium 0 dan Low 0 |
+| 14.8 | Dokumen, panduan uji bagian H, dokumen whitebox | Selesai |
 
 ## 2. Header keamanan yang ditambahkan
 
@@ -52,19 +52,25 @@ Temuan ini berlevel Informational dan tetap muncul di scan sesudah, karena ZAP m
 
 ## 4. Perbandingan OWASP ZAP baseline
 
-Perintah sama dengan scan sebelum: `zap-baseline.py -t http://host.docker.internal:<port> ... -I` (image `zaproxy/zap-stable`).
+Perintah sama dengan scan sebelum: `zap-baseline.py -t http://host.docker.internal:5215 ... -I` (image `zaproxy/zap-stable`, konfigurasi `docs/security/zap.yaml` sama, hanya nama file laporan yang berbeda). Kedua scan dijalankan pada aplikasi Baim di port 5215: sebelum = kode sebelum Fase 14, sesudah = kode Fase 14 (commit `dce2477`).
 
 ### 4.1 Ringkasan
 
-| | Sebelum (16/11/2026, port 5215) | Pratinjau sesudah (16/11/2026, salinan port 5298) | Sesudah resmi (port 5215) |
-|---|---|---|---|
-| FAIL | 0 | 0 | belum dijalankan |
-| WARN | 9 | 4 | belum dijalankan |
-| PASS | 59 | 64 | belum dijalankan |
+| | Sebelum (16/11/2026 15:03 WIB) | Sesudah (17/11/2026 08:54 WIB) |
+|---|---|---|
+| URL dipindai | – | 33 |
+| FAIL | 0 | 0 |
+| WARN | 9 | 4 |
+| PASS | 59 | 64 |
+| Peringatan Medium | 2 | 0 |
+| Peringatan Low | 5 | 0 |
+| Peringatan Informational | 6 | 6 |
+
+File: `docs/security/zap-baseline-sebelum.html`/`.json` dan `docs/security/zap-baseline-sesudah.html`/`.json`. Angka WARN/PASS dari ringkasan keluaran ZAP; jumlah peringatan per risiko dari file JSON (satu peringatan 10049 dan 90004 bisa terdiri dari beberapa jenis, sehingga jumlahnya tidak sama dengan WARN). Pratinjau oleh agent kode di salinan aplikasi (port 5298, 16/11) memberi hasil yang sama: 0 FAIL, 4 WARN, 64 PASS.
 
 ### 4.2 Peringatan per risiko (dari file JSON)
 
-| Plugin | Risiko | Peringatan | Sebelum (jumlah URL) | Pratinjau sesudah |
+| Plugin | Risiko | Peringatan | Sebelum (jumlah URL) | Sesudah (jumlah URL) |
 |---|---|---|---:|---:|
 | 10038 | Medium | Content Security Policy (CSP) Header Not Set | 5 | hilang |
 | 10020 | Medium | Missing Anti-clickjacking Header | 2 | hilang |
@@ -76,12 +82,12 @@ Perintah sama dengan scan sebelum: `zap-baseline.py -t http://host.docker.intern
 | 10111 | Informational | Authentication Request Identified | 1 | 1 |
 | 10049 | Informational | Non-Storable Content | 5 | 5 |
 | 10112 | Informational | Session Management Response Identified | 3 | 4 |
-| 10049 | Informational | Storable and Cacheable Content | 2 | 2 |
+| 10049 | Informational | Storable and Cacheable Content | 2 | 3 |
 | 10049 | Informational | Storable but Non-Cacheable Content | 5 | 5 |
 | 10031 | Informational | User Controllable HTML Element Attribute (Potential XSS) | 3 | 3 |
-| | | **Jumlah per risiko** | **Medium 2, Low 5, Info 6** | **Medium 0, Low 0, Info 6** |
+| | | **Jumlah jenis peringatan per risiko** | **Medium 2, Low 5, Info 6** | **Medium 0, Low 0, Info 6** |
 
-Peringatan Informational yang tersisa bukan kerentanan: 10111/10112 hanya menandai adanya form login dan cookie sesi, 10049 menandai konten yang tidak di-cache, dan 10031 dijelaskan di bagian 3. Pratinjau dijalankan pada salinan aplikasi (kode yang sama, database salinan) dan **bukan** hasil resmi. Hasil resmi dijalankan Copilot dengan perintah yang sama dan disimpan di `docs/security/zap-baseline-sesudah.html` dan `.json`; kolom "Sesudah resmi" diisi dari file JSON itu setelah tersedia.
+Peringatan Informational yang tersisa bukan kerentanan: 10111/10112 hanya menandai adanya form login dan cookie sesi, 10049 menandai sifat cache konten (jumlah URL berubah karena spider ZAP menemukan URL yang sedikit berbeda, mis. `ReturnUrl`/`returnUrl` dan parameter `?t=` gambar CAPTCHA), dan 10031 dijelaskan di bagian 3. Kesimpulan ST-13: **semua peringatan Medium dan Low hilang setelah perbaikan; tidak ada FAIL sebelum maupun sesudah.**
 
 ## 5. Hasil kasus uji keamanan fungsional
 
@@ -101,7 +107,7 @@ Dijalankan otomatis sebagai integration test (`ProyekAkhir.Tests/Integrasi/Secur
 | ST-10 | A03 Injection (SQL) | `' OR '1'='1` (3 variasi) di email dan password login; 3 variasi injeksi di kolom cari pada 11 halaman (Laporan Operasional/Keuangan, Stok, Approval, Approval Aju Kas, Material, Customer, Supplier, Transporter) | Login tidak masuk; semua pencarian 200 tanpa error; tabel `users` tetap ada | Lulus |
 | ST-11 | A03 Injection (XSS) | Admin menyimpan `<script>alert(1)</script>` di Keterangan Produksi Raw, lalu membuka daftar | Daftar berisi `&lt;script&gt;…` (ter-encode), tag skrip mentah tidak ada | Lulus |
 | ST-12 | A01 / CSRF | POST tanpa anti-forgery token ke Login, tambah Produksi Raw (dengan cookie login sah), dan ubah status pengguna | Ketiganya 400; data tidak tersimpan, status pengguna tidak berubah | Lulus |
-| ST-13 | A05 Konfigurasi | ZAP baseline sesudah perbaikan | Pratinjau: Medium dan Low hilang (bagian 4) | **Resmi belum dijalankan** |
+| ST-13 | A05 Konfigurasi | ZAP baseline sesudah perbaikan (port 5215, 17/11/2026, dijalankan Copilot) | 0 FAIL, 4 WARN (semua Informational), 64 PASS; peringatan Medium (CSP, anti-clickjacking) dan Low (X-Content-Type-Options, Permissions-Policy, COOP/CORP/COEP) hilang | Lulus |
 
 Tidak ada ST yang gagal pada aplikasi. Satu kali percobaan pertama ST-09 gagal karena kesalahan **di query test** (bukan di aplikasi), lalu query test diperbaiki dan ST-09 lulus.
 

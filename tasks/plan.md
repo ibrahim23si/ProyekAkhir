@@ -167,9 +167,9 @@ Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
 - [x] 14.4 Password tidak kembali ke `value` + periksa halaman tanpa pelanggaran CSP (S)
 - [x] 14.5 Fondasi integration test: `WebApplicationFactory`, database uji, CAPTCHA tetap (M)
 - [x] 14.6 Kasus uji ST-01 s.d. ST-12 (M)
-- [ ] 14.7 ZAP baseline sesudah dan perbandingan (ST-13) (XS)
+- [x] 14.7 ZAP baseline sesudah dan perbandingan (ST-13) (XS)
 - [x] 14.8 Dokumen progres, panduan, whitebox, log (S)
-- [ ] **Checkpoint 14**
+- [x] **Checkpoint 14**
 
 **Keputusan arsitektur Fase 14 (dikonfirmasi Baim 2026-11-16, pertanyaan 8–11):**
 - Header keamanan dipasang di **satu middleware** `Helpers/HeaderKeamanan.cs` (dipanggil `app.UseHeaderKeamanan()`), diletakkan paling awal di pipeline supaya berlaku juga untuk file statis, halaman error, dan halaman status 404/400. Nilai header ditulis sebagai konstanta di satu tempat, sehingga test dan dokumen mengutip sumber yang sama.
