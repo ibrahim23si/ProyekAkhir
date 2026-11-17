@@ -888,11 +888,12 @@ Permintaan Baim 2026-11-17. Placeholder draf 35: 4.1 "[Diisi setelah sistem fina
 **Ukuran:** M
 
 ### Tugas 15.3: Black Box T001–T085 (4.2)
-*(Baim 2026-11-17: pilihan (b), agent menjalankan otomatis, Baim memeriksa)*
+*(Baim 2026-11-17: pilihan (b), agent menjalankan otomatis dan menentukan Berhasil/Gagal dari hasil teramati; Baim tetap mengecek mandiri)*
 **Kriteria terima:**
-- [ ] Formulir T001–T085 dari Tabel 3.16 s.d. 3.28 draf 35 (Input, Expected Result, kolom Actual Result dan Berhasil/Gagal kosong)
-- [ ] Sesuai keputusan Baim: panduan manual, atau hasil otomatis sebenarnya + tangkapan layar per kasus
-- [ ] Ringkasan jumlah berhasil/gagal hanya dari hasil yang benar-benar dijalankan; kegagalan dicatat beserta perbaikannya
+- [x] Formulir T001–T085 dari Tabel 3.16 s.d. 3.28 draf 35 (Input, Expected Result, kolom Actual Result dan Berhasil/Gagal kosong)
+- [x] Sesuai keputusan Baim: panduan manual, atau hasil otomatis sebenarnya + tangkapan layar per kasus
+- [x] Ringkasan jumlah berhasil/gagal hanya dari hasil yang benar-benar dijalankan; kegagalan dicatat beserta perbaikannya
+**Hasil:** skrip Playwright 85 kasus (satu fungsi per kasus, cek halaman + database salinan), dijalankan 3 kali di salinan bersih (migration + seed + `demo isi`, akun `@contoh.com`); hasil akhir **83 Berhasil, 2 Gagal**, 0 error skrip, log aplikasi tanpa exception. **Gagal:** T025 (form tambah Timbangan menampilkan "Otomatis saat disimpan", bukan nomor berikutnya — rancangan Tugas 12.5 berbeda dengan expected naskah), T032 (gross/tara negatif di baris Terima Raw ditolak validasi browser **tanpa pesan terlihat**; sama di Pembentukan Base). **Catatan:** T018 pesan berbahasa Inggris ("Please enter a value greater than or equal to 0.", aturan `min` jQuery Validation). Perbaikan skrip selama pengujian (bukan aplikasi): pemeriksaan pesan ikut menghitung angka netto merah (T032 sempat lolos keliru), T040 halaman hapus tanpa tombol, input hidden ikut dicek. Naskah: sel ID T033 ganda; daftar tabel draf 35 belum sesuai nomor tabel di isi. Bukti 84 PNG + `HASIL_BLACKBOX.md` + JSON di `docs/blackbox/`; dicek lewat lembar kontak. Salinan database dihapus.
 **Ukuran:** M
 
 ### Tugas 15.4: Kuesioner dan rekap UAT (4.5)
@@ -908,6 +909,18 @@ Permintaan Baim 2026-11-17. Placeholder draf 35: 4.1 "[Diisi setelah sistem fina
 - [ ] `docs/PESAN_BAHAN_BAB4.md`: daftar file dan untuk subbab mana, teks yang siap dipakai (flow graph, V(G)), hal yang masih menunggu data Baim
 - [ ] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md`
 **Ukuran:** XS
+
+### Tugas 15.6: Perbaikan hasil Black Box (T032, T018) dan expected T025
+*(Keputusan Baim 2026-11-17: T032 dan T018 diperbaiki di aplikasi; T025 cukup Expected Result di laporan yang disesuaikan)*
+**Penyebab:** atribut HTML `min="0"` membuat jQuery Validation memakai aturan `min` bawaan dengan pesan bahasa Inggris (T018); pada baris dinamis Terima Raw / Pembentukan Base tidak ada wadah pesan, sehingga form tertahan tanpa pesan (T032).
+**Kriteria terima:**
+- [x] `wwwroot/js/validasi-id.js`: pesan bawaan jQuery Validation dalam Bahasa Indonesia, dimuat di `_ValidationScriptsPartial` setelah `jquery.validate` (file statis, lolos CSP)
+- [x] Isian gross/tara baris dinamis (Terima Raw, Pembentukan Base, termasuk `<template>`) tanpa `min="0"`; nilai negatif dikirim ke server dan ditolak dengan pesan per baris yang sudah ada (`GrossTara.ValidasiBaris`)
+- [x] Pesan model binding ASP.NET "must be a number" dll. dalam Bahasa Indonesia (`ModelBindingMessageProvider`)
+- [x] T018 dan T032 diuji ulang (+ gross negatif di baris Pembentukan Base); Black Box 85 kasus dijalankan ulang di salinan bersih; `dotnet build` 0 warning, `dotnet test` lulus
+- [x] `HASIL_BLACKBOX.md` mencatat T032 "gagal pada pengujian pertama, diperbaiki, lalu berhasil"; T025 dicatat menunggu Expected baru di laporan
+**Hasil:** `validasi-id.js` (16 pesan) dimuat di `_ValidationScriptsPartial`; `min="0"` dihapus dari 8 isian baris (Terima Raw, Pembentukan Base, termasuk template); `ModelBindingMessageProvider` 11 pesan Indonesia (data-val-number kini "Gross (ton) harus berupa angka."). Build 0 warning, 265 test lulus. Black Box ulang di salinan bersih: **84 Berhasil, 1 Gagal (T025)**; T018 "Nilai tidak boleh kurang dari 0."; T032 "Baris 1: gross tidak boleh negatif. / Baris 1: tara tidak boleh lebih besar dari gross."; probe Pembentukan Base menampilkan pesan yang sama. `HASIL_BLACKBOX.md` memuat kedua putaran dan tabel perbaikan; usulan Expected T025 di `PESAN_BAHAN_BAB4.md`. Salinan database dihapus.
+**Ukuran:** S
 
 ### Checkpoint 15
 - [ ] Semua bahan tersedia atau ditandai "menunggu data" · salinan database dihapus · log progres

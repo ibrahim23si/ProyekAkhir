@@ -186,9 +186,10 @@ Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
 Permintaan Baim: bahan 4.1, 4.2, flow graph + V(G) whitebox, 4.5 UAT, berurutan. Tidak mengubah kode aplikasi.
 - [x] 15.1 Flow graph dan V(G) 4 unit whitebox (S)
 - [x] 15.2 Tangkapan layar Hasil Implementasi (4.1) (M)
-- [ ] 15.3 Black Box T001–T085 (4.2) (M, cara menunggu pertanyaan 12)
+- [x] 15.3 Black Box T001–T085 (4.2) (M, cara menunggu pertanyaan 12)
 - [ ] 15.4 Kuesioner dan rekap UAT (4.5) (S)
 - [ ] 15.5 Pesan bahan Bab 4 untuk Claude penulis laporan (XS)
+- [x] 15.6 Perbaikan hasil Black Box: pesan validasi Indonesia (T018), pesan negatif di baris dinamis (T032) (S)
 - [ ] **Checkpoint 15**
 
 **Keputusan teknis Fase 15 (dikonfirmasi Baim 2026-11-17, pertanyaan 12–14):**
@@ -234,6 +235,6 @@ Permintaan Baim: bahan 4.1, 4.2, flow graph + V(G) whitebox, 4.5 UAT, berurutan.
 9. ~~CAPTCHA di test~~ **Diputuskan Baim 2026-11-16: ya**, service DI dengan kode tetap di test. Pertanyaan semula: boleh pembuatan kode CAPTCHA dipindah ke service DI kecil agar test bisa memakai kode tetap (perilaku aplikasi sama)?
 10. ~~Scan ZAP sesudah~~ **Diputuskan Baim 2026-11-16: agent menjalankan**; **diubah 2026-11-17 (arahan Claude lokal): scan resmi dijalankan Copilot**, agent mengolah hasil JSON-nya. Pertanyaan semula: dijalankan Baim di aplikasinya (port 5215, sama dengan scan sebelum), atau agent menjalankannya dengan perintah yang sama?
 11. ~~Pemeriksaan browser~~ **Diputuskan Baim 2026-11-16: agent memasang Playwright + Chromium di folder sementara** (scratchpad, tidak ikut git). Pertanyaan semula: di Mac ini belum ada browser headless. Pemeriksaan console CSP dilakukan Baim di browser asli (agent memberi daftar halaman), atau agent memasang Playwright + Chromium di scratchpad untuk memeriksanya otomatis?
-12. ~~Black Box~~ **Diputuskan Baim 2026-11-17: (b)** agent menjalankan T001–T085 otomatis dan mencatat hasil sebenarnya + tangkapan layar; Baim memeriksa dan memutuskan Berhasil/Gagal. Pengecualian atas spesifikasi bagian 0 aturan 5, khusus Fase 15. Pertanyaan semula: spesifikasi bagian 0 aturan 5 menyatakan agent tidak mengisi hasil Black Box. Pilih: (a) Baim menjalankan manual dengan formulir dan panduan dari agent; (b) agent menjalankan T001–T085 secara otomatis (Playwright, salinan database) dan mencatat hasil sebenarnya + tangkapan layar per kasus, lalu Baim memeriksa dan memutuskan Berhasil/Gagal; (c) gabungan.
+12. ~~Black Box~~ **Diputuskan Baim 2026-11-17: (b)** agent menjalankan T001–T085 otomatis dan mencatat hasil sebenarnya + tangkapan layar; Baim memeriksa dan memutuskan Berhasil/Gagal. Pengecualian atas spesifikasi bagian 0 aturan 5, khusus Fase 15. **Tambahan Baim 17/11: agent juga menentukan Berhasil/Gagal dari hasil yang teramati; Baim tetap mengecek mandiri.** Pertanyaan semula: spesifikasi bagian 0 aturan 5 menyatakan agent tidak mengisi hasil Black Box. Pilih: (a) Baim menjalankan manual dengan formulir dan panduan dari agent; (b) agent menjalankan T001–T085 secara otomatis (Playwright, salinan database) dan mencatat hasil sebenarnya + tangkapan layar per kasus, lalu Baim memeriksa dan memutuskan Berhasil/Gagal; (c) gabungan.
 13. ~~UAT~~ **Diputuskan Baim 2026-11-17: 4 responden** (1 Kasir, 2 Admin Operasional, 1 Super Admin). Bentuk tidak disebut → agent memakai dokumen cetak .docx + rekap Excel. Pertanyaan semula: siapa respondennya (jumlah per role) dan bentuk kuesioner: Google Form, dokumen cetak (.docx), atau keduanya?
 14. ~~Gambar 4.1~~ **Diputuskan Baim 2026-11-17: tampilan desktop** dengan data demo. Pertanyaan semula: cukup data demo (1 Sep – 25 Okt 2026) dan tampilan desktop, atau perlu juga tampilan ponsel?

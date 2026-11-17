@@ -1,0 +1,853 @@
+[
+ {
+  "id": "T001",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Email dan password benar",
+  "expected": "Sistem menampilkan halaman dashboard sesuai role pengguna",
+  "teknik": "EP",
+  "actual": "Email dan password benar untuk tiga role (lihat T005–T007): masing-masing masuk ke dashboard sesuai role",
+  "status": "Berhasil",
+  "bukti": "T007.png"
+ },
+ {
+  "id": "T002",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Email benar dan password salah",
+  "expected": "Sistem menampilkan pesan gagal login",
+  "teknik": "EP",
+  "actual": "Tetap di halaman Login, pesan: \"Email atau password tidak sesuai.\"",
+  "status": "Berhasil",
+  "bukti": "T002.png"
+ },
+ {
+  "id": "T003",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Email dan password kosong",
+  "expected": "Sistem menampilkan pesan validasi pada form login",
+  "teknik": "EP",
+  "actual": "Pesan email: \"Email wajib diisi.\", pesan password: \"Password wajib diisi.\"",
+  "status": "Berhasil",
+  "bukti": "T003.png"
+ },
+ {
+  "id": "T004",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Format email tidak sesuai",
+  "expected": "Sistem menampilkan pesan validasi email",
+  "teknik": "EP",
+  "actual": "Pesan email: \"Format email tidak valid.\"",
+  "status": "Berhasil",
+  "bukti": "T004.png"
+ },
+ {
+  "id": "T005",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Akun admin berhasil login",
+  "expected": "Sistem menampilkan dashboard admin",
+  "teknik": "EP",
+  "actual": "Masuk ke /, judul \"Dashboard Admin Operasional\"",
+  "status": "Berhasil",
+  "bukti": "T005.png"
+ },
+ {
+  "id": "T006",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Akun kasir berhasil login",
+  "expected": "Sistem menampilkan dashboard kasir",
+  "teknik": "EP",
+  "actual": "Masuk ke /, judul \"Dashboard Kasir\"",
+  "status": "Berhasil",
+  "bukti": "T006.png"
+ },
+ {
+  "id": "T007",
+  "tabel": "Tabel 3.16 Fitur Login",
+  "input": "Akun super admin berhasil login",
+  "expected": "Sistem menampilkan dashboard super admin",
+  "teknik": "EP",
+  "actual": "Masuk ke /, judul \"Dashboard Super Admin\"",
+  "status": "Berhasil",
+  "bukti": "T007.png"
+ },
+ {
+  "id": "T008",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Super Admin mengakses halaman approval transaksi",
+  "expected": "Sistem menampilkan halaman approval transaksi",
+  "teknik": "EP",
+  "actual": "Halaman \"Approval Penjualan\" tampil",
+  "status": "Berhasil",
+  "bukti": "T008.png"
+ },
+ {
+  "id": "T009",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Admin mengakses halaman produksi raw",
+  "expected": "Sistem menampilkan halaman pengelolaan produksi raw",
+  "teknik": "EP",
+  "actual": "Halaman \"Produksi Raw\" tampil dengan tombol tambah",
+  "status": "Berhasil",
+  "bukti": "T009.png"
+ },
+ {
+  "id": "T010",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Kasir mengakses halaman penjualan material",
+  "expected": "Sistem menampilkan halaman pengelolaan penjualan material",
+  "teknik": "EP",
+  "actual": "Halaman \"Jual Material\" tampil",
+  "status": "Berhasil",
+  "bukti": "T010.png"
+ },
+ {
+  "id": "T011",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Admin mencoba mengakses halaman approval transaksi",
+  "expected": "Sistem menolak akses dan menampilkan halaman tidak memiliki izin",
+  "teknik": "EP",
+  "actual": "Diarahkan ke /Akun/AksesDitolak?ReturnUrl=%2FApproval, pesan \"Anda tidak memiliki izin untuk mengakses halaman ini.\"",
+  "status": "Berhasil",
+  "bukti": "T011.png"
+ },
+ {
+  "id": "T012",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Kasir mencoba mengakses halaman produksi raw",
+  "expected": "Sistem menolak akses dan menampilkan halaman tidak memiliki izin",
+  "teknik": "EP",
+  "actual": "Diarahkan ke /Akun/AksesDitolak?ReturnUrl=%2FProduksiRaw, pesan \"Anda tidak memiliki izin untuk mengakses halaman ini.\"",
+  "status": "Berhasil",
+  "bukti": "T012.png"
+ },
+ {
+  "id": "T013",
+  "tabel": "Tabel 3.17 Pengujian Hak Akses Pengguna",
+  "input": "Pengguna mengakses menu laporan",
+  "expected": "Sistem menampilkan data laporan dalam mode lihat tanpa tambah, ubah, dan hapus data",
+  "teknik": "EP",
+  "actual": "Laporan Produksi Raw tampil (28 baris); tombol tambah/ubah/hapus: tidak ada",
+  "status": "Berhasil",
+  "bukti": "T013.png"
+ },
+ {
+  "id": "T014",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengisi data produksi raw dengan tanggal, gross, tara, jam mulai, dan jam selesai yang valid",
+  "expected": "Sistem menghitung netto, menyimpan data produksi raw, dan menghitung produktivitas per jam",
+  "teknik": "EP",
+  "actual": "Tersimpan: netto 21.00 ton, total jam 2.00, produktivitas 10.50 ton/jam; Produksi Raw 17/11/2026 sebesar 21,00 ton berhasil disimpan.",
+  "status": "Berhasil",
+  "bukti": "T014.png"
+ },
+ {
+  "id": "T015",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengosongkan salah satu field wajib pada form produksi raw",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Gross dikosongkan: pesan \"Gross wajib diisi.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T015.png"
+ },
+ {
+  "id": "T016",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengisi jam selesai lebih awal dari jam mulai",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi waktu",
+  "teknik": "BVA",
+  "actual": "Jam selesai 08:00 < jam mulai 10:00: pesan \"Jam selesai harus lebih besar dari jam mulai.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T016.png"
+ },
+ {
+  "id": "T017",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengisi gross dan tara dengan nilai yang sama",
+  "expected": "Sistem menerima data dengan netto 0",
+  "teknik": "BVA",
+  "actual": "Gross = tara = 20: tersimpan dengan netto 0.00",
+  "status": "Berhasil",
+  "bukti": "T017.png"
+ },
+ {
+  "id": "T018",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengisi gross atau tara dengan nilai negatif",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Gross -5: pesan \"Nilai tidak boleh kurang dari 0.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T018.png"
+ },
+ {
+  "id": "T019",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin mengubah data produksi raw dengan data yang valid",
+  "expected": "Sistem memperbarui data produksi raw serta menghitung ulang netto dan produktivitas",
+  "teknik": "EP",
+  "actual": "Gross diubah 30,5 → 32,5: netto 23.00 ton, produktivitas 11.50 ton/jam",
+  "status": "Berhasil",
+  "bukti": "T019.png"
+ },
+ {
+  "id": "T020",
+  "tabel": "Tabel 3.18 Pengujian Produksi Raw",
+  "input": "Admin menghapus data produksi raw",
+  "expected": "Sistem menghapus data produksi raw dari daftar data",
+  "teknik": "EP",
+  "actual": "Data T017 dihapus; masih ada di database: 0; Produksi Raw 17/11/2026 sebesar 0,00 ton berhasil dihapus.",
+  "status": "Berhasil",
+  "bukti": "T020.png"
+ },
+ {
+  "id": "T021",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin mengisi data timbangan dengan gross dan tara yang valid",
+  "expected": "Sistem menyimpan data timbangan dan menghitung netto secara otomatis",
+  "teknik": "EP",
+  "actual": "Netto di form \"20,00\"; tersimpan tiket 0001 netto 20.00",
+  "status": "Berhasil",
+  "bukti": "T021.png"
+ },
+ {
+  "id": "T022",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin mengosongkan field wajib pada form timbangan",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Material tidak dipilih: pesan \"Material wajib dipilih.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T022.png"
+ },
+ {
+  "id": "T023",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin mengisi tara lebih besar dari gross",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Tara 25 > gross 20: pesan \"Tara tidak boleh lebih besar dari gross.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T023.png"
+ },
+ {
+  "id": "T024",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin mengisi gross dan tara dengan nilai yang sama",
+  "expected": "Sistem menyimpan data dengan nilai netto 0",
+  "teknik": "BVA",
+  "actual": "Gross = tara = 15: tersimpan dengan netto 0.00",
+  "status": "Berhasil",
+  "bukti": "T024.png"
+ },
+ {
+  "id": "T025",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin membuka form tambah Timbangan",
+  "expected": "Sistem menampilkan nomor tiket berikutnya yang dibuat otomatis dan tidak dapat diubah",
+  "teknik": "EP",
+  "actual": "Isian nomor tiket: nilai \"Otomatis saat disimpan\", placeholder \"\", tidak dapat diubah: ya. Nomor tiket berikutnya tidak ditampilkan sebelum disimpan; nomor dibuat otomatis saat disimpan",
+  "status": "Gagal",
+  "bukti": "T025.png"
+ },
+ {
+  "id": "T026",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin mengubah data timbangan dengan data yang valid",
+  "expected": "Sistem memperbarui data dan menghitung ulang netto",
+  "teknik": "EP",
+  "actual": "Gross 30 → 32: netto tersimpan 22.00",
+  "status": "Berhasil",
+  "bukti": "T026.png"
+ },
+ {
+  "id": "T027",
+  "tabel": "Tabel 3.19 Pengujian Timbangan",
+  "input": "Admin menghapus data timbangan",
+  "expected": "Sistem menghapus data timbangan dari daftar data",
+  "teknik": "EP",
+  "actual": "Tiket T024 dihapus; masih ada di database: 0; Tiket 0004 berhasil dihapus.",
+  "status": "Berhasil",
+  "bukti": "T027.png"
+ },
+ {
+  "id": "T028",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin mencatat Terima Raw dengan gross dan tara setiap hasil olahan yang valid",
+  "expected": "Sistem menghitung netto setiap hasil olahan dan jumlah Raw yang diproses, menyimpan data, mengurangi Main Stok Raw, dan menambah Sub Stok sesuai jenis material hasil olahan",
+  "teknik": "EP",
+  "actual": "Netto baris 30,5 dan 15,5; jumlah Raw diproses terisi otomatis \"46,00\"; tersimpan tonase Raw 46.00",
+  "status": "Berhasil",
+  "bukti": "T028.png"
+ },
+ {
+  "id": "T029",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin mengisi tara lebih besar dari gross pada salah satu hasil olahan",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Tara 25 > gross 20: pesan \"Baris 1: tara tidak boleh lebih besar dari gross.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T029.png"
+ },
+ {
+  "id": "T030",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin menyimpan Terima Raw tanpa baris hasil olahan",
+  "expected": "Sistem menolak data dan menampilkan pesan bahwa minimal satu hasil olahan wajib diisi",
+  "teknik": "EP",
+  "actual": "Tanpa baris hasil olahan: pesan \"Minimal satu hasil olahan harus diisi. | Jumlah Raw yang diproses harus lebih dari 0.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T030.png"
+ },
+ {
+  "id": "T031",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin mengosongkan field wajib pada form Terima Raw",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Tanggal dikosongkan: pesan \"Tanggal wajib diisi.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T031.png"
+ },
+ {
+  "id": "T032",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin mengisi gross atau tara hasil olahan dengan nilai negatif",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Gross -10: pesan validasi yang terlihat: \"Baris 1: gross tidak boleh negatif. / Baris 1: tara tidak boleh lebih besar dari gross.\"; data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T032.png"
+ },
+ {
+  "id": "T033",
+  "tabel": "Tabel 3.20 Pengujian Terima Raw",
+  "input": "Admin mengubah gross dan tara hasil olahan pada data Terima Raw",
+  "expected": "Sistem menghitung ulang jumlah Raw yang diproses serta menyesuaikan Main Stok Raw dan Sub Stok",
+  "teknik": "EP",
+  "catatan_naskah": "Sel Test Case ID T033 tertulis ganda di draf 35",
+  "actual": "Gross ABU 40 → 45: jumlah Raw diproses 51.00 ton; saldo Raw berubah -5,00, ABU berubah +5,00",
+  "status": "Berhasil",
+  "bukti": "T033.png"
+ },
+ {
+  "id": "T034",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mencatat tiket Timbangan dengan jenis pengeluaran Keluar Material",
+  "expected": "Sistem menyimpan tiket, mengurangi stok sesuai netto, dan tiket tidak tampil pada daftar tiket Jual Material milik Kasir",
+  "teknik": "EP",
+  "actual": "Tiket Keluar Material 0001 tersimpan, SPL berkurang 20 ton (T082); tampil di daftar tiket Jual Material Kasir: tidak",
+  "status": "Berhasil",
+  "bukti": "T034.png"
+ },
+ {
+  "id": "T035",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mencatat tiket Timbangan dengan jenis pengeluaran Keluar Material UTM",
+  "expected": "Sistem menyimpan tiket sebagai pengiriman material kepada PT UTM, mengurangi stok sesuai netto, dan tiket tidak tampil pada daftar tiket Jual Material",
+  "teknik": "EP",
+  "actual": "Tersimpan tiket 0002 jenis \"utm\" netto 18.00; SPL 4.152,30 → 4.134,30; tampil di daftar Kasir: tidak",
+  "status": "Berhasil",
+  "bukti": "T035.png"
+ },
+ {
+  "id": "T036",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mencatat tiket Timbangan dengan jenis pengeluaran Jual Material",
+  "expected": "Sistem menyimpan tiket, mengurangi stok sesuai netto, dan tiket tampil pada daftar tiket Jual Material yang belum diproses Kasir",
+  "teknik": "EP",
+  "actual": "Tersimpan tiket 0003 jenis \"jual\" netto 22.20; SPL 4.134,30 → 4.112,10; tampil di daftar tiket Jual Material Kasir: ya",
+  "status": "Berhasil",
+  "bukti": "T036.png"
+ },
+ {
+  "id": "T037",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin menyimpan tiket Timbangan tanpa memilih jenis pengeluaran",
+  "expected": "Sistem menolak data dan menampilkan pesan bahwa jenis pengeluaran wajib dipilih",
+  "teknik": "EP",
+  "actual": "Jenis pengeluaran tidak dipilih: pesan \"Jenis keluar wajib dipilih.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T037.png"
+ },
+ {
+  "id": "T038",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mengubah jenis pengeluaran tiket yang belum diproses sebagai Jual Material",
+  "expected": "Sistem memperbarui jenis pengeluaran tiket",
+  "teknik": "DT",
+  "actual": "Jenis tiket T035 diubah Keluar Material UTM → Keluar Material: tersimpan \"keluar\"",
+  "status": "Berhasil",
+  "bukti": "T038.png"
+ },
+ {
+  "id": "T039",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mengubah gross atau tara pada tiket yang belum diproses sebagai Jual Material",
+  "expected": "Sistem menghitung ulang netto dan menyesuaikan saldo stok sesuai netto yang baru",
+  "teknik": "EP",
+  "actual": "Tiket T021 (belum diproses) gross 30 → 32, netto 20 → 22; saldo SPL 4.112,10 → 4.110,10 (disesuaikan -2,00)",
+  "status": "Berhasil",
+  "bukti": "T039.png"
+ },
+ {
+  "id": "T040",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin mencoba mengubah atau menghapus tiket yang sudah diproses sebagai Jual Material",
+  "expected": "Sistem menolak perubahan atau penghapusan tiket",
+  "teknik": "DT",
+  "actual": "Tiket sudah diproses Jual Material: form ubah menampilkan \"Tiket ini sudah diproses Kasir. Material, gross, tara, dan jenis keluar tidak dapat diubah.\", isian jenis/material/gross/tara terkunci: ya (tanggal, nopol, transporter, customer tetap bisa diubah sesuai BR-14); halaman hapus tanpa tombol hapus dengan pesan \"Tiket ini sudah diproses Kasir sehingga tidak dapat dihapus.\", tiket masih ada: 1, data tidak berubah: ya",
+  "status": "Berhasil",
+  "bukti": "T040.png"
+ },
+ {
+  "id": "T041",
+  "tabel": "Tabel 3.21 Pengujian Jenis Pengeluaran Material",
+  "input": "Admin menghapus tiket Keluar Material atau Keluar Material UTM",
+  "expected": "Sistem menghapus tiket dan mengembalikan saldo stok sesuai netto tiket tersebut",
+  "teknik": "EP",
+  "actual": "Tiket Keluar Material netto 22.00 dihapus (masih ada: 0); saldo SPL 4.110,10 → 4.132,10",
+  "status": "Berhasil",
+  "bukti": "T041.png"
+ },
+ {
+  "id": "T042",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir mengisi data penjualan material dengan data valid",
+  "expected": "Sistem menyimpan transaksi penjualan dengan status pending",
+  "teknik": "EP",
+  "actual": "Tersimpan metode cash, total 2775000.00, status pending; Jual Material JM-20261117-0001 sebesar Rp 2.775.000,00 diajukan untuk approval.",
+  "status": "Berhasil",
+  "bukti": "T042.png"
+ },
+ {
+  "id": "T043",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir mengosongkan field wajib pada form penjualan",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Harga satuan dikosongkan: pesan \"Harga satuan wajib diisi.\", transaksi tersimpan: tidak",
+  "status": "Berhasil",
+  "bukti": "T043.png"
+ },
+ {
+  "id": "T044",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir menyimpan transaksi penjualan tanpa memilih tiket Timbangan",
+  "expected": "Sistem menolak data dan menampilkan pesan bahwa tiket Timbangan wajib dipilih",
+  "teknik": "EP",
+  "actual": "Form Jual Material dibuka tanpa tiket Timbangan: diarahkan ke /JualMaterial/TiketTersedia, pesan \"Tiket tidak tersedia: sudah diproses atau bukan tiket jual.\"",
+  "status": "Berhasil",
+  "bukti": "T044.png"
+ },
+ {
+  "id": "T045",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir memilih tiket Timbangan berstatus jual dan mengisi harga satuan",
+  "expected": "Sistem menampilkan data material, tonase netto, dan kendaraan dari tiket tanpa input ulang, serta menghitung total harga secara otomatis",
+  "teknik": "EP",
+  "actual": "Data tiket tampil tanpa input ulang (nopol BM 3601 TS: ya, material SPL: ya, netto 22,20 ton: ya); total otomatis \"Rp 2.775.000,00\"",
+  "status": "Berhasil",
+  "bukti": "T045.png"
+ },
+ {
+  "id": "T046",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir memilih metode bayar cash, transfer, atau deposito",
+  "expected": "Sistem menyimpan transaksi tanpa meminta tanggal jatuh tempo",
+  "teknik": "DT",
+  "actual": "Transaksi metode cash tersimpan tanpa tanggal jatuh tempo (jatuh tempo: kosong); isian jatuh tempo tersembunyi untuk metode selain tempo",
+  "status": "Berhasil",
+  "bukti": "T046.png"
+ },
+ {
+  "id": "T047",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir memilih metode bayar tempo tetapi tanggal jatuh tempo kosong",
+  "expected": "Sistem menolak data dan menampilkan pesan bahwa tanggal jatuh tempo wajib diisi",
+  "teknik": "DT",
+  "actual": "Tempo tanpa tanggal jatuh tempo: pesan \"Tanggal jatuh tempo wajib diisi untuk pembayaran tempo.\", transaksi tersimpan: tidak",
+  "status": "Berhasil",
+  "bukti": "T047.png"
+ },
+ {
+  "id": "T048",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir memilih metode bayar tempo dan mengisi tanggal jatuh tempo",
+  "expected": "Sistem menyimpan transaksi tempo dengan status pending",
+  "teknik": "DT",
+  "actual": "Tersimpan metode tempo, jatuh tempo 2026-12-17, status pending",
+  "status": "Berhasil",
+  "bukti": "T048.png"
+ },
+ {
+  "id": "T049",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir mengubah transaksi penjualan yang masih pending",
+  "expected": "Sistem memperbarui data transaksi penjualan",
+  "teknik": "EP",
+  "actual": "Transaksi pending diubah harga 100.000 → 105.000: tersimpan harga 105000.00, total 2100000.00, status pending",
+  "status": "Berhasil",
+  "bukti": "T049.png"
+ },
+ {
+  "id": "T050",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir mencoba mengubah transaksi yang sudah approved",
+  "expected": "Sistem menolak perubahan data transaksi",
+  "teknik": "DT",
+  "actual": "Membuka ubah transaksi approved: diarahkan ke /JualMaterial/Detail/1, pesan \"Transaksi yang sudah disetujui tidak dapat diubah atau dihapus.\", data tidak berubah: ya",
+  "status": "Berhasil",
+  "bukti": "T050.png"
+ },
+ {
+  "id": "T051",
+  "tabel": "Tabel 3.22 Pengujian Penjualan Material",
+  "input": "Kasir menghapus transaksi penjualan yang masih pending",
+  "expected": "Sistem menghapus transaksi dari daftar data",
+  "teknik": "EP",
+  "actual": "Transaksi pending dihapus; masih ada di database: 0; Jual Material JM-20261117-0004 berhasil dihapus. Tiketnya kembali tersedia untuk diproses.",
+  "status": "Berhasil",
+  "bukti": "T051.png"
+ },
+ {
+  "id": "T052",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin membuka halaman approval penjualan",
+  "expected": "Sistem menampilkan daftar transaksi penjualan dengan status pending",
+  "teknik": "EP",
+  "actual": "Daftar approval menampilkan 10 transaksi; jumlah pending di database 10; semua berstatus menunggu: ya",
+  "status": "Berhasil",
+  "bukti": "T052.png"
+ },
+ {
+  "id": "T053",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin menyetujui transaksi penjualan dengan metode bayar cash, transfer, atau deposito",
+  "expected": "Sistem mengubah status menjadi approved dan membuat data laporan kas sebagai debet",
+  "teknik": "DT",
+  "actual": "Transaksi cash disetujui: status approved; laporan kas: debit 2775000.00",
+  "status": "Berhasil",
+  "bukti": "T053.png"
+ },
+ {
+  "id": "T054",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin menyetujui transaksi penjualan dengan metode bayar tempo",
+  "expected": "Sistem mengubah status menjadi approved dan membuat data piutang",
+  "teknik": "DT",
+  "actual": "Transaksi tempo disetujui: status approved; piutang: belum_lunas 2200000.00 2026-12-17",
+  "status": "Berhasil",
+  "bukti": "T054.png"
+ },
+ {
+  "id": "T055",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin menolak transaksi penjualan dengan mengisi catatan penolakan",
+  "expected": "Sistem mengubah status menjadi rejected dan menyimpan catatan penolakan",
+  "teknik": "DT",
+  "actual": "Ditolak dengan catatan: status rejected, catatan \"Harga tidak sesuai kesepakatan\"",
+  "status": "Berhasil",
+  "bukti": "T055.png"
+ },
+ {
+  "id": "T056",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin menolak transaksi penjualan tanpa catatan penolakan",
+  "expected": "Sistem menolak proses reject dan menampilkan pesan validasi",
+  "teknik": "EP",
+  "actual": "Tolak tanpa catatan: pesan \"Catatan penolakan wajib diisi.\", status tetap pending",
+  "status": "Berhasil",
+  "bukti": "T056.png"
+ },
+ {
+  "id": "T057",
+  "tabel": "Tabel 3.23 Pengujian Approval Penjualan",
+  "input": "Super Admin mencoba melakukan approval ulang pada transaksi yang sudah approved",
+  "expected": "Sistem menolak proses approval ulang",
+  "teknik": "DT",
+  "actual": "Transaksi sudah approved: tombol Setujui tampil: tidak; kiriman approval ulang langsung (POST) → HTTP 200; baris kas tetap 1, waktu approval tidak berubah: ya",
+  "status": "Berhasil",
+  "bukti": "T057.png"
+ },
+ {
+  "id": "T058",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir mengisi pengajuan kas dengan tanggal, keterangan, dan nominal yang valid",
+  "expected": "Sistem menyimpan pengajuan kas dengan status pending",
+  "teknik": "EP",
+  "actual": "Tersimpan nominal 1500000.00, status pending; Aju kas AK-20261117-0001 sebesar Rp 1.500.000,00 diajukan untuk approval.",
+  "status": "Berhasil",
+  "bukti": "T058.png"
+ },
+ {
+  "id": "T059",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir mengosongkan field wajib pada form aju kas",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Keperluan dikosongkan: pesan \"Keterangan wajib diisi.\", tetap di form: ya",
+  "status": "Berhasil",
+  "bukti": "T059.png"
+ },
+ {
+  "id": "T060",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir mengisi nominal 0 atau bernilai negatif",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi nominal",
+  "teknik": "BVA",
+  "actual": "Nominal 0: pesan \"Nominal harus lebih dari 0.\", data tersimpan: 0. (Nominal negatif tidak bisa diketik: isian rupiah hanya menerima angka.)",
+  "status": "Berhasil",
+  "bukti": "T060.png"
+ },
+ {
+  "id": "T061",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir mengubah pengajuan kas yang masih pending",
+  "expected": "Sistem memperbarui data pengajuan kas",
+  "teknik": "EP",
+  "actual": "Aju kas pending diubah 1.500.000 → 1.750.000: tersimpan 1750000.00",
+  "status": "Berhasil",
+  "bukti": "T061.png"
+ },
+ {
+  "id": "T062",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir mencoba mengubah pengajuan kas yang sudah approved",
+  "expected": "Sistem menolak perubahan data pengajuan kas",
+  "teknik": "DT",
+  "actual": "Membuka ubah aju kas approved: diarahkan ke /AjuKas/Detail/1, pesan \"Aju kas yang sudah diputuskan tidak dapat diubah atau dihapus.\"",
+  "status": "Berhasil",
+  "bukti": "T062.png"
+ },
+ {
+  "id": "T063",
+  "tabel": "Tabel 3.24 Pengujian Aju Kas",
+  "input": "Kasir menghapus pengajuan kas yang masih pending",
+  "expected": "Sistem menghapus data pengajuan kas dari daftar data",
+  "teknik": "EP",
+  "actual": "Aju kas pending dihapus; masih ada di database: 0; Aju kas AK-20261117-0002 berhasil dihapus.",
+  "status": "Berhasil",
+  "bukti": "T063.png"
+ },
+ {
+  "id": "T064",
+  "tabel": "Tabel 3.25 Pengujian Produksi Tanah",
+  "input": "Admin mengisi data Produksi Tanah dengan tanggal, gross, dan tara yang valid",
+  "expected": "Sistem menghitung netto, menyimpan data, dan menambah Main Stok Tanah sebesar netto",
+  "teknik": "EP",
+  "actual": "Tersimpan netto 80.00 ton; saldo Main Stok Tanah 1.759,83 → 1.839,83",
+  "status": "Berhasil",
+  "bukti": "T064.png"
+ },
+ {
+  "id": "T065",
+  "tabel": "Tabel 3.25 Pengujian Produksi Tanah",
+  "input": "Admin mengosongkan field wajib pada form Produksi Tanah",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Gross dikosongkan: pesan \"Gross wajib diisi.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T065.png"
+ },
+ {
+  "id": "T066",
+  "tabel": "Tabel 3.25 Pengujian Produksi Tanah",
+  "input": "Admin mengisi tara lebih besar dari gross pada form Produksi Tanah",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Tara 50 > gross 40: pesan \"Tara tidak boleh lebih besar dari gross.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T066.png"
+ },
+ {
+  "id": "T067",
+  "tabel": "Tabel 3.25 Pengujian Produksi Tanah",
+  "input": "Admin mengubah data Produksi Tanah dengan jumlah yang valid",
+  "expected": "Sistem memperbarui data dan menyesuaikan Main Stok Tanah",
+  "teknik": "EP",
+  "actual": "Gross 120 → 130: netto 90.00 ton; saldo Main Stok Tanah 1.839,83 → 1.849,83",
+  "status": "Berhasil",
+  "bukti": "T067.png"
+ },
+ {
+  "id": "T068",
+  "tabel": "Tabel 3.25 Pengujian Produksi Tanah",
+  "input": "Admin menghapus data Produksi Tanah",
+  "expected": "Sistem menghapus data dan mengurangi Main Stok Tanah sesuai netto data tersebut",
+  "teknik": "EP",
+  "actual": "Data dihapus (masih ada: 0); saldo Main Stok Tanah 1.849,83 → 1.759,83",
+  "status": "Berhasil",
+  "bukti": "T068.png"
+ },
+ {
+  "id": "T069",
+  "tabel": "Tabel 3.26 Pengujian Pembentukan Base A dan Base B",
+  "input": "Admin mencatat gross dan tara material olahan dan Tanah untuk Base A",
+  "expected": "Sistem menghitung jumlah Base A dari total netto bahan, mengurangi Sub Stok material olahan dan Main Stok Tanah, serta menambah Sub Stok Base A",
+  "teknik": "EP",
+  "actual": "Jumlah Base A otomatis \"70,00\", tersimpan 70.00 ton; saldo Base A +70,00, Tanah -40,00, BAY -30,00",
+  "status": "Berhasil",
+  "bukti": "T069.png"
+ },
+ {
+  "id": "T070",
+  "tabel": "Tabel 3.26 Pengujian Pembentukan Base A dan Base B",
+  "input": "Admin mencatat gross dan tara material olahan dan Tanah untuk Base B",
+  "expected": "Sistem menghitung jumlah Base B dari total netto bahan, mengurangi Sub Stok material olahan dan Main Stok Tanah, serta menambah Sub Stok Base B",
+  "teknik": "EP",
+  "actual": "Jumlah Base B otomatis \"70,00\", tersimpan 70.00 ton; saldo Base B +70,00, Tanah -40,00, BAY -30,00",
+  "status": "Berhasil",
+  "bukti": "T070.png"
+ },
+ {
+  "id": "T071",
+  "tabel": "Tabel 3.26 Pengujian Pembentukan Base A dan Base B",
+  "input": "Admin mengisi tara lebih besar dari gross pada salah satu bahan",
+  "expected": "Sistem menolak data dan menampilkan pesan validasi",
+  "teknik": "BVA",
+  "actual": "Tara 60 > gross 50 pada Tanah: pesan \"Baris 1: tara tidak boleh lebih besar dari gross.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T071.png"
+ },
+ {
+  "id": "T072",
+  "tabel": "Tabel 3.26 Pengujian Pembentukan Base A dan Base B",
+  "input": "Admin mencatat bahan pembentukan Base tanpa material Tanah",
+  "expected": "Sistem menolak data dan menampilkan pesan bahwa bahan harus memuat material olahan dan Tanah",
+  "teknik": "EP",
+  "actual": "Bahan ABU + BAY tanpa Tanah: pesan \"Bahan minimal terdiri atas satu material Tanah dan satu material olahan.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T072.png"
+ },
+ {
+  "id": "T073",
+  "tabel": "Tabel 3.26 Pengujian Pembentukan Base A dan Base B",
+  "input": "Admin mengosongkan field wajib pada form pembentukan Base",
+  "expected": "Sistem menampilkan pesan validasi pada field yang kosong",
+  "teknik": "EP",
+  "actual": "Produk akhir tidak dipilih: pesan \"Produk akhir wajib dipilih.\", data tersimpan: 0",
+  "status": "Berhasil",
+  "bukti": "T073.png"
+ },
+ {
+  "id": "T074",
+  "tabel": "Tabel 3.27 Pengujian Validasi Tiket Timbangan",
+  "input": "Admin menyimpan dua tiket Timbangan secara berurutan",
+  "expected": "Nomor tiket kedua merupakan nomor berikutnya dan berbeda dari nomor tiket pertama",
+  "teknik": "EP",
+  "actual": "Dua tiket disimpan berurutan (T035, T036): nomor 0002 lalu 0003",
+  "status": "Berhasil",
+  "bukti": "T074.png"
+ },
+ {
+  "id": "T075",
+  "tabel": "Tabel 3.27 Pengujian Validasi Tiket Timbangan",
+  "input": "Admin membuka form ubah tiket Timbangan",
+  "expected": "Nomor tiket ditampilkan tanpa dapat diubah",
+  "teknik": "EP",
+  "actual": "Form ubah tiket 0001: nomor tiket \"0001\", tidak dapat diubah: ya",
+  "status": "Berhasil",
+  "bukti": "T075.png"
+ },
+ {
+  "id": "T076",
+  "tabel": "Tabel 3.27 Pengujian Validasi Tiket Timbangan",
+  "input": "Kasir memproses tiket Timbangan yang sudah diproses sebagai Jual Material",
+  "expected": "Tiket tidak tersedia pada daftar tiket dan sistem menolak pemrosesan ulang",
+  "teknik": "DT",
+  "actual": "Tiket 0003 (sudah diproses) tampil di daftar: tidak; dibuka langsung → diarahkan ke /JualMaterial/TiketTersedia, pesan \"Tiket tidak tersedia: sudah diproses atau bukan tiket jual.\"",
+  "status": "Berhasil",
+  "bukti": "T076.png"
+ },
+ {
+  "id": "T077",
+  "tabel": "Tabel 3.27 Pengujian Validasi Tiket Timbangan",
+  "input": "Kasir memproses tiket Timbangan berjenis Keluar Material atau Keluar Material UTM",
+  "expected": "Tiket tidak tersedia pada daftar tiket Jual Material dan sistem menolak pemrosesan",
+  "teknik": "DT",
+  "actual": "Tiket 0002 (Keluar Material) tampil di daftar: tidak; dibuka langsung → diarahkan ke /JualMaterial/TiketTersedia, pesan \"Tiket tidak tersedia: sudah diproses atau bukan tiket jual.\"",
+  "status": "Berhasil",
+  "bukti": "T077.png"
+ },
+ {
+  "id": "T078",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan Produksi Raw yang berasal dari kegiatan pertambangan perusahaan",
+  "expected": "Main Stok Raw bertambah sebesar netto yang dicatat",
+  "teknik": "EP",
+  "actual": "Saldo Main Stok Raw 4.769,02 → 4.790,02 (bertambah 21,00 ton = netto T014)",
+  "status": "Berhasil",
+  "bukti": "T078.png"
+ },
+ {
+  "id": "T079",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan Produksi Raw yang berasal dari supplier",
+  "expected": "Main Stok Raw bertambah sebesar netto yang dicatat dan data tetap tercatat sebagai Produksi Raw",
+  "teknik": "EP",
+  "actual": "Tercatat sebagai Produksi Raw sumber \"supplier\" netto 16.00 ton; saldo Main Stok Raw 4.792,02 → 4.808,02",
+  "status": "Berhasil",
+  "bukti": "T079.png"
+ },
+ {
+  "id": "T080",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan Terima Raw dengan hasil olahan yang valid",
+  "expected": "Main Stok Raw berkurang dan Sub Stok bertambah sesuai jenis material, dengan total tambahan sama dengan jumlah Raw yang diproses",
+  "teknik": "DT",
+  "actual": "Perubahan saldo: Raw -46,00, ABU +30,50, BAY +15,50 (total tambahan 46,00 = Raw diproses 46)",
+  "status": "Berhasil",
+  "bukti": "T080.png"
+ },
+ {
+  "id": "T081",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan pembentukan Base A atau Base B",
+  "expected": "Sub Stok material olahan dan Main Stok Tanah berkurang, sedangkan Sub Stok Base A atau Base B bertambah sesuai jumlah bahan yang digunakan",
+  "teknik": "DT",
+  "actual": "Base A: +70,00, Tanah -40,00, BAY -30,00; Base B: +70,00, Tanah -40,00, BAY -30,00 (lihat T069, T070)",
+  "status": "Berhasil",
+  "bukti": "T081.png"
+ },
+ {
+  "id": "T082",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan pengeluaran material berdasarkan tiket Timbangan",
+  "expected": "Saldo Main Stok atau Sub Stok pada jenis material terkait berkurang sebesar nilai netto pada tiket",
+  "teknik": "DT",
+  "actual": "Saldo Sub Stok SPL 4.172,30 → 4.152,30 (berkurang 20,00 ton = netto tiket T021)",
+  "status": "Berhasil",
+  "bukti": "T082.png"
+ },
+ {
+  "id": "T083",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Super Admin menolak transaksi Jual Material yang telah mengurangi stok",
+  "expected": "Status transaksi menjadi rejected, sedangkan tiket Timbangan tidak dibatalkan dan stok material tidak dikembalikan",
+  "teknik": "DT",
+  "actual": "Transaksi demo ditolak: status rejected; tiket Timbangan masih ada: ya; saldo material 517,86 → 517,86 (tidak dikembalikan)",
+  "status": "Berhasil",
+  "bukti": "T083.png"
+ },
+ {
+  "id": "T084",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Pengguna membuka dashboard monitoring setelah beberapa transaksi stok",
+  "expected": "Saldo Main Stok dan Sub Stok pada dashboard sama dengan hasil perhitungan dari seluruh transaksi yang tersimpan",
+  "teknik": "EP",
+  "actual": "10 kartu saldo dibandingkan dengan perhitungan dari seluruh mutasi di database: semua sama (contoh RAW 4.739,52, SPL 4.052,10)",
+  "status": "Berhasil",
+  "bukti": "T084.png"
+ },
+ {
+  "id": "T085",
+  "tabel": "Tabel 3.28 Pengujian Saldo Main Stok dan Sub Stok",
+  "input": "Admin menyimpan tiket Timbangan jenis Jual Material dengan material Raw (Batu Kotor)",
+  "expected": "Saldo Main Stok Raw berkurang sebesar netto, dan tiket dapat diproses Kasir lalu disetujui Super Admin",
+  "teknik": "DT",
+  "actual": "Tiket Raw 0009 netto 17.50: saldo Main Stok Raw 4.757,02 → 4.739,52; diproses Kasir (status pending) lalu disetujui Super Admin (status approved)",
+  "status": "Berhasil",
+  "bukti": "T085.png"
+ }
+]

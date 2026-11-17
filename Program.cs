@@ -14,6 +14,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AuthorizeFilter());
+
+    // Pesan model binding bawaan ASP.NET dalam Bahasa Indonesia (Tugas 15.6), mis. isian angka berisi huruf.
+    // Pesan ini juga dipakai validasi di browser (atribut data-val-number).
+    var pesan = options.ModelBindingMessageProvider;
+    pesan.SetValueMustBeANumberAccessor(nama => $"{nama} harus berupa angka.");
+    pesan.SetAttemptedValueIsInvalidAccessor((nilai, nama) => $"Nilai '{nilai}' tidak valid untuk {nama}.");
+    pesan.SetUnknownValueIsInvalidAccessor(nama => $"Nilai yang diisi untuk {nama} tidak valid.");
+    pesan.SetValueIsInvalidAccessor(nilai => $"Nilai '{nilai}' tidak valid.");
+    pesan.SetValueMustNotBeNullAccessor(_ => "Isian ini wajib diisi.");
+    pesan.SetMissingBindRequiredValueAccessor(nama => $"{nama} wajib diisi.");
+    pesan.SetMissingKeyOrValueAccessor(() => "Isian ini wajib diisi.");
+    pesan.SetMissingRequestBodyRequiredValueAccessor(() => "Data yang dikirim tidak lengkap.");
+    pesan.SetNonPropertyAttemptedValueIsInvalidAccessor(nilai => $"Nilai '{nilai}' tidak valid.");
+    pesan.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Nilai yang diisi tidak valid.");
+    pesan.SetNonPropertyValueMustBeANumberAccessor(() => "Isian ini harus berupa angka.");
 });
 
 // Login dengan cookie
