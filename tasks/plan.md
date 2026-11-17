@@ -185,7 +185,7 @@ Pesan: `docs/PESAN_SECURITY_TESTING.md`. ZAP sebelum: 0 FAIL, 9 WARN, 59 PASS.
 ### Fase 15 – Bahan Bab 4 Laporan (draf 35, 2026-11-17)
 Permintaan Baim: bahan 4.1, 4.2, flow graph + V(G) whitebox, 4.5 UAT, berurutan. Tidak mengubah kode aplikasi.
 - [x] 15.1 Flow graph dan V(G) 4 unit whitebox (S)
-- [ ] 15.2 Tangkapan layar Hasil Implementasi (4.1) (M)
+- [x] 15.2 Tangkapan layar Hasil Implementasi (4.1) (M)
 - [ ] 15.3 Black Box T001–T085 (4.2) (M, cara menunggu pertanyaan 12)
 - [ ] 15.4 Kuesioner dan rekap UAT (4.5) (S)
 - [ ] 15.5 Pesan bahan Bab 4 untuk Claude penulis laporan (XS)

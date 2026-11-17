@@ -11,7 +11,7 @@ Aturan kerja:
 
 | Subbab draf 35 | Bahan | Status |
 |---|---|---|
-| 4.1 Hasil Implementasi Sistem | Tangkapan layar setiap modul per role | belum tersedia (Tugas 15.2) |
+| 4.1 Hasil Implementasi Sistem | Tangkapan layar setiap modul per role | **tersedia** (bagian 2 di bawah) |
 | 4.2 Hasil Pengujian Black Box | Hasil T001–T085 | belum tersedia (Tugas 15.3) |
 | 3.4.2 / 4.3 Hasil Pengujian Whitebox / Lampiran C | Flow graph, V(G), jalur independen | **tersedia** (bagian 1 di bawah) |
 | 4.5 Hasil User Acceptance Testing | Kuesioner dan rekap | belum tersedia (Tugas 15.4) |
@@ -40,3 +40,22 @@ Jumlah jalur independen keempat unit: **13**, seluruhnya sudah diuji (9 kasus uj
 Catatan bila diperlukan di pembahasan: jalur "hanya Raw ≤ 0" tidak mungkin terjadi, karena bila Raw ≤ 0 dan semua tonase hasil olahan > 0, totalnya pasti tidak sama dengan Raw. Karena itu jalur ketujuh dipilih J7.
 
 Keluaran asli `dotnet test` untuk Lampiran C: `docs/hasil-whitebox.txt` (17 November 2026: 9 jalur WB lulus, 265 test lulus, 49 integration test keamanan lulus).
+
+---
+
+## 2. Hasil Implementasi Sistem: tangkapan layar (tersedia 17 November 2026)
+
+Mengisi placeholder subbab Hasil Implementasi Sistem: "[Diisi setelah sistem final selesai: tampilan dan fungsi setiap modul, disertai gambar hasil implementasi.]".
+
+**Gambar:** `docs/gambar-bab4/*.png` (45 gambar). **Daftar lengkap** dengan judul usulan, keterangan fungsi halaman, dan alamat halaman: `docs/gambar-bab4/DAFTAR_GAMBAR.md`. Nomor gambar ditentukan di laporan.
+
+Kelompok gambar:
+- Tanpa login (2): halaman Login dengan CAPTCHA, validasi CAPTCHA salah.
+- Super Admin (16): dashboard, data master (material + form, customer, supplier, transporter), target, kelola pengguna + form, approval Jual Material + detail, approval aju kas, menu laporan, laporan Jual Material, Activity Log + detail.
+- Admin Operasional (17): dashboard, Produksi Raw (daftar, form, validasi), Produksi Tanah, Terima Raw (daftar, form, detail), Pembentukan Base (daftar, form), Timbangan (daftar, form), saldo stok, riwayat mutasi, saldo awal, laporan Produksi Raw, akses ditolak.
+- Kasir (10): dashboard, tiket jual tersedia, form + daftar + detail Jual Material, piutang, aju kas + form, laporan kas, laporan piutang.
+
+Catatan untuk penulisan:
+- Data pada gambar adalah **data demo** (1 Sep – 25 Okt 2026) di database salinan, bukan data operasional perusahaan. Sebaiknya disebut di laporan, misalnya "menggunakan data contoh".
+- Kartu "Capaian target aktif" di dashboard berisi "Tidak ada target yang berlaku hari ini", karena target demo berakhir 31 Oktober 2026 sedangkan gambar diambil 17 November 2026. Ini perilaku aplikasi yang benar (kartu menampilkan target yang berlaku hari ini).
+- Gambar form bertanda "contoh isian" diisi skrip untuk memperlihatkan perhitungan otomatis (netto, total, titik ribuan).

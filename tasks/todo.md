@@ -878,11 +878,12 @@ Permintaan Baim 2026-11-17. Placeholder draf 35: 4.1 "[Diisi setelah sistem fina
 
 ### Tugas 15.2: Tangkapan layar Hasil Implementasi (4.1)
 **Kriteria terima:**
-- [ ] Salinan database utama + `demo isi`, salinan aplikasi port 5299
-- [ ] Gambar per modul per role: Login (dengan CAPTCHA), Dashboard tiap role, data master, Target, Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base, Stok + riwayat mutasi, Timbangan, Jual Material, Approval, Piutang, Aju Kas, Laporan Kas, Laporan + ekspor, Pengguna, Activity Log, contoh pesan validasi dan akses ditolak
-- [ ] Daftar gambar: nama file, judul gambar usulan, keterangan singkat fungsi halaman (tanpa nomor gambar final)
-- [ ] Tidak ada password atau data rahasia yang terlihat
+- [x] Salinan database utama + `demo isi`, salinan aplikasi port 5299
+- [x] Gambar per modul per role: Login (dengan CAPTCHA), Dashboard tiap role, data master, Target, Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base, Stok + riwayat mutasi, Timbangan, Jual Material, Approval, Piutang, Aju Kas, Laporan Kas, Laporan + ekspor, Pengguna, Activity Log, contoh pesan validasi dan akses ditolak
+- [x] Daftar gambar: nama file, judul gambar usulan, keterangan singkat fungsi halaman (tanpa nomor gambar final)
+- [x] Tidak ada password atau data rahasia yang terlihat
 **Verifikasi:** setiap gambar dibuka dan diperiksa; salinan database dihapus setelah selesai
+**Hasil:** 45 gambar (tamu 2, Super Admin 16 termasuk Activity Log yang diambil setelah aktivitas Admin dan Kasir, Admin Operasional 17, Kasir 10) di `docs/gambar-bab4/` + `DAFTAR_GAMBAR.md` (judul usulan, keterangan, alamat). Percobaan pertama memakai salinan database utama: saldo RAW/TNH ±10 juta ton dan BRJ/RHL negatif karena **data uji Baim** ikut tersalin → diganti salinan **kosong dari migration + seed + `demo isi`** dengan akun `@contoh.com`. Kesalahan skrip yang ditemukan dan diperbaiki: klik submit pertama ternyata tombol Logout navbar (sesi berakhir), riwayat mutasi tanpa material. Kartu target dashboard kosong karena target demo berakhir 31/10 (perilaku asli, dicatat di keterangan). Semua gambar dicek lewat lembar kontak + beberapa dibuka penuh. Salinan database dihapus, salinan aplikasi dimatikan.
 **File:** `docs/gambar-bab4/`
 **Ukuran:** M
 

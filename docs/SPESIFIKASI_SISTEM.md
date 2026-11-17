@@ -830,7 +830,7 @@ Atas arahan dosen, laporan menambah **Security Testing** sebagai pengujian keemp
 Permintaan Baim 2026-11-17: bahan untuk bagian Bab 4 draf 35 yang masih placeholder, dikerjakan berurutan sesuai Bab 4: 4.1 Hasil Implementasi (gambar), 4.2 Hasil Black Box, flow graph dan V(G) untuk 4.3 Whitebox (dan subbab 3.4.2 / Lampiran C), 4.5 Hasil UAT. Rincian di `tasks/todo.md`. Bahan diserahkan ke Claude penulis laporan lewat `docs/PESAN_BAHAN_BAB4.md`. **Tidak mengubah kode aplikasi.** Hasil uji dan jawaban responden tidak dikarang (bagian 0 aturan 5).
 
 - [x] Flow graph, V(G), dan jalur independen 4 unit whitebox (Tabel 3.29) dari kode asli.
-- [ ] Tangkapan layar setiap modul per role dari salinan database berisi data demo.
+- [x] Tangkapan layar setiap modul per role dari salinan database berisi data demo.
 - [ ] Formulir dan bukti Black Box T001–T085 (cara pelaksanaan sesuai keputusan Baim).
 - [ ] Kuesioner UAT-01 s.d. UAT-19 (Tabel 3.31, skala Tabel 3.32) dan lembar rekap dengan rumus persentase Bab 2.
 - [ ] `docs/PESAN_BAHAN_BAB4.md`, log progres.
