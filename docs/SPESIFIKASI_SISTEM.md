@@ -825,6 +825,18 @@ Atas arahan dosen, laporan menambah **Security Testing** sebagai pengujian keemp
 
 **Selesai jika:** `dotnet build` 0 warning, semua test lulus (WB-01 s.d. WB-09 tetap), tidak ada `'unsafe-inline'` di CSP, tidak ada error CSP di console browser, ZAP sesudah tanpa peringatan Medium, dan hasil ST-xx tercatat apa adanya.
 
+### Fase 15 – Bahan Bab 4 Laporan (draf 35, 2026-11-17)
+
+Permintaan Baim 2026-11-17: bahan untuk bagian Bab 4 draf 35 yang masih placeholder, dikerjakan berurutan sesuai Bab 4: 4.1 Hasil Implementasi (gambar), 4.2 Hasil Black Box, flow graph dan V(G) untuk 4.3 Whitebox (dan subbab 3.4.2 / Lampiran C), 4.5 Hasil UAT. Rincian di `tasks/todo.md`. Bahan diserahkan ke Claude penulis laporan lewat `docs/PESAN_BAHAN_BAB4.md`. **Tidak mengubah kode aplikasi.** Hasil uji dan jawaban responden tidak dikarang (bagian 0 aturan 5).
+
+- [x] Flow graph, V(G), dan jalur independen 4 unit whitebox (Tabel 3.29) dari kode asli.
+- [ ] Tangkapan layar setiap modul per role dari salinan database berisi data demo.
+- [ ] Formulir dan bukti Black Box T001–T085 (cara pelaksanaan sesuai keputusan Baim).
+- [ ] Kuesioner UAT-01 s.d. UAT-19 (Tabel 3.31, skala Tabel 3.32) dan lembar rekap dengan rumus persentase Bab 2.
+- [ ] `docs/PESAN_BAHAN_BAB4.md`, log progres.
+
+**Selesai jika:** setiap bahan merujuk sumber asli (kode, tangkapan layar asli, hasil uji yang dijalankan), V(G) dihitung dari flow graph, dan semua yang belum dijalankan ditandai jelas.
+
 ---
 
 ## 9. Hal yang harus ditanyakan dulu ke Baim (jangan diputuskan sendiri)
@@ -860,3 +872,4 @@ Atas arahan dosen, laporan menambah **Security Testing** sebagai pengujian keemp
 | 2026-11-16 | Spesifikasi | Fase 14 – Security Testing ditambahkan (bagian 7 dan 8, `tasks/plan.md`, `tasks/todo.md`) dari `docs/PESAN_SECURITY_TESTING.md` | Kode belum diubah, menunggu konfirmasi Baim atas rencana dan pertanyaan terbuka 8–11 di `tasks/plan.md` |
 | 2026-11-16 | 14 – Security Testing (14.1–14.6, 14.8) | Skrip inline 4 view → `wwwroot/js/` (data grafik lewat `<script type="application/json">`), 12 atribut `style` → class CSS, `importmap` kosong dihapus; middleware `Helpers/HeaderKeamanan.cs` (CSP tanpa `'unsafe-inline'`, X-Frame-Options, nosniff, Permissions-Policy, COOP/CORP/COEP, Referrer-Policy); `PembuatKodeCaptcha` (service DI); integration test `WebApplicationFactory` + database sementara `proyekakhir_uji_keamanan`: ST-01 s.d. ST-12 lulus; panduan bagian H; `docs/PESAN_PROGRES_SECURITY.md` | 264 test lulus (WB-01 s.d. WB-09 tetap; +20 unit header, +49 integrasi). Playwright/Chromium di salinan: 105 halaman, 0 pelanggaran CSP, uji kontrol membuktikan CSP memblokir skrip sisipan. ZAP pratinjau (salinan 5298): 0 FAIL, 4 WARN (Info), 64 PASS. **Scan resmi port 5215 (14.7) belum dijalankan.** Keputusan Baim 16/11: database uji boleh, CAPTCHA tetap di test, agent menjalankan ZAP, Playwright di scratchpad. Ditemukan: `superadmin@gmail.com` nonaktif di database utama (tidak diubah) |
 | 2026-11-17 | 14 – Security Testing (14.7, Checkpoint 14) | ZAP baseline resmi "sesudah" di port 5215 (dijalankan Copilot atas arahan Claude lokal, perintah dan konfigurasi sama): 33 URL, 0 FAIL, 4 WARN, 64 PASS (sebelum 0/9/59); Medium 2 → 0, Low 5 → 0, Informational tetap 6. Perbandingan di `docs/PESAN_PROGRES_SECURITY.md` bagian 4; ST-13 lulus | Fase 14 selesai. 264 test lulus. Salinan `proyekakhir_uji` (pemeriksaan browser) dihapus. Database utama tidak diubah selama Fase 14 |
+| 2026-11-17 | Spesifikasi | Fase 15 – Bahan Bab 4 Laporan ditambahkan (bagian 8, `tasks/plan.md`, `tasks/todo.md`) atas permintaan Baim | Belum dikerjakan, menunggu konfirmasi Baim atas rencana dan pertanyaan 12–14 di `tasks/plan.md` |

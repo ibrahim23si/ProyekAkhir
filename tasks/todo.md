@@ -858,3 +858,57 @@ Atas arahan dosen, laporan menambah Security Testing (pesan `docs/PESAN_SECURITY
 ### Checkpoint 14
 - [x] Build 0 warning · semua test lulus (WB-01 s.d. WB-09 tetap) · ZAP sesudah tersimpan · dokumen progres · database uji dihapus — build 0 warning, 264 test, ZAP sesudah 0 FAIL/4 WARN/64 PASS, `proyekakhir_uji_keamanan` dihapus otomatis tiap test, salinan `proyekakhir_uji` dihapus 17/11
 - [ ] Commit (dijalankan Baim)
+
+---
+
+## Fase 15 – Bahan Bab 4 Laporan (draf 35, 2026-11-17)
+
+Permintaan Baim 2026-11-17. Placeholder draf 35: 4.1 "[Diisi setelah sistem final selesai: tampilan dan fungsi setiap modul, disertai gambar]", 4.2 "[Diisi dari pengujian yang benar-benar dijalankan …]", 4.3 "[Flow graph dan nilai V(G) setiap unit sesuai subbab 3.4.2 belum disusun …]", 4.5 "[Diisi dari pelaksanaan UAT: jumlah responden, skor setiap aspek, dan persentase …]". **Tidak mengubah kode aplikasi.** Database utama tidak disentuh.
+
+### Tugas 15.1: Flow graph dan V(G) whitebox
+**Kriteria terima:**
+- [x] Untuk tiap unit (`TerimaRawValidator.Validasi`, `TiketValidator.BolehDipakai`, `MutasiBuilder.UntukTerimaRaw`, `MutasiBuilder.UntukPembentukanBase`): potongan kode dengan nomor node, flow graph (PNG + SVG), jumlah node N, edge E, region/percabangan P
+- [x] V(G) = E − N + 2 dan V(G) = P + 1 memberi hasil yang sama
+- [x] Tabel jalur independen per unit, dipasangkan dengan WB-01 s.d. WB-09 dan nama method test xUnit
+- [x] Selisih antara jumlah jalur independen dan Tabel 3.29 dilaporkan apa adanya
+**Verifikasi:** setiap node dan edge dicek terhadap kode asli; gambar dibuka dan diperiksa
+**Hasil:** flow graph dari kode `dce2477` (SVG dibuat skrip, dirender PNG ×3 dengan Chromium headless, dicek visual; label edge kiri dipindah agar tidak menumpuk). N/E/V(G): `TerimaRawValidator.Validasi` 15/20/**7**, `TiketValidator.BolehDipakai` 5/5/2, `MutasiBuilder.UntukTerimaRaw` 6/6/2, `UntukPembentukanBase` 6/6/2; E − N + 2 = P + 1 di keempat unit; 13 jalur independen. **Selisih:** unit pertama V(G) = 7 tetapi Tabel 3.29 hanya WB-01–03 (WB-02/03 jalur sama); J3–J6 sudah diuji test pendukung, **J7 belum** → keputusan Baim 17/11: tambah test pendukung `TonaseHasilOlahanNol_TotalTetapSama_Ditolak`, Tabel 3.29 tetap 9 WB. 265 test lulus; `hasil-whitebox.txt` dibuat ulang; `PENGUJIAN_WHITEBOX.md` bagian 7.
+**File:** `docs/whitebox/` (gambar), `docs/PENGUJIAN_WHITEBOX.md` (bagian flow graph)
+**Ukuran:** S
+
+### Tugas 15.2: Tangkapan layar Hasil Implementasi (4.1)
+**Kriteria terima:**
+- [ ] Salinan database utama + `demo isi`, salinan aplikasi port 5299
+- [ ] Gambar per modul per role: Login (dengan CAPTCHA), Dashboard tiap role, data master, Target, Produksi Raw, Produksi Tanah, Terima Raw, Pembentukan Base, Stok + riwayat mutasi, Timbangan, Jual Material, Approval, Piutang, Aju Kas, Laporan Kas, Laporan + ekspor, Pengguna, Activity Log, contoh pesan validasi dan akses ditolak
+- [ ] Daftar gambar: nama file, judul gambar usulan, keterangan singkat fungsi halaman (tanpa nomor gambar final)
+- [ ] Tidak ada password atau data rahasia yang terlihat
+**Verifikasi:** setiap gambar dibuka dan diperiksa; salinan database dihapus setelah selesai
+**File:** `docs/gambar-bab4/`
+**Ukuran:** M
+
+### Tugas 15.3: Black Box T001–T085 (4.2)
+*(Baim 2026-11-17: pilihan (b), agent menjalankan otomatis, Baim memeriksa)*
+**Kriteria terima:**
+- [ ] Formulir T001–T085 dari Tabel 3.16 s.d. 3.28 draf 35 (Input, Expected Result, kolom Actual Result dan Berhasil/Gagal kosong)
+- [ ] Sesuai keputusan Baim: panduan manual, atau hasil otomatis sebenarnya + tangkapan layar per kasus
+- [ ] Ringkasan jumlah berhasil/gagal hanya dari hasil yang benar-benar dijalankan; kegagalan dicatat beserta perbaikannya
+**Ukuran:** M
+
+### Tugas 15.4: Kuesioner dan rekap UAT (4.5)
+*(Baim 2026-11-17: 4 responden — 1 Kasir, 2 Admin Operasional, 1 Super Admin; bentuk .docx cetak + rekap Excel)*
+**Kriteria terima:**
+- [ ] Kuesioner UAT-01 s.d. UAT-19 persis Tabel 3.31, skala SS–STS (5–1) Tabel 3.32, identitas responden (nama, role), pernyataan sesuai role pengguna
+- [ ] Lembar rekap Excel: isian jawaban per responden, skor per pernyataan dan per aspek, persentase = skor aktual ÷ skor ideal × 100% (rumus Bab 2), kategori penerimaan bila ada di Bab 2
+- [ ] Tidak ada jawaban contoh yang bisa terbaca sebagai data asli
+**Ukuran:** S
+
+### Tugas 15.5: Pesan bahan Bab 4
+**Kriteria terima:**
+- [ ] `docs/PESAN_BAHAN_BAB4.md`: daftar file dan untuk subbab mana, teks yang siap dipakai (flow graph, V(G)), hal yang masih menunggu data Baim
+- [ ] Spesifikasi bagian 8 dicentang + bagian 10, `CLAUDE.md`
+**Ukuran:** XS
+
+### Checkpoint 15
+- [ ] Semua bahan tersedia atau ditandai "menunggu data" · salinan database dihapus · log progres
+- [ ] Commit (dijalankan Baim)
+
