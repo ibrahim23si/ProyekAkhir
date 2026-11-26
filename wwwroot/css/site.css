@@ -48,3 +48,138 @@ body {
 .kolom-aksi {
   width: 6rem;
 }
+
+/* ===== Mikrointeraksi (tombol, kartu, skeleton loading) =====
+   Satu set durasi dan kurva agar semua gerakan terasa sama. */
+:root {
+  --gerak-cepat: 120ms;
+  --gerak-sedang: 200ms;
+  --kurva-lentur: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --skeleton-dasar: var(--bs-secondary-bg);
+  --skeleton-kilau: var(--bs-tertiary-bg);
+}
+
+/* Tombol: sedikit mengecil saat ditekan, gelombang dari titik tekan (diatur mikrointeraksi.js) */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--gerak-cepat) var(--kurva-lentur),
+    color .15s ease-in-out, background-color .15s ease-in-out,
+    border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+
+.btn:active:not(:disabled):not(.disabled) {
+  transform: scale(0.96);
+}
+
+.riak {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  transform: scale(0);
+  pointer-events: none;
+  animation: riak-melebar 480ms var(--kurva-lentur) forwards;
+}
+
+@keyframes riak-melebar {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Kartu ringkasan: terangkat saat disorot, tertekan saat dipencet */
+.kartu-interaktif {
+  transition: transform var(--gerak-sedang) var(--kurva-lentur),
+    box-shadow var(--gerak-sedang) var(--kurva-lentur);
+}
+
+.kartu-interaktif:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1.25rem rgba(33, 37, 41, 0.12);
+}
+
+.kartu-interaktif:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 0.125rem 0.375rem rgba(33, 37, 41, 0.12);
+  transition-duration: var(--gerak-cepat);
+}
+
+/* Daftar laporan: baris ikut tertekan saat dipencet */
+.list-group-item-action {
+  transition: transform var(--gerak-cepat) var(--kurva-lentur), background-color .15s ease-in-out;
+}
+
+.list-group-item-action:active {
+  transform: scale(0.99);
+}
+
+/* Skeleton shimmer: menggantikan isi halaman selama server memproses */
+.skeleton-halaman[hidden] {
+  display: none;
+}
+
+.skeleton-baris {
+  display: block;
+  height: 0.875rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg, var(--skeleton-dasar) 0%, var(--skeleton-kilau) 50%, var(--skeleton-dasar) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-kilau 1.2s ease-in-out infinite;
+}
+
+.skeleton-judul {
+  height: 1.75rem;
+  width: 40%;
+  margin-bottom: 1rem;
+}
+
+.skeleton-pendek {
+  width: 60%;
+}
+
+.skeleton-kartu {
+  height: 5.5rem;
+  margin-bottom: 0;
+  border-radius: var(--bs-border-radius);
+}
+
+.skeleton-tabel {
+  height: 2.25rem;
+  margin-bottom: 0.375rem;
+}
+
+@keyframes skeleton-kilau {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Pengguna yang memilih kurangi gerakan: tanpa animasi, skeleton tetap tampil diam */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .kartu-interaktif,
+  .list-group-item-action {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled):not(.disabled),
+  .kartu-interaktif:hover,
+  .kartu-interaktif:active,
+  .list-group-item-action:active {
+    transform: none;
+  }
+
+  .riak {
+    display: none;
+  }
+
+  .skeleton-baris {
+    animation: none;
+  }
+}

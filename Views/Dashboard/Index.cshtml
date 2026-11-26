@@ -34,7 +34,7 @@
 <div class="row g-3 mb-4">
     @* BR-28 *@
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100">
+        <div class="card h-100 kartu-interaktif">
             <div class="card-body">
                 <div class="small text-muted">Capaian target aktif</div>
                 @if (Model.Target is { } c)
@@ -57,7 +57,7 @@
     </div>
 
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100">
+        <div class="card h-100 kartu-interaktif">
             <div class="card-body">
                 <div class="small text-muted">Produksi Raw tambang</div>
                 <div class="fs-4 fw-semibold">@Format.Angka(Model.RawTambang) <span class="fs-6 fw-normal">ton</span></div>
@@ -71,7 +71,7 @@
     </div>
 
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100">
+        <div class="card h-100 kartu-interaktif">
             <div class="card-body">
                 <div class="small text-muted">Tonase keluar per jenis</div>
                 <div class="fs-4 fw-semibold">@Format.Angka(Model.KeluarPerJenis.Values.Sum()) <span class="fs-6 fw-normal">ton</span></div>
@@ -84,7 +84,7 @@
     </div>
 
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100">
+        <div class="card h-100 kartu-interaktif">
             <div class="card-body">
                 <div class="small text-muted">Penjualan disetujui</div>
                 <div class="fs-4 fw-semibold">@Format.Rupiah(Model.Penjualan.Rupiah)</div>
@@ -96,7 +96,7 @@
     </div>
 
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100">
+        <div class="card h-100 kartu-interaktif">
             <div class="card-body">
                 <div class="small text-muted">Piutang belum lunas</div>
                 <div class="fs-4 fw-semibold">@Format.Rupiah(Model.PiutangNominal)</div>
@@ -110,7 +110,7 @@
     </div>
 
     <div class="col-md-6 col-xl-4">
-        <div class="card h-100 @(menunggu > 0 ? "border-warning" : "")">
+        <div class="card h-100 kartu-interaktif @(menunggu > 0 ? "border-warning" : "")">
             <div class="card-body">
                 <div class="small text-muted">Transaksi menunggu approval</div>
                 <div class="fs-4 fw-semibold">@menunggu</div>
@@ -166,7 +166,7 @@
         @foreach (var s in kelompok)
         {
             <div class="col">
-                <div class="card h-100 @(s.Negatif ? "border-danger" : "")">
+                <div class="card h-100 kartu-interaktif @(s.Negatif ? "border-danger" : "")">
                     <div class="card-body py-2">
                         <div class="small text-muted text-truncate" title="@s.Material.Nama">
                             @s.Material.Kode · @s.Material.Nama
