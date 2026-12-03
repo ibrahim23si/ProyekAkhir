@@ -14,7 +14,7 @@ Aturan kerja:
 | 4.1 Hasil Implementasi Sistem | Tangkapan layar setiap modul per role | **tersedia** (bagian 2 di bawah) |
 | 4.2 Hasil Pengujian Black Box | Hasil T001–T085 | **tersedia** (bagian 3 di bawah) |
 | 3.4.2 / 4.3 Hasil Pengujian Whitebox / Lampiran C | Flow graph, V(G), jalur independen | **tersedia** (bagian 1 di bawah) |
-| 4.5 Hasil User Acceptance Testing | Kuesioner dan rekap | belum tersedia (Tugas 15.4) |
+| 4.5 Hasil User Acceptance Testing | Kuesioner dan rekap | formulir **tersedia** (bagian 4 di bawah); **data responden belum tersedia** |
 
 ---
 
@@ -88,3 +88,30 @@ Per tabel (pengujian 2): 3.16 Login 7/7, 3.17 Hak Akses 6/6, 3.18 Produksi Raw 7
 - T040: tiket yang sudah diproses Kasir tidak bisa dihapus, dan jenis/material/gross/tara terkunci; tanggal, nopol, transporter, dan customer masih bisa diubah sesuai aturan BR-14.
 - T060: nominal negatif tidak bisa diketik karena isian rupiah hanya menerima angka; yang diuji nominal 0.
 - **Naskah draf 35:** sel Test Case ID T033 tertulis ganda ("T033" dua kali) sehingga isi barisnya bergeser; daftar tabel di awal naskah belum mengikuti nomor tabel di isi (mis. daftar tabel menulis Tabel 3.20 = Penjualan Material, isi naskah Tabel 3.20 = Terima Raw).
+
+---
+
+## 4. User Acceptance Testing: kuesioner dan lembar rekap (formulir tersedia 3 Desember 2026)
+
+**Hasil UAT belum ada.** Yang tersedia baru formulirnya. Jangan menulis skor, persentase, atau kesimpulan UAT sebelum Baim mengirim rekap yang sudah terisi dari responden asli.
+
+**File:** `docs/uat/Kuesioner_UAT.docx` (lembar cetak) dan `docs/uat/Rekap_UAT.xlsx` (rekap). Sumber pernyataan: Tabel 3.31 draf 39 (UAT-01 s.d. UAT-19), skala Tabel 3.32 (SS 5, S 4, CS 3, TS 2, STS 1), rumus Bab 2: Persentase = Skor Aktual ÷ Skor Ideal × 100%.
+
+**Responden (keputusan Baim 17/11/2026):** 4 orang, yaitu 1 Super Admin, 2 Admin Operasional, dan 1 Kasir.
+
+**Setiap responden hanya menilai pernyataan untuk role-nya** (kolom Pengguna Tabel 3.31):
+
+| Lembar | Jumlah pernyataan | Kode |
+|---|---:|---|
+| Super Admin | 11 | UAT-01, 05, 07, 08, 11, 13, 15–19 |
+| Admin Operasional | 13 | UAT-01, 02, 03, 04, 11, 12, 13, 14, 15–19 |
+| Kasir | 13 | UAT-01, 06, 08, 09, 10, 11, 13, 14, 15–19 |
+
+Jumlah penilaian = 11 + 2 × 13 + 13 = **50**, sehingga **Skor Ideal = 50 × 5 = 250**. Ini sesuai definisi Bab 2 (skor ideal berdasarkan jumlah responden, jumlah pernyataan, dan nilai tertinggi skala). Karena tiap role menilai pernyataan yang berbeda, skor ideal dihitung dari penilaian yang benar-benar diberikan, bukan 4 × 19 × 5. Kalimat di 3.4.3 atau 4.5 sebaiknya menjelaskan hal ini.
+
+Skor ideal per aspek: Functionality 30 penilaian (150), Interface Experience 4 (20), Efficiency 4 (20), Performance 4 (20), Security & Reliability 8 (40).
+
+**Isi rekap Excel setelah diisi:** skor dan persentase per pernyataan, sebaran jawaban SS–STS per pernyataan, skor per responden, tabel per aspek, dan persentase keseluruhan beserta kalimat perhitungannya (mis. "… ÷ 250 × 100% = …%").
+
+**Catatan naskah:** Bab 2 draf 39 tidak memuat tabel kategori atau interval penerimaan (mis. "Sangat Layak"), jadi rekap hanya menghasilkan persentase. Kalau Bab 4 ingin menyebut kategori, kategori itu perlu ditambahkan dulu ke Bab 2 beserta sumbernya.
+

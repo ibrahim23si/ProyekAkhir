@@ -119,7 +119,7 @@ Data demo sidang (Tugas 10.3, `Data/DemoData.cs`), bisa diisi dan dihapus tanpa 
 
 ## 6. Status terakhir yang terkonfirmasi
 
-Per 2026-11-17 (Fase 15, bahan Bab 4 draf 35): flow graph whitebox, 45 tangkapan layar, Black Box T001–T085 otomatis (84 Berhasil, 1 Gagal T025 — Expected di laporan diubah), pesan validasi kini berbahasa Indonesia (`wwwroot/js/validasi-id.js`, `ModelBindingMessageProvider`). Bahan untuk Claude penulis laporan: `docs/PESAN_BAHAN_BAB4.md`. Sisa Fase 15: kuesioner UAT (15.4), pesan akhir (15.5).
+Per 2026-11-17 (Fase 15, bahan Bab 4 draf 35): flow graph whitebox, 45 tangkapan layar, Black Box T001–T085 otomatis (84 Berhasil, 1 Gagal T025 — Expected di laporan diubah), pesan validasi kini berbahasa Indonesia (`wwwroot/js/validasi-id.js`, `ModelBindingMessageProvider`). Bahan untuk Claude penulis laporan: `docs/PESAN_BAHAN_BAB4.md`. Kuesioner UAT (15.4) siap di `docs/uat/` (per 2026-12-03, data responden belum ada). Sisa Fase 15: isi rekap UAT dari responden, pesan akhir (15.5).
 
 Per 2026-11-17: **Fase 14 – Security Testing selesai** (pengujian keempat, arahan dosen; pesan `docs/PESAN_SECURITY_TESTING.md`). ZAP baseline sesudah (port 5215, dijalankan Copilot): 0 FAIL, 4 WARN Informational, 64 PASS (sebelum 0/9/59, Medium dan Low hilang). Isi: header keamanan satu middleware (`Helpers/HeaderKeamanan.cs`, CSP tanpa `'unsafe-inline'`), tidak ada lagi skrip/gaya inline di view, integration test ST-01 s.d. ST-12 lulus. `dotnet test`: **265 test lulus** (per 2026-11-17, +1 test jalur J7 flow graph) (integration test butuh container `db-proyekakhir` menyala; unit saja: `--filter "Kategori!=Integrasi"`). Progres untuk laporan: `docs/PESAN_PROGRES_SECURITY.md`. Uji manual keamanan di panduan bagian H (ST-xx, label sementara).
 

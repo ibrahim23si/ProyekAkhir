@@ -899,9 +899,10 @@ Permintaan Baim 2026-11-17. Placeholder draf 35: 4.1 "[Diisi setelah sistem fina
 ### Tugas 15.4: Kuesioner dan rekap UAT (4.5)
 *(Baim 2026-11-17: 4 responden — 1 Kasir, 2 Admin Operasional, 1 Super Admin; bentuk .docx cetak + rekap Excel)*
 **Kriteria terima:**
-- [ ] Kuesioner UAT-01 s.d. UAT-19 persis Tabel 3.31, skala SS–STS (5–1) Tabel 3.32, identitas responden (nama, role), pernyataan sesuai role pengguna
-- [ ] Lembar rekap Excel: isian jawaban per responden, skor per pernyataan dan per aspek, persentase = skor aktual ÷ skor ideal × 100% (rumus Bab 2), kategori penerimaan bila ada di Bab 2
-- [ ] Tidak ada jawaban contoh yang bisa terbaca sebagai data asli
+- [x] Kuesioner UAT-01 s.d. UAT-19 persis Tabel 3.31, skala SS–STS (5–1) Tabel 3.32, identitas responden (nama, role), pernyataan sesuai role pengguna
+- [x] Lembar rekap Excel: isian jawaban per responden, skor per pernyataan dan per aspek, persentase = skor aktual ÷ skor ideal × 100% (rumus Bab 2), kategori penerimaan bila ada di Bab 2
+- [x] Tidak ada jawaban contoh yang bisa terbaca sebagai data asli
+**Hasil (2026-12-03):** sumber naskah draf 39 (Tabel 3.31/3.32 sama dengan draf 35). `docs/uat/Kuesioner_UAT.docx`: 3 lembar cetak (Super Admin 11 pernyataan, Admin Operasional 13, Kasir 13) sesuai kolom Pengguna, identitas, petunjuk, skala, saran, tanda tangan; dicek lewat ekspor PDF Microsoft Word. `docs/uat/Rekap_UAT.xlsx`: sheet Petunjuk, Skala, Responden (R1 Super Admin, R2–R3 Admin Operasional, R4 Kasir), Jawaban (isian 1–5 dengan validasi, sel abu-abu untuk pernyataan di luar role, skor/persentase per pernyataan dan per responden, sebaran SS–STS), Rekap (per aspek + keseluruhan). Skor ideal = 50 penilaian × 5 = 250. Persentase tampil "belum lengkap" sampai semua isian terisi. Rumus diverifikasi di salinan uji berisi angka acak yang dihitung Microsoft Excel, cocok dengan hitungan Python, 0 error; salinan uji tidak ikut disimpan. Bab 2 tidak memuat tabel kategori penerimaan, jadi rekap hanya persentase. Belum ada data responden.
 **Ukuran:** S
 
 ### Tugas 15.5: Pesan bahan Bab 4

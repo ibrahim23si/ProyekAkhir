@@ -187,7 +187,7 @@ Permintaan Baim: bahan 4.1, 4.2, flow graph + V(G) whitebox, 4.5 UAT, berurutan.
 - [x] 15.1 Flow graph dan V(G) 4 unit whitebox (S)
 - [x] 15.2 Tangkapan layar Hasil Implementasi (4.1) (M)
 - [x] 15.3 Black Box T001–T085 (4.2) (M, cara menunggu pertanyaan 12)
-- [ ] 15.4 Kuesioner dan rekap UAT (4.5) (S)
+- [x] 15.4 Kuesioner dan rekap UAT (4.5) (S) — formulir siap, data responden belum ada
 - [ ] 15.5 Pesan bahan Bab 4 untuk Claude penulis laporan (XS)
 - [x] 15.6 Perbaikan hasil Black Box: pesan validasi Indonesia (T018), pesan negatif di baris dinamis (T032) (S)
 - [ ] **Checkpoint 15**
