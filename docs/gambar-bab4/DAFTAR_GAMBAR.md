@@ -54,6 +54,7 @@ Kolom 'Judul usulan' bukan nomor gambar; nomor gambar ditentukan di laporan.
 | `44-admin-saldo-awal.png` | Saldo Awal Stok | Daftar dan pengisian saldo awal per material. | `/Stok/SaldoAwal` |
 | `45-admin-laporan-produksi-raw.png` | Laporan Produksi Raw | Laporan operasional per periode dengan filter, kolom cari, total, dan tombol ekspor Excel. | `/Laporan/Operasional?jenis=ProduksiRaw&dari=2026-10-01&sampai=2026-10-25` |
 | `46-admin-akses-ditolak.png` | Akses Ditolak | Admin Operasional membuka halaman khusus Super Admin dan mendapat pesan tidak memiliki izin. | `/Akun/AksesDitolak?ReturnUrl=%2FPengguna` |
+| `48-admin-akses-ditolak-approval.png` | Akses Ditolak ke Approval (Admin Operasional) | Admin Operasional membuka halaman Approval yang khusus Super Admin dan mendapat pesan tidak memiliki izin (sesuai kasus uji T011). Diambil 3 Desember 2026 (database salinan, satu layar 1366 × 768). | `/Akun/AksesDitolak?ReturnUrl=%2FApproval` |
 
 ## Kasir
 
@@ -69,6 +70,7 @@ Kolom 'Judul usulan' bukan nomor gambar; nomor gambar ditentukan di laporan.
 | `57-kasir-aju-kas-form.png` | Form Aju Kas | Form pengajuan kas dengan nominal bertitik ribuan. | `/AjuKas/Create` |
 | `58-kasir-kas.png` | Laporan Kas | Catatan kas masuk dan keluar dengan saldo berjalan; baris dari approval dibuat otomatis. | `/Kas?dari=2026-10-01&sampai=2026-10-25` |
 | `59-kasir-laporan-piutang.png` | Laporan Piutang | Laporan keuangan piutang per periode dengan ekspor Excel. | `/Laporan/Keuangan?jenis=Piutang&dari=2026-10-01&sampai=2026-10-25` |
+| `60-kasir-akses-ditolak.png` | Akses Ditolak (Kasir) | Kasir membuka halaman Produksi Raw yang khusus Admin Operasional dan mendapat pesan tidak memiliki izin (sesuai kasus uji T012). Diambil 3 Desember 2026 (database salinan, satu layar 1366 × 768). | `/Akun/AksesDitolak?ReturnUrl=%2FProduksiRaw` |
 
 ## Super Admin
 
@@ -76,3 +78,44 @@ Kolom 'Judul usulan' bukan nomor gambar; nomor gambar ditentukan di laporan.
 |---|---|---|---|
 | `24-sa-activity-log.png` | Activity Log | Riwayat aktivitas tambah, ubah, hapus, approve, dan tolak setiap pengguna dengan filter; hanya untuk Super Admin, tanpa ubah/hapus. | `/ActivityLog?dari=2026-11-01&sampai=2026-11-30` |
 | `25-sa-activity-log-detail.png` | Detail Activity Log | Nilai sebelum dan sesudah per kolom; kolom yang berubah disorot. | `/ActivityLog/Detail/2` |
+| `26-sa-stok.png` | Saldo Stok (Super Admin) | Saldo Main Stok dan Sub Stok per material, hanya lihat; tanpa tombol Saldo Awal (khusus Admin Operasional). Diambil 3 Desember 2026 dengan cara yang sama (database salinan, data demo, 1366 × 768, satu halaman penuh). Saldo SPL 4.172,30 berbeda dengan gambar 42 (4.150,10) karena gambar 42 memuat satu tiket Timbangan tambahan yang dibuat skrip pada 17/11/2026. | `/Stok` |
+| `27-sa-stok-mutasi.png` | Riwayat Mutasi Stok (Super Admin) | Riwayat mutasi masuk/keluar material RAW dengan saldo berjalan, hanya lihat. Diambil 3 Desember 2026 dengan cara yang sama (database salinan, data demo, satu layar 1366 × 768); isi tabel sama dengan gambar 43. | `/Stok/Mutasi?materialId=1&dari=2026-10-01&sampai=2026-10-25` |
+| `28-sa-akses-ditolak.png` | Akses Ditolak (Super Admin) | Super Admin membuka halaman Saldo Awal yang khusus Admin Operasional dan mendapat pesan tidak memiliki izin. Diambil 3 Desember 2026 (database salinan, satu layar 1366 × 768). Cocok untuk pengujian hak akses (4.2). | `/Akun/AksesDitolak?ReturnUrl=%2FStok%2FSaldoAwal` |
+
+## Akses Ditolak per peran (matriks hak akses)
+
+Halaman Akses Ditolak selalu sama untuk satu peran: pesannya "Anda tidak memiliki izin untuk mengakses halaman ini.", navbar sesuai peran yang login, dan alamat `ReturnUrl` tidak tampil di layar. Karena itu cukup **satu gambar per peran**:
+
+| Peran | Gambar | Halaman yang dicoba |
+|---|---|---|
+| Super Admin | `28-sa-akses-ditolak.png` | Saldo Awal (`/Stok/SaldoAwal`) |
+| Admin Operasional | `48-admin-akses-ditolak-approval.png` (kasus uji T011) | Approval (`/Approval`) |
+| Admin Operasional | `46-admin-akses-ditolak.png` (gambar lama, 17/11/2026) | Kelola Pengguna (`/Pengguna`) |
+| Kasir | `60-kasir-akses-ditolak.png` (kasus uji T012) | Produksi Raw (`/ProduksiRaw`) |
+
+Matriks di bawah sudah **diperiksa** 3 Desember 2026: setiap kombinasi "ditolak" dibuka dengan Playwright pada database salinan berisi data demo, dan semuanya berakhir di `/Akun/AksesDitolak` dengan judul "Akses Ditolak" dan navbar peran yang benar (38 dari 38). Gambarnya tidak disimpan satu per satu karena isinya identik dengan gambar wakil peran di atas. Daftar halaman diambil dari atribut `[Authorize(Roles = ...)]` di controller.
+
+| Halaman (pemilik) | Alamat | Super Admin | Admin Operasional | Kasir |
+|---|---|---|---|---|
+| Material (Super Admin) | `/Material` | boleh | ditolak | ditolak |
+| Customer (Super Admin) | `/Customer` | boleh | ditolak | ditolak |
+| Supplier (Super Admin) | `/Supplier` | boleh | ditolak | ditolak |
+| Transporter (Super Admin) | `/Transporter` | boleh | ditolak | ditolak |
+| Target (Super Admin) | `/Target` | boleh | ditolak | ditolak |
+| Kelola Pengguna (Super Admin) | `/Pengguna` | boleh | ditolak (gambar 46) | ditolak |
+| Approval (Super Admin) | `/Approval` | boleh | ditolak (gambar 48, T011) | ditolak |
+| Activity Log (Super Admin) | `/ActivityLog` | boleh | ditolak | ditolak |
+| Produksi Raw (Admin) | `/ProduksiRaw` | ditolak | boleh | ditolak (gambar 60, T012) |
+| Produksi Tanah (Admin) | `/ProduksiTanah` | ditolak | boleh | ditolak |
+| Terima Raw (Admin) | `/TerimaRaw` | ditolak | boleh | ditolak |
+| Pembentukan Base (Admin) | `/PembentukanBase` | ditolak | boleh | ditolak |
+| Timbangan (Admin) | `/Timbangan` | ditolak | boleh | ditolak |
+| Saldo Awal (Admin) | `/Stok/SaldoAwal` | ditolak (gambar 28) | boleh | ditolak |
+| Jual Material (Kasir) | `/JualMaterial` | ditolak | ditolak | boleh |
+| Piutang (Kasir) | `/Piutang` | ditolak | ditolak | boleh |
+| Aju Kas (Kasir) | `/AjuKas` | ditolak | ditolak | boleh |
+| Kas (Kasir) | `/Kas` | ditolak | ditolak | boleh |
+| Laporan Operasional (Super Admin, Admin) | `/Laporan/Operasional?jenis=ProduksiRaw` | boleh | boleh | ditolak |
+| Laporan Keuangan (Super Admin, Kasir) | `/Laporan/Keuangan?jenis=JualMaterial` | boleh | ditolak | boleh |
+
+Jumlah ditolak: Super Admin 10, Admin Operasional 13, Kasir 15 (total 38). Dashboard, Stok (saldo dan riwayat mutasi), dan menu Laporan boleh dibuka semua peran yang login.
